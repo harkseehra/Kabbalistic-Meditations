@@ -1,0 +1,411 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PRAYER_ROWS } from '../lib/prayer.js';
+import { LETTERS, DOUBLES, MOTHERS } from '../lib/transits.js';
+import {
+  GLYPHS,
+  gematriaOf,
+  pointedOf,
+  translitOf,
+  shapeSVG,
+  shapeCaption,
+  letterFromGlyph,
+  englishDates,
+} from '../lib/letters.js';
+
+// Full names, in the British spelling used on this page.
+const DISPLAY = {
+  Alef: 'Alef', Bet: 'Beth', Gimel: 'Gimel', Dalet: 'Daleth', He: 'He',
+  Vav: 'Vav', Zayin: 'Zayn', Chet: 'Cheth', Tet: 'Teth', Yud: 'Yod',
+  Kaf: 'Kaph', Lamed: 'Lamed', Mem: 'Mem', Nun: 'Nun', Samekh: 'Samekh',
+  Ayin: 'Ayin', Peh: 'Pe', Tzadi: 'Tzaddi', Kuf: 'Qoph', Resh: 'Resh',
+  Shin: 'Shin', Tav: 'Tav',
+};
+
+// The mothers of each letter, as defined on this page — the author's
+// own definitions, not the text of Sefer Yetzirah. 'first' and
+// 'second' are the first and second parents; 'own' is its own
+// dimension; 'mother' is one of the three herself.
+const HIS_MOTHERS = {
+  Alef: { kind: 'mother' },
+  Bet: { kind: 'child', first: 'Shin' },
+  Gimel: { kind: 'child', first: 'Mem', second: 'Alef' },
+  Dalet: { kind: 'child', first: 'Alef', second: 'Shin' },
+  He: { kind: 'child', first: 'Alef' },
+  Vav: { kind: 'own', secondary: 'Alef' },
+  Zayin: { kind: 'child', first: 'Shin' },
+  Chet: { kind: 'child', first: 'Shin' },
+  Tet: { kind: 'child', first: 'Shin' },
+  Yud: { kind: 'own' },
+  Kaf: { kind: 'child', first: 'Alef' },
+  Lamed: { kind: 'child', first: 'Alef', second: 'Mem' },
+  Mem: { kind: 'mother' },
+  Nun: { kind: 'child', first: 'Shin' },
+  Samekh: { kind: 'child', first: 'Mem' },
+  Ayin: { kind: 'child', first: 'Shin' },
+  Peh: { kind: 'child', first: 'Alef' },
+  Tzadi: { kind: 'own', secondary: 'Alef' },
+  Kuf: { kind: 'child', first: 'Alef' },
+  Resh: { kind: 'child', first: 'Shin' },
+  Shin: { kind: 'mother' },
+  Tav: { kind: 'own', secondary: 'Alef' },
+};
+
+const ALPHABET = [
+  'Alef', 'Bet', 'Gimel', 'Dalet', 'He', 'Vav', 'Zayin', 'Chet', 'Tet',
+  'Yud', 'Kaf', 'Lamed', 'Mem', 'Nun', 'Samekh', 'Ayin', 'Peh', 'Tzadi',
+  'Kuf', 'Resh', 'Shin', 'Tav',
+];
+
+const GLYPH = {};
+for (const [glyph, name] of Object.entries(GLYPHS)) GLYPH[name] = glyph;
+
+// Each letter's place in the prayer, for the prayer-order sort.
+const PRAYER_N = {};
+for (const r of PRAYER_ROWS) {
+  const letter = letterFromGlyph(r.hebrew);
+  if (letter) PRAYER_N[letter] = r.n;
+}
+
+function motherLine(name) {
+  const m = HIS_MOTHERS[name];
+  if (!m) return '';
+  if (m.kind === 'mother') return 'Mother';
+  if (m.kind === 'own') {
+    return m.secondary
+      ? 'Own dimension — ' + DISPLAY[m.secondary] + ' can be secondary parent'
+      : 'Own dimension';
+  }
+  if (m.second) return 'Mothers: ' + DISPLAY[m.first] + ' first, ' + DISPLAY[m.second] + ' second';
+  return 'Mother: ' + DISPLAY[m.first];
+}
+
+// Filter keys for the mother chips: every mother that holds the
+// letter, first, second or secondary — plus 'own' and 'mother'.
+function filterKeys(name) {
+  const m = HIS_MOTHERS[name];
+  if (!m) return '';
+  if (m.kind === 'mother') return 'mother';
+  const keys = [];
+  if (m.kind === 'own') {
+    keys.push('own');
+    if (m.secondary) keys.push(m.secondary.toLowerCase());
+    return keys.join(' ');
+  }
+  keys.push(m.first.toLowerCase());
+  if (m.second) keys.push(m.second.toLowerCase());
+  return keys.join(' ');
+}
+
+const ELEMENT_LINE = {
+  Alef: 'Air — breath, chest',
+  Mem: 'Water, gut',
+  Shin: 'Fire, head',
+};
+
+// The mothers' seasons — the author's own reading of the mothers'
+// natures, not the text of Sefer Yetzirah.
+const SEASONS = {
+  Alef: 'The change in between: the weather turns between summer and winter.',
+  Mem: 'Winter, cold.',
+  Shin: 'Summer, hot.',
+};
+
+const MOTHER_CHILDREN = {
+  Alef: { first: ['Dalet', 'He', 'Kaf', 'Lamed', 'Peh', 'Kuf'], second: ['Gimel'], secondary: ['Vav', 'Tzadi', 'Tav'] },
+  Mem: { first: ['Gimel', 'Samekh'], second: ['Lamed'], secondary: [] },
+  Shin: { first: ['Bet', 'Zayin', 'Chet', 'Tet', 'Nun', 'Ayin', 'Resh'], second: ['Dalet'], secondary: [] },
+};
+---
+
+<BaseLayout title="The Three Mothers">
+  <h1>The Three Mothers</h1>
+
+  <p>The three mothers are Alef, Mem and Shin. Each carries an element and a place — Alef is air, breath in the chest; Mem is water, in the gut; Shin is fire, in the head. Every letter of the alphabet carries its mother's nature, and this page sets out which mother holds which letter.</p>
+
+  <p>This page is the foundation. The same mothers will run through the whole site in time — for now, they are set out here.</p>
+
+  <div class="mothers-grid">
+    {MOTHERS.map((m) => {
+      const kids = MOTHER_CHILDREN[m.name];
+      return (
+        <article class="letter-card">
+          <p class="label">Mother</p>
+          <p class="glyph">{m.glyph}</p>
+          <p class="name">{DISPLAY[m.name]} — {m.pointed}</p>
+          <p class="meta">{ELEMENT_LINE[m.name]}</p>
+          <p class="meta">{SEASONS[m.name]}</p>
+          <p><strong>First parent of</strong> {kids.first.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}>{DISPLAY[c]}</a></>))}.</p>
+          {kids.second.length > 0 && (
+            <p><strong>Second parent of</strong> {kids.second.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}>{DISPLAY[c]}</a></>))}.</p>
+          )}
+          {kids.secondary.length > 0 && (
+            <p><strong>Secondary parent of</strong> {kids.secondary.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}>{DISPLAY[c]}</a></>))}.</p>
+          )}
+        </article>
+      );
+    })}
+  </div>
+
+  <h2>The Hebrew Alphabet</h2>
+
+  <p>The alphabet in order, each letter with the mother — or mothers — that hold it. Sort by prayer order to see the letters as the prayer gives them. Filter by a mother to see which letters she holds.</p>
+
+  <p class="mothers-label">Sort</p>
+  <div class="chip-row" role="group" aria-label="Sort the alphabet">
+    <button type="button" class="chip is-active" data-sort="alphabet" aria-pressed="true">Alphabet order</button>
+    <button type="button" class="chip" data-sort="prayer" aria-pressed="false">Prayer order</button>
+  </div>
+
+  <p class="mothers-label">Mother</p>
+  <div class="chip-row" role="group" aria-label="Filter by mother">
+    <button type="button" class="chip is-active" data-mother-filter="all" aria-pressed="true">All</button>
+    <button type="button" class="chip" data-mother-filter="alef" aria-pressed="false">Alef</button>
+    <button type="button" class="chip" data-mother-filter="mem" aria-pressed="false">Mem</button>
+    <button type="button" class="chip" data-mother-filter="shin" aria-pressed="false">Shin</button>
+    <button type="button" class="chip" data-mother-filter="own" aria-pressed="false">Own dimension</button>
+    <button type="button" class="chip" data-mother-filter="mother" aria-pressed="false">Mothers</button>
+  </div>
+
+  <section class="alpha-list" id="alphabet-list">
+    {ALPHABET.map((name, i) => (
+      <article
+        class="alpha-entry"
+        id={'alpha-' + name}
+        data-alpha={i}
+        data-prayer={PRAYER_N[name]}
+        data-mothers={filterKeys(name)}
+      >
+        <div class="alpha-head">
+          <div class="alpha-shape"><span set:html={shapeSVG(name, 56)} /></div>
+          <div class="alpha-title">
+            <div class="alpha-glyph">{GLYPH[name]}</div>
+            <p class="alpha-name">{DISPLAY[name]} — {pointedOf(name)}</p>
+            <p class="alpha-pron">{translitOf(name)}</p>
+            <p class="alpha-meta">Gematria {gematriaOf(name)} · {shapeCaption(name)}</p>
+            <p class="alpha-mother">{motherLine(name)}</p>
+          </div>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <h2>As per the Prayer</h2>
+
+  <p>The prayer gives the letters in the order of Genesis 1, act by act — Keter first, simply stated. The mothers of the sefirot are still to be defined.</p>
+
+  <section class="prayer-list">
+    {PRAYER_ROWS.map((r) => {
+      const letter = letterFromGlyph(r.hebrew);
+      if (!letter) {
+        return (
+          <article class="prayer-item">
+            <div class="prayer-hebrew">{r.hebrew}</div>
+            <p class="prayer-meta">{r.name} · {r.cls}</p>
+            <p class="prayer-mother">Mother — to be defined</p>
+          </article>
+        );
+      }
+      return (
+        <article class="prayer-item">
+          <div class="prayer-head">
+            <div class="prayer-shape"><span set:html={shapeSVG(letter, 56)} /></div>
+            <div>
+              <div class="prayer-glyph">{GLYPH[letter]}</div>
+              <p class="prayer-name">{DISPLAY[letter]} — {pointedOf(letter)}</p>
+              <p class="prayer-mother">{motherLine(letter)}</p>
+            </div>
+          </div>
+          <p class="prayer-verse">“{r.act}”</p>
+        </article>
+      );
+    })}
+  </section>
+
+  <h2>As per the Planets and Signs</h2>
+
+  <p>The seven doubles rule the week, Sunday first, and each holds signs as children — the Sun and the Moon hold one each. The mothers stand beside every letter, as defined above.</p>
+
+  <div class="transit-grid">
+    {DOUBLES.map((d) => {
+      const children = LETTERS.filter((l) => l.planet === d.planet);
+      return (
+        <article class="letter-card">
+          <p class="label">{d.day} — {d.planet}</p>
+          <p class="glyph">{d.glyph}</p>
+          <p class="name">{DISPLAY[d.name]} — {d.pointed}</p>
+          <p class="meta">{motherLine(d.name)}</p>
+          <p><strong>Children — {children.length === 1 ? '1 sign' : children.length + ' signs'}</strong></p>
+          {children.map((c) => (
+            <p class="planet-child">
+              <span class="child-glyph">{c.glyph}</span> {c.sign} — {DISPLAY[c.name]} — {pointedOf(c.name)} · {englishDates(c.sign)} · {motherLine(c.name)}
+            </p>
+          ))}
+        </article>
+      );
+    })}
+  </div>
+
+  <p><strong>Sources.</strong> The letters and their correspondences follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. Mothers: chapter 3. Doubles, their planets and days: chapter 4, the week beginning on Sunday. Simples, their signs: chapter 5. The children of the mothers on this page are the author's own definitions, and the seasons of the mothers are his own reading — not the text of Sefer Yetzirah. The prayer is Genesis 1, act by act, as on the prayer page.</p>
+
+  <script>
+    // Sort and mother filter for the alphabet list: re-bind on every
+    // page switch, since view transitions swap the page HTML without
+    // re-running page scripts.
+    function bindMothers() {
+      var list = document.getElementById('alphabet-list');
+      if (!list || list.dataset.bound) return;
+      list.dataset.bound = 'true';
+      var items = Array.prototype.slice.call(list.querySelectorAll('.alpha-entry'));
+      var currentSort = 'alphabet';
+      var currentFilter = 'all';
+      function apply() {
+        var ordered = items.slice();
+        if (currentSort === 'prayer') {
+          ordered.sort(function (a, b) { return (+a.getAttribute('data-prayer')) - (+b.getAttribute('data-prayer')); });
+        } else {
+          ordered.sort(function (a, b) { return (+a.getAttribute('data-alpha')) - (+b.getAttribute('data-alpha')); });
+        }
+        ordered.forEach(function (it) { list.appendChild(it); });
+        items.forEach(function (it) {
+          var keys = (it.getAttribute('data-mothers') || '').split(' ');
+          var show = currentFilter === 'all' || keys.indexOf(currentFilter) !== -1;
+          it.hidden = !show;
+        });
+      }
+      function bindChip(chip, attr, set) {
+        chip.addEventListener('click', function () {
+          var group = document.querySelectorAll('[' + attr + ']');
+          group.forEach(function (c) {
+            var on = c === chip;
+            c.classList.toggle('is-active', on);
+            c.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          set(chip.getAttribute(attr));
+          apply();
+        });
+      }
+      document.querySelectorAll('[data-sort]').forEach(function (c) {
+        bindChip(c, 'data-sort', function (v) { currentSort = v; });
+      });
+      document.querySelectorAll('[data-mother-filter]').forEach(function (c) {
+        bindChip(c, 'data-mother-filter', function (v) { currentFilter = v; });
+      });
+    }
+    bindMothers();
+    document.addEventListener('astro:page-load', bindMothers);
+  </script>
+</BaseLayout>
+
+<style>
+  /* The Three Mothers — open blocks with room around them, like the
+     prayer and Heaven Gates: sections separated by space, not rules.
+     The shape is the anchor of each letter entry, so the eye can find
+     a letter by its shape before it reads a word. */
+  .mothers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-4);
+    margin: 2rem 0 3rem;
+  }
+  @media (max-width: 640px) {
+    .mothers-grid { grid-template-columns: 1fr; }
+  }
+  .mothers-label {
+    font-family: var(--font-sans);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin: 1.5rem 0 0;
+  }
+  .mothers-label + .chip-row {
+    margin-top: var(--space-2);
+  }
+  .alpha-list { margin-top: 2rem; }
+  .alpha-entry {
+    padding: var(--space-5) 0;
+  }
+  .alpha-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+  .alpha-shape {
+    flex: none;
+    padding-top: 0.25rem;
+  }
+  .alpha-glyph {
+    font-family: var(--font-hebrew);
+    font-size: var(--t-2xl);
+    line-height: 1.2;
+    color: var(--hebrew-color);
+  }
+  .alpha-name {
+    font-size: var(--t-lg);
+    line-height: 1.6;
+    margin: 0.5rem 0 0.25rem;
+  }
+  .alpha-pron {
+    font-size: var(--t-base);
+    font-style: italic;
+    color: var(--ink-dim);
+    line-height: 1.5;
+    margin: 0 0 0.25rem;
+  }
+  .alpha-meta {
+    font-size: var(--t-sm);
+    color: var(--ink-dim);
+    letter-spacing: 0.02em;
+    margin: 0;
+  }
+  .alpha-mother {
+    font-size: var(--t-base);
+    line-height: 1.5;
+    margin: 0.5rem 0 0;
+  }
+  .prayer-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+    margin-bottom: 1.25rem;
+  }
+  .prayer-shape {
+    flex: none;
+    padding-top: 0.25rem;
+  }
+  .prayer-glyph {
+    font-family: var(--font-hebrew);
+    font-size: var(--t-2xl);
+    line-height: 1.2;
+    color: var(--hebrew-color);
+  }
+  .prayer-name {
+    font-size: var(--t-lg);
+    line-height: 1.6;
+    margin: 0.5rem 0 0.25rem;
+  }
+  .prayer-mother {
+    font-size: var(--t-base);
+    line-height: 1.5;
+    margin: 0;
+  }
+  .prayer-verse {
+    font-size: var(--t-base);
+    font-style: italic;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .planet-child {
+    font-size: var(--t-base);
+    line-height: 1.6;
+    margin: 0.75rem 0 0;
+  }
+  .child-glyph {
+    font-family: var(--font-hebrew);
+    font-size: 1.15em;
+    line-height: 1;
+    color: var(--hebrew-color);
+  }
+</style>
