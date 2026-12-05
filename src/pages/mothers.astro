@@ -71,13 +71,14 @@ function motherLine(name) {
   const m = HIS_MOTHERS[name];
   if (!m) return '';
   if (m.kind === 'mother') return 'Mother';
+  const heb = (n) => '<span class="heb">' + GLYPH[n] + '</span>';
   if (m.kind === 'own') {
     return m.secondary
-      ? 'Own dimension — ' + DISPLAY[m.secondary] + ' can be secondary parent'
+      ? 'Own dimension — ' + DISPLAY[m.secondary] + ' ' + heb(m.secondary) + ' can be secondary parent'
       : 'Own dimension';
   }
-  if (m.second) return 'Mothers: ' + DISPLAY[m.first] + ' first, ' + DISPLAY[m.second] + ' second';
-  return 'Mother: ' + DISPLAY[m.first];
+  if (m.second) return 'Mothers: ' + DISPLAY[m.first] + ' ' + heb(m.first) + ' first, ' + DISPLAY[m.second] + ' ' + heb(m.second) + ' second';
+  return 'Mother: ' + DISPLAY[m.first] + ' ' + heb(m.first);
 }
 
 // Filter keys for the mother chips: every mother that holds the
@@ -119,9 +120,9 @@ const MOTHER_CHILDREN = {
 ---
 
 <BaseLayout title="The Three Mothers">
-  <h1>The Three Mothers</h1>
+  <h1>The Three Mothers <span class="heb">א מ ש</span></h1>
 
-  <p>The three mothers are Alef, Mem and Shin. Each carries an element and a place — Alef is air, breath in the chest; Mem is water, in the gut; Shin is fire, in the head. Every letter of the alphabet carries its mother's nature, and this page sets out which mother holds which letter.</p>
+  <p>The three mothers are Alef <span class="heb">א</span>, Mem <span class="heb">מ</span> and Shin <span class="heb">ש</span>. Each carries an element and a place — Alef <span class="heb">א</span> is air, breath in the chest; Mem <span class="heb">מ</span> is water, in the gut; Shin <span class="heb">ש</span> is fire, in the head. Every letter of the alphabet carries its mother's nature, and this page sets out which mother holds which letter.</p>
 
   <p>This page is the foundation. The same mothers will run through the whole site in time — for now, they are set out here.</p>
 
@@ -135,12 +136,12 @@ const MOTHER_CHILDREN = {
           <p class="name">{DISPLAY[m.name]} — {m.pointed}</p>
           <p class="meta">{ELEMENT_LINE[m.name]}</p>
           <p class="meta">{SEASONS[m.name]}</p>
-          <p><strong>First parent of</strong> {kids.first.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}>{DISPLAY[c]}</a></>))}.</p>
+          <p><strong>First parent of</strong> {kids.first.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}><span class="heb">{GLYPH[c]}</span> {DISPLAY[c]}</a></>))}.</p>
           {kids.second.length > 0 && (
-            <p><strong>Second parent of</strong> {kids.second.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}>{DISPLAY[c]}</a></>))}.</p>
+            <p><strong>Second parent of</strong> {kids.second.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}><span class="heb">{GLYPH[c]}</span> {DISPLAY[c]}</a></>))}.</p>
           )}
           {kids.secondary.length > 0 && (
-            <p><strong>Secondary parent of</strong> {kids.secondary.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}>{DISPLAY[c]}</a></>))}.</p>
+            <p><strong>Secondary parent of</strong> {kids.secondary.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}><span class="heb">{GLYPH[c]}</span> {DISPLAY[c]}</a></>))}.</p>
           )}
         </article>
       );
@@ -160,9 +161,9 @@ const MOTHER_CHILDREN = {
   <p class="mothers-label">Mother</p>
   <div class="chip-row" role="group" aria-label="Filter by mother">
     <button type="button" class="chip is-active" data-mother-filter="all" aria-pressed="true">All</button>
-    <button type="button" class="chip" data-mother-filter="alef" aria-pressed="false">Alef</button>
-    <button type="button" class="chip" data-mother-filter="mem" aria-pressed="false">Mem</button>
-    <button type="button" class="chip" data-mother-filter="shin" aria-pressed="false">Shin</button>
+    <button type="button" class="chip" data-mother-filter="alef" aria-pressed="false">Alef <span class="heb">א</span></button>
+    <button type="button" class="chip" data-mother-filter="mem" aria-pressed="false">Mem <span class="heb">מ</span></button>
+    <button type="button" class="chip" data-mother-filter="shin" aria-pressed="false">Shin <span class="heb">ש</span></button>
     <button type="button" class="chip" data-mother-filter="own" aria-pressed="false">Own dimension</button>
     <button type="button" class="chip" data-mother-filter="mother" aria-pressed="false">Mothers</button>
   </div>
@@ -183,7 +184,7 @@ const MOTHER_CHILDREN = {
             <p class="alpha-name">{DISPLAY[name]} — {pointedOf(name)}</p>
             <p class="alpha-pron">{translitOf(name)}</p>
             <p class="alpha-meta">Gematria {gematriaOf(name)} · {shapeCaption(name)}</p>
-            <p class="alpha-mother">{motherLine(name)}</p>
+            <p class="alpha-mother" set:html={motherLine(name)} />
           </div>
         </div>
       </article>
@@ -213,7 +214,7 @@ const MOTHER_CHILDREN = {
             <div>
               <div class="prayer-glyph">{GLYPH[letter]}</div>
               <p class="prayer-name">{DISPLAY[letter]} — {pointedOf(letter)}</p>
-              <p class="prayer-mother">{motherLine(letter)}</p>
+              <p class="prayer-mother" set:html={motherLine(letter)} />
             </div>
           </div>
           <p class="prayer-verse">“{r.act}”</p>
@@ -234,11 +235,11 @@ const MOTHER_CHILDREN = {
           <p class="label">{d.day} — {d.planet}</p>
           <p class="glyph">{d.glyph}</p>
           <p class="name">{DISPLAY[d.name]} — {d.pointed}</p>
-          <p class="meta">{motherLine(d.name)}</p>
+          <p class="meta" set:html={motherLine(d.name)} />
           <p><strong>Children — {children.length === 1 ? '1 sign' : children.length + ' signs'}</strong></p>
           {children.map((c) => (
             <p class="planet-child">
-              <span class="child-glyph">{c.glyph}</span> {c.sign} — {DISPLAY[c.name]} — {pointedOf(c.name)} · {englishDates(c.sign)} · {motherLine(c.name)}
+              <span class="child-glyph">{c.glyph}</span> {c.sign} — {DISPLAY[c.name]} — {pointedOf(c.name)} · {englishDates(c.sign)} · <span set:html={motherLine(c.name)} />
             </p>
           ))}
         </article>
@@ -407,5 +408,12 @@ const MOTHER_CHILDREN = {
     font-size: 1.15em;
     line-height: 1;
     color: var(--hebrew-color);
+  }
+  /* Hebrew beside English, everywhere it is relevant: the glyph
+     takes the Hebrew face and tint, never the body face. */
+  .heb {
+    font-family: var(--font-hebrew);
+    color: var(--hebrew-color);
+    letter-spacing: 0;
   }
 </style>
