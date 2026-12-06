@@ -15,7 +15,8 @@ import {
   DISPLAY,
   GLYPH,
   MOTHER_CHILDREN,
-  motherLine,
+  motherPill,
+  motherPills,
   filterKeys,
 } from '../lib/mothers.js';
 
@@ -54,16 +55,25 @@ const SEASONS = {
 
   <p>This page is the foundation. The same mothers run through the whole site — every letter on every page carries the mother, or mothers, that hold it.</p>
 
+  <nav class="jump-row" aria-label="Jump to sections">
+    <a href="#alphabet">Alphabet</a>
+    <a href="#prayer-order">Prayer order</a>
+    <a href="#planets">Planets</a>
+  </nav>
+
   <div class="mothers-grid">
     {MOTHERS.map((m) => {
       const kids = MOTHER_CHILDREN[m.name];
       return (
-        <article class="letter-card">
-          <p class="label">Mother</p>
-          <p class="glyph">{m.glyph}</p>
-          <p class="name">{DISPLAY[m.name]} — {m.pointed}</p>
-          <p class="meta">{ELEMENT_LINE[m.name]}</p>
-          <p class="meta">{SEASONS[m.name]}</p>
+        <article class="letter-card mother-card">
+          <div class="mother-card-glyph">
+            <p class="glyph">{m.glyph}</p>
+          </div>
+          <div class="mother-card-body">
+            <p class="mother-card-pill" set:html={motherPill(m.name, { solid: true, size: 'lg' })} />
+            <p class="name">{DISPLAY[m.name]} — {m.pointed}</p>
+            <p class="meta">{ELEMENT_LINE[m.name]}</p>
+            <p class="meta">{SEASONS[m.name]}</p>
           <p><strong>First parent of</strong> {kids.first.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}><span class="heb">{GLYPH[c]}</span> {DISPLAY[c]}</a></>))}.</p>
           {kids.second.length > 0 && (
             <p><strong>Second parent of</strong> {kids.second.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}><span class="heb">{GLYPH[c]}</span> {DISPLAY[c]}</a></>))}.</p>
@@ -71,12 +81,13 @@ const SEASONS = {
           {kids.secondary.length > 0 && (
             <p><strong>Secondary parent of</strong> {kids.secondary.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}><span class="heb">{GLYPH[c]}</span> {DISPLAY[c]}</a></>))}.</p>
           )}
+          </div>
         </article>
       );
     })}
   </div>
 
-  <h2>The Hebrew Alphabet</h2>
+  <h2 id="alphabet">The Hebrew Alphabet</h2>
 
   <p>The alphabet in order, each letter with the mother — or mothers — that hold it. Sort by prayer order to see the letters as the prayer gives them. Filter by a mother to see which letters she holds.</p>
 
@@ -89,9 +100,9 @@ const SEASONS = {
   <p class="mothers-label">Mother</p>
   <div class="chip-row" role="group" aria-label="Filter by mother">
     <button type="button" class="chip is-active" data-mother-filter="all" aria-pressed="true">All</button>
-    <button type="button" class="chip" data-mother-filter="alef" aria-pressed="false">Alef <span class="heb">א</span></button>
-    <button type="button" class="chip" data-mother-filter="mem" aria-pressed="false">Mem <span class="heb">מ</span></button>
-    <button type="button" class="chip" data-mother-filter="shin" aria-pressed="false">Shin <span class="heb">ש</span></button>
+    <button type="button" class="chip" data-mother-filter="alef" aria-pressed="false"><span class="heb">א</span> Alef</button>
+    <button type="button" class="chip" data-mother-filter="mem" aria-pressed="false"><span class="heb">מ</span> Mem</button>
+    <button type="button" class="chip" data-mother-filter="shin" aria-pressed="false"><span class="heb">ש</span> Shin</button>
     <button type="button" class="chip" data-mother-filter="own" aria-pressed="false">Own dimension</button>
     <button type="button" class="chip" data-mother-filter="mother" aria-pressed="false">Mothers</button>
   </div>
@@ -106,20 +117,22 @@ const SEASONS = {
         data-mothers={filterKeys(name)}
       >
         <div class="alpha-head">
-          <div class="alpha-shape"><span set:html={shapeSVG(name, 56)} /></div>
-          <div class="alpha-title">
-            <div class="alpha-glyph">{GLYPH[name]}</div>
-            <p class="alpha-name">{DISPLAY[name]} — {pointedOf(name)}</p>
-            <p class="alpha-pron">{translitOf(name)}</p>
-            <p class="alpha-meta">Gematria {gematriaOf(name)} · {shapeCaption(name)}</p>
-            <p class="alpha-mother" set:html={motherLine(name)} />
+          <div class="alpha-shape"><span set:html={shapeSVG(name, 44)} /></div>
+          <div class="alpha-main">
+            <p class="alpha-line">
+              <span class="alpha-glyph">{GLYPH[name]}</span>
+              <span class="alpha-name">{DISPLAY[name]} — {pointedOf(name)}</span>
+              <span class="alpha-mother" set:html={motherPills(name)} />
+            </p>
+            <p class="alpha-sub">{translitOf(name)} · {shapeCaption(name)}</p>
           </div>
+          <p class="alpha-gem">Gematria {gematriaOf(name)}</p>
         </div>
       </article>
     ))}
   </section>
 
-  <h2>As per the Prayer</h2>
+  <h2 id="prayer-order">As per the Prayer</h2>
 
   <p>The prayer gives the letters in the order of Genesis 1, act by act — Keter first, simply stated. The mothers of the sefirot are still to be defined.</p>
 
@@ -142,7 +155,7 @@ const SEASONS = {
             <div>
               <div class="prayer-glyph">{GLYPH[letter]}</div>
               <p class="prayer-name">{DISPLAY[letter]} — {pointedOf(letter)}</p>
-              <p class="prayer-mother" set:html={motherLine(letter)} />
+              <p class="prayer-mother" set:html={motherPills(letter)} />
             </div>
           </div>
           <p class="prayer-verse">“{r.act}”</p>
@@ -151,7 +164,7 @@ const SEASONS = {
     })}
   </section>
 
-  <h2>As per the Planets and Signs</h2>
+  <h2 id="planets">As per the Planets and Signs</h2>
 
   <p>The seven doubles rule the week, Sunday first, and each holds signs as children — the Sun and the Moon hold one each. The mothers stand beside every letter, as defined above.</p>
 
@@ -163,11 +176,11 @@ const SEASONS = {
           <p class="label">{d.day} — {d.planet}</p>
           <p class="glyph">{d.glyph}</p>
           <p class="name">{DISPLAY[d.name]} — {d.pointed}</p>
-          <p class="meta" set:html={motherLine(d.name)} />
+          <p class="meta" set:html={motherPills(d.name)} />
           <p><strong>Children — {children.length === 1 ? '1 sign' : children.length + ' signs'}</strong></p>
           {children.map((c) => (
             <p class="planet-child">
-              <span class="child-glyph">{c.glyph}</span> {c.sign} — {DISPLAY[c.name]} — {pointedOf(c.name)} · {englishDates(c.sign)} · <span set:html={motherLine(c.name)} />
+              <span class="child-glyph">{c.glyph}</span> {c.sign} — {DISPLAY[c.name]} — {pointedOf(c.name)} · {englishDates(c.sign)} · <span set:html={motherPills(c.name)} />
             </p>
           ))}
         </article>
@@ -252,47 +265,83 @@ const SEASONS = {
   .mothers-label + .chip-row {
     margin-top: var(--space-2);
   }
-  .alpha-list { margin-top: 2rem; }
+  /* Horizontal mother cards: the glyph holds the left, the pill,
+     name, element, season and children run down the right. */
+  .mother-card {
+    display: flex;
+    gap: var(--space-4);
+    align-items: flex-start;
+  }
+  .mother-card-glyph { flex: none; }
+  .mother-card-glyph .glyph { margin: 0; }
+  .mother-card-body { flex: 1; min-width: 0; }
+  .mother-card-pill { margin: 0 0 var(--space-2); }
+  /* Compact alphabet: two columns of one-line rows — shape left,
+     glyph + name + pointed + mother pill in one line, gematria
+     right-aligned, translit and shape below. */
+  .alpha-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+    margin-top: 2rem;
+  }
+  @media (max-width: 640px) {
+    .alpha-list { grid-template-columns: 1fr; }
+  }
   .alpha-entry {
-    padding: var(--space-5) 0;
+    padding: var(--space-3) 0;
   }
   .alpha-head {
     display: flex;
     align-items: flex-start;
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
   .alpha-shape {
     flex: none;
     padding-top: 0.25rem;
   }
+  .alpha-main {
+    flex: 1;
+    min-width: 0;
+  }
+  .alpha-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    margin: 0;
+  }
   .alpha-glyph {
     font-family: var(--font-hebrew);
-    font-size: var(--t-2xl);
+    font-size: 1.5rem;
     line-height: 1.2;
     color: var(--hebrew-color);
   }
   .alpha-name {
     font-size: var(--t-lg);
-    line-height: 1.6;
-    margin: 0.5rem 0 0.25rem;
-  }
-  .alpha-pron {
-    font-size: var(--t-base);
-    font-style: italic;
-    color: var(--ink-dim);
     line-height: 1.5;
-    margin: 0 0 0.25rem;
-  }
-  .alpha-meta {
-    font-size: var(--t-sm);
-    color: var(--ink-dim);
-    letter-spacing: 0.02em;
     margin: 0;
   }
   .alpha-mother {
-    font-size: var(--t-base);
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .alpha-sub {
+    font-size: var(--t-sm);
+    font-style: italic;
+    color: var(--ink-dim);
     line-height: 1.5;
-    margin: 0.5rem 0 0;
+    margin: 0.25rem 0 0;
+  }
+  .alpha-gem {
+    flex: none;
+    margin: 0;
+    padding-top: 0.2rem;
+    font-size: var(--t-sm);
+    color: var(--ink-dim);
+    white-space: nowrap;
   }
   .prayer-head {
     display: flex;

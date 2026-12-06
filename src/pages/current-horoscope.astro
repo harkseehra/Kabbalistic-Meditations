@@ -1,6 +1,6 @@
 ---
 import { GEMATRIA } from '../lib/letters.js';
-import { DISPLAY, motherHtmlMap, motherTextMap } from '../lib/mothers.js';
+import { DISPLAY, motherHtmlMap, motherTextMap, motherPillMap } from '../lib/mothers.js';
 
 // The mothers, as the author's own definitions, for the client
 // scripts: the mother line as HTML, as plain text, and the British
@@ -9,6 +9,8 @@ import { DISPLAY, motherHtmlMap, motherTextMap } from '../lib/mothers.js';
 const MOTHER_DATA = {
   html: motherHtmlMap(),
   text: motherTextMap(),
+  pill: motherPillMap(),
+  pillSm: motherPillMap({ size: 'sm' }),
   display: { ...DISPLAY, Yod: 'Yod', Pe: 'Pe', Qof: 'Qoph' },
 };
 ---
@@ -40,8 +42,8 @@ const MOTHER_DATA = {
            small 1.5x, title large 1.375x. These tokens match
            src/styles/tokens.css exactly; the html root is 1.35rem so 1rem
            here is the base size on this page, same as BaseLayout pages. */
-        --text-xs: 0.86rem;
-        --text-sm: 1.08rem;
+        --text-xs: 0.72rem;
+        --text-sm: 0.85rem;
         --text-base: 1.35rem;
         --text-lg: 1.375rem;
         --text-xl: 1.5rem;
@@ -120,14 +122,14 @@ const MOTHER_DATA = {
         font-family: "Baskervville", "IM Fell French Canon", Georgia, serif;
         font-size: 1rem;
         line-height: 1.6;
-        letter-spacing: 0.02em;
-        word-spacing: 0.1em;
+        letter-spacing: 0.01em;
+        word-spacing: 0.05em;
         transition: background 0.5s var(--ease-out), color 0.5s var(--ease-out), border-color 0.5s var(--ease-out);
       }
-      .wrap { max-width: 1200px; margin: 0 auto; padding: var(--space-7) var(--space-6) var(--space-7); }
+      .wrap { max-width: 1200px; margin: 0 auto; padding: var(--space-6) var(--space-6) var(--space-7); }
       h1, h2, h3 { font-family: "Teko", "Oswald", "Arial Narrow", sans-serif; letter-spacing: .01em; word-spacing: normal; }
       h1 { font-size: var(--text-3xl); font-weight: 600; letter-spacing: .01em; line-height: 1.15; margin: 0 0 var(--space-2); }
-      h2 { font-size: var(--text-2xl); font-weight: 600; line-height: 1.2; margin: var(--space-7) 0 var(--space-3); }
+      h2 { font-size: var(--text-2xl); font-weight: 600; line-height: 1.2; margin: var(--space-6) 0 var(--space-3); }
       h3 { font-size: var(--text-xl); font-weight: 600; line-height: 1.2; margin: 0; }
       p { margin: 0 0 var(--space-3); max-width: 31rem; }
       .lede { color: var(--ink-soft); font-size: var(--text-lg); line-height: 1.55; }
@@ -306,7 +308,7 @@ const MOTHER_DATA = {
       .day .pname { display: block; font-size: 1rem; margin-top: var(--space-2); }
       .day .gate { display: block; font-size: 1rem; color: var(--ink-soft); margin-top: var(--space-1); }
       .day .heb-big { display: block; margin-top: var(--space-2); }
-      @media (max-width: 640px) { .today-grid { grid-template-columns: repeat(2, 1fr); } }
+      @media (max-width: 640px) { .today-grid { grid-template-columns: repeat(2, 1fr); } .day .heb-big { font-size: 2.5rem; } .day .dname { font-size: 0.85rem; } }
 
       /* Strongest day panel */
       .strongest { margin: var(--space-3) 0 var(--space-4); }
@@ -324,7 +326,7 @@ const MOTHER_DATA = {
       .lv-div { height: 1px; background: var(--line); }
       .lv-verse { font-size: 1rem; font-style: italic; }
       .lv-src { font-size: var(--text-sm); color: var(--ink-soft); }
-      @media (max-width: 680px) { .today-letters-grid { grid-template-columns: 1fr; } }
+      @media (max-width: 640px) { .today-letters-grid { grid-template-columns: 1fr; } }
 
       /* Three mothers */
       .mothers { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin: var(--space-3) 0 var(--space-4); }
@@ -346,18 +348,27 @@ const MOTHER_DATA = {
       [data-theme="night"] .chip[aria-pressed="true"] { color: #0D1330; }
 
       /* Planet card grid */
-      .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); align-items: stretch; margin-bottom: var(--space-4); }
-      @media (min-width: 1024px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+      .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); align-items: stretch; margin-bottom: var(--space-4); }
+      @media (min-width: 1024px) { .cards { grid-template-columns: repeat(2, 1fr); } }
       .planet-card.hidden { display: none; }
       .empty-card { color: var(--ink-soft); }
       .planet-card {
         display: flex; flex-direction: column; gap: var(--space-3);
         border-top: 4px solid var(--elem-color, var(--line));
       }
-      .planet-card.mother-alef { --elem-color: var(--air); }
-      .planet-card.mother-mem { --elem-color: var(--water); }
-      .planet-card.mother-shin { --elem-color: var(--fire); }
+      .planet-card.mother-alef { --elem-color: #15803D; }
+      .planet-card.mother-mem { --elem-color: #1D4ED8; }
+      .planet-card.mother-shin { --elem-color: #B91C1C; }
       .planet-card.mother-own { --elem-color: var(--line); }
+      [data-theme="night"] .planet-card.mother-alef { --elem-color: #86EFAC; }
+      [data-theme="night"] .planet-card.mother-mem { --elem-color: #93C5FD; }
+      [data-theme="night"] .planet-card.mother-shin { --elem-color: #FCA5A5; }
+      /* Horizontal transit cards — the chart cards only; the week
+         cards stay vertical. Rail on the left, body on the right. */
+      .planet-card--h { flex-direction: row; align-items: flex-start; }
+      .planet-rail { flex: none; width: 140px; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
+      .planet-rail .heb-big { font-size: 2rem; }
+      .planet-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
       .card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
       .planet-name { font-family: "Teko", "Oswald", sans-serif; font-size: var(--text-lg); font-weight: 600; letter-spacing: .02em; }
       .athome {
@@ -366,6 +377,11 @@ const MOTHER_DATA = {
         background: var(--accent); color: #fff;
       }
       [data-theme="night"] .athome { color: #0D1330; }
+      .day-pill {
+        font-family: "Oswald", sans-serif; font-size: var(--text-xs); letter-spacing: .07em; text-transform: uppercase;
+        padding: var(--space-1) 0.75rem; border-radius: 999px; white-space: nowrap;
+        background: var(--surface-2); color: var(--ink);
+      }
       .double-row { display: flex; align-items: center; gap: var(--space-3); }
       .dbl-meta { display: flex; flex-direction: column; gap: var(--space-1); }
       .dbl-line { font-size: 1rem; }
@@ -378,9 +394,9 @@ const MOTHER_DATA = {
       .sign-name { font-size: var(--text-lg); font-weight: 600; }
       .sign-dates { color: var(--ink-soft); font-size: var(--text-sm); }
       .cusp-note { color: var(--ink-soft); font-size: var(--text-sm); font-style: italic; }
-      .facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+      .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
       .fact { display: flex; flex-direction: column; gap: var(--space-1); }
-      .fact-label { font-family: "Oswald", sans-serif; font-size: var(--text-sm); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+      .fact-label { font-family: "Oswald", sans-serif; font-size: 0.72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
       .fact-value { font-size: 1rem; display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
       .reading { border-top: 1px solid var(--line); padding-top: var(--space-2); color: var(--ink-soft); font-style: italic; font-size: 1rem; }
       .empty-card { color: var(--ink-soft); font-style: italic; border-top-color: var(--line); }
@@ -395,15 +411,51 @@ const MOTHER_DATA = {
       .elem-air { background: var(--air-bg); color: var(--air); }
       .elem-water { background: var(--water-bg); color: var(--water); }
 
+      /* Mother pills — Shin red, Alef green, Mem blue. Soft is the
+         mother's colour on its tint; solid is white text on the
+         mother's colour. Own dimension is a neutral outline pill. */
+      .mother-pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 4px 12px; border-radius: 999px; font-family: "Oswald", sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; vertical-align: middle; }
+      .mother-pill .heb { font-size: 16px; line-height: 1; color: inherit; }
+      .mother-pill-sm { height: 24px; padding: 2px 10px; }
+      .mother-pill-lg { height: 36px; padding: 6px 16px; font-size: 0.85rem; }
+      .mother-pill-lg .heb { font-size: 20px; }
+      .mother-pill-solid.mother-pill-shin { background: #B91C1C; color: #fff; }
+      .mother-pill-solid.mother-pill-alef { background: #15803D; color: #fff; }
+      .mother-pill-solid.mother-pill-mem { background: #1D4ED8; color: #fff; }
+      .mother-pill-soft.mother-pill-shin { background: #FDECEC; color: #B91C1C; }
+      .mother-pill-soft.mother-pill-alef { background: #E7F5EB; color: #15803D; }
+      .mother-pill-soft.mother-pill-mem { background: #E8EEFB; color: #1D4ED8; }
+      [data-theme="night"] .mother-pill-soft.mother-pill-shin { background: #3A2320; color: #FCA5A5; }
+      [data-theme="night"] .mother-pill-soft.mother-pill-alef { background: #1D3325; color: #86EFAC; }
+      [data-theme="night"] .mother-pill-soft.mother-pill-mem { background: #1F2A4A; color: #93C5FD; }
+      .mother-pill-own { background: transparent; border: 1px solid var(--line); color: var(--ink-soft); }
+      .chip[data-filter="alef"] { background: #E7F5EB; color: #15803D; border-color: transparent; }
+      .chip[data-filter="mem"] { background: #E8EEFB; color: #1D4ED8; border-color: transparent; }
+      .chip[data-filter="shin"] { background: #FDECEC; color: #B91C1C; border-color: transparent; }
+      .chip[data-filter="own"] { background: transparent; color: var(--ink-soft); }
+      .chip[data-filter="alef"][aria-pressed="true"] { background: #15803D; color: #fff; border-color: transparent; }
+      .chip[data-filter="mem"][aria-pressed="true"] { background: #1D4ED8; color: #fff; border-color: transparent; }
+      .chip[data-filter="shin"][aria-pressed="true"] { background: #B91C1C; color: #fff; border-color: transparent; }
+      .chip[data-filter="own"][aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: transparent; }
+      [data-theme="night"] .chip[data-filter="alef"] { background: #1D3325; color: #86EFAC; }
+      [data-theme="night"] .chip[data-filter="mem"] { background: #1F2A4A; color: #93C5FD; }
+      [data-theme="night"] .chip[data-filter="shin"] { background: #3A2320; color: #FCA5A5; }
+      .chip[data-filter] .heb { color: inherit; }
+
       .note { color: var(--ink-soft); font-size: var(--text-sm); }
       .src { border-top: 1px solid var(--line); margin-top: var(--space-7); padding-top: var(--space-4); color: var(--ink-soft); font-size: var(--text-sm); }
       .src p { margin-bottom: var(--space-2); }
 
       /* Mobile: single column, tighter card padding, same scale */
-      @media (max-width: 680px) {
-        .wrap { padding: var(--space-5) var(--space-4) var(--space-6); }
-        .cards { grid-template-columns: 1fr; gap: var(--space-3); }
-        .card { padding: 20px; }
+      @media (max-width: 640px) {
+        html { font-size: 1.15rem; }
+        .wrap { padding: var(--space-5) var(--space-3) var(--space-6); }
+        .cards { grid-template-columns: 1fr; gap: 12px; }
+        .card { padding: 16px; }
+        h2 { margin-top: var(--space-5); }
+        .facts { grid-template-columns: 1fr; }
+        .planet-card--h { flex-direction: column; }
+        .planet-rail { width: auto; flex-direction: row; flex-wrap: wrap; justify-content: center; }
       }
     </style>
   </head>
@@ -418,6 +470,7 @@ const MOTHER_DATA = {
         <a href="../codex/">codex</a>
         <a href="../practice/">practice</a>
         <a href="../prayer/">prayer</a>
+        <a href="../heaven-gates/">heaven gates</a>
         <a href="../mothers/">mothers</a>
         <a href="../blog/">blog</a>
       </nav>
@@ -432,7 +485,7 @@ const MOTHER_DATA = {
       <h1>Current Horoscope</h1>
       <p class="lede">The seven planets as they stand right now — each one in its sign, with its letters, its body part, its sense, and its temperament. The Sun drives the month. The Sun's own day is the month's strongest day — the day for meditating the Sun's letters. Each planet's two letters are meditated on its own day.</p>
 
-      <p>Every planet stacks in layers. Its own letter is one of the seven doubles of Sefer Yetzirah, chapter 4 — the letter made king over that planet in the world, over one day in the year, and over one gate in the soul. Its sign carries one of the twelve simple letters of chapter 5, and that letter is king over a stretch of dates in the year, a body part in the person, and a sense — a faculty — in the soul. The element of the sign gives the temperament. Which mother holds a letter is the author's own definition — see the <a href="../mothers/">Three Mothers</a> page. When a planet stands in a sign it rules, it is at home, and its influence is doubled.</p>
+      <p>Every planet stacks in layers — its double, its sign's letter, its body part, its sense and its mother; the full stack is set out on the <a href="../practice/">Practice</a> page.</p>
 
       <h2>Today</h2>
       <p id="today-date" class="note">Today's values, worked out from the date on your device.</p>
@@ -464,6 +517,12 @@ const MOTHER_DATA = {
       </div>
       <p class="note">The day letter follows the weekday, Sunday first, as in chapter 4. The sun letter is the letter of the sign the sun is in today. The moon letter is the letter of the sign the moon is in, worked out from the moon's position right now — close to a sign's edge, it can fall on either side. The holy name belongs to the weekday.</p>
 
+      <h2>This month's strongest day</h2>
+      <div class="strongest card" id="strongest-panel" aria-label="This month's strongest day">
+        <p class="chain" id="strongest-chain">—</p>
+        <p id="strongest-note">—</p>
+      </div>
+
       <h2>Today's letters</h2>
       <p id="todays-letters-intro">—</p>
       <div class="today-letters-grid" id="todays-letters" aria-live="polite"></div>
@@ -472,20 +531,14 @@ const MOTHER_DATA = {
       <p class="note">Seven days from today. Each day, the day's planet receives the sign it stands in on that day — the day's double plus the simple of that sign, with its organ, its sense, and its mother. The Moon is worked out fresh for each day; the other planets move slowly, so they hold their sign across the week unless one crosses a cusp.</p>
       <div id="week-chart" aria-live="polite"></div>
 
-      <h2>This month's strongest day</h2>
-      <div class="strongest card" id="strongest-panel" aria-label="This month's strongest day">
-        <p class="chain" id="strongest-chain">—</p>
-        <p id="strongest-note">—</p>
-      </div>
-
       <h2>The transit chart</h2>
       <p>The seven planets, in the order of the week — Sunday first. Each card shows the planet's double and its day to meditate, its sign as it stands today, and the sign's letter with its body part, its sense, and its mother. The chips filter by mother; they are a filter, not the order.</p>
       <div class="filters" role="group" aria-label="Filter the chart by mother">
         <span>Mother</span>
         <button class="chip" data-filter="all" aria-pressed="true">All</button>
-        <button class="chip" data-filter="alef" aria-pressed="false">Alef <span class="heb">א</span></button>
-        <button class="chip" data-filter="mem" aria-pressed="false">Mem <span class="heb">מ</span></button>
-        <button class="chip" data-filter="shin" aria-pressed="false">Shin <span class="heb">ש</span></button>
+        <button class="chip" data-filter="alef" aria-pressed="false"><span class="heb">א</span> Alef</button>
+        <button class="chip" data-filter="mem" aria-pressed="false"><span class="heb">מ</span> Mem</button>
+        <button class="chip" data-filter="shin" aria-pressed="false"><span class="heb">ש</span> Shin</button>
         <button class="chip" data-filter="own" aria-pressed="false">Own dimension</button>
       </div>
 
@@ -615,7 +668,7 @@ const MOTHER_DATA = {
         /* The mothers, as the author's own definitions — the mother
            line as HTML, as plain text, and the British display names. */
         var MOTHERS = JSON.parse(document.getElementById('mothers-data').textContent);
-        var MOTHER_HTML = MOTHERS.html, MOTHER_TEXT = MOTHERS.text, DISPLAY = MOTHERS.display;
+        var MOTHER_HTML = MOTHERS.html, MOTHER_TEXT = MOTHERS.text, MOTHER_PILL = MOTHERS.pill, MOTHER_PILL_SM = MOTHERS.pillSm, DISPLAY = MOTHERS.display;
         function shapeSVG(letterName, size) {
           var n = GEMATRIA[letterName] || 0;
           var s = size || (n > 10 ? 60 : 44);
@@ -654,13 +707,13 @@ const MOTHER_DATA = {
         set('today-date', now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + ' — the day letter, the sun letter, the moon letter, and the holy name of the day.');
         set('today-day-heb', day.heb);
         set('today-day-name', DISPLAY[day.letter]);
-        setHtml('today-day-sub', day.weekday + ' — ' + day.planet + ' · ' + MOTHER_HTML[day.letter]);
+        setHtml('today-day-sub', day.weekday + ' — ' + day.planet + ' · ' + MOTHER_PILL[day.letter]);
         set('today-sun-heb', sun.heb);
         set('today-sun-name', DISPLAY[sun.letter]);
-        setHtml('today-sun-sub', 'Sun in ' + sun.name + ' · ' + MOTHER_HTML[sun.letter]);
+        setHtml('today-sun-sub', 'Sun in ' + sun.name + ' · ' + MOTHER_PILL[sun.letter]);
         set('today-moon-heb', moon.heb);
         set('today-moon-name', DISPLAY[moon.letter]);
-        setHtml('today-moon-sub', 'Moon in ' + moon.name + ' · ' + MOTHER_HTML[moon.letter]);
+        setHtml('today-moon-sub', 'Moon in ' + moon.name + ' · ' + MOTHER_PILL[moon.letter]);
         set('today-holy-heb', day.holyHeb);
         set('today-holy-name', day.holy);
         set('today-holy-sub', day.weekday);
@@ -699,7 +752,7 @@ const MOTHER_DATA = {
             + '<span class="heb heb-big">' + heb + '</span>'
             + '<span class="lv-name">' + POINTED[letterName] + '</span>'
             + '<span class="lv-english">' + DISPLAY[letterName] + '</span>'
-            + '<span class="lv-mother">' + MOTHER_HTML[letterName] + '</span>'
+            + '<span class="lv-mother">' + MOTHER_PILL[letterName] + '</span>'
             + shapeSVG(letterName)
             + '<div class="lv-div"></div>'
             + '<span class="lv-verse">' + verse + '</span>'
@@ -755,8 +808,8 @@ const MOTHER_DATA = {
             + fact('Body part', wsign.organ)
             + fact('Sense', wsign.sense)
             + fact('Element', '<span class="elem elem-' + wsign.element + '">' + wsign.element[0].toUpperCase() + wsign.element.slice(1) + '</span>')
-            + fact('Mother', MOTHER_HTML[wsign.letter])
-            + fact('Day letter\u2019s mother', MOTHER_HTML[wday.letter])
+            + fact('Mother', MOTHER_PILL_SM[wsign.letter])
+            + fact('Day letter\u2019s mother', MOTHER_PILL_SM[wday.letter])
             + fact('Gate', wday.gate)
             + fact('Holy name', wday.holy + ' <span class="heb heb-md">' + wday.holyHeb + '</span>')
             + '</div>';
@@ -783,17 +836,19 @@ const MOTHER_DATA = {
           var motherTint = p.sign.motherTint;
           var atHome = RULED_SIGNS[p.planet].indexOf(p.sign.name) !== -1;
           var cusp = (p.deg < 1 || p.deg > 29) ? ' <span class="cusp-note">near the cusp</span>' : '';
-          html += '<article class="planet-card card mother-' + motherTint + '" data-mother="' + motherKey + '">';
-          html += '<div class="card-head"><span class="planet-name">' + p.planet + '</span>'
-            + (atHome ? '<span class="athome">At home — doubled</span>' : '')
+          html += '<article class="planet-card planet-card--h card mother-' + motherTint + '" data-mother="' + motherKey + '">';
+          html += '<div class="planet-rail">'
             + shapeSVG(p.dbl.letter)
+            + '<span class="heb heb-big">' + p.dbl.heb + '</span>'
+            + MOTHER_PILL[p.dbl.letter]
             + '</div>';
-          html += '<div class="double-row"><span class="heb heb-big">' + p.dbl.heb + '</span><div class="dbl-meta">'
-            + '<span class="dbl-line">Planet letter — ' + DISPLAY[p.dbl.letter] + ' ' + POINTED[p.dbl.letter] + ', the double</span>'
-            + '<span class="dbl-line">' + MOTHER_HTML[p.dbl.letter] + '</span>'
-            + '<span class="dbl-line soft">Gate — ' + p.dbl.gate + '</span>'
-            + '<span class="dbl-line">Meditate ' + p.dbl.weekday + '</span>'
-            + '</div></div>';
+          html += '<div class="planet-body">';
+          html += '<div class="card-head"><span class="planet-name">' + p.planet + '</span>'
+            + '<span class="lv-name">' + POINTED[p.dbl.letter] + '</span>'
+            + '<span class="day-pill">' + p.dbl.weekday + '</span>'
+            + (atHome ? '<span class="athome">At home — doubled</span>' : '')
+            + '</div>';
+          html += '<div class="dbl-line">Planet letter — ' + DISPLAY[p.dbl.letter] + ' ' + POINTED[p.dbl.letter] + ', the double · Gate — ' + p.dbl.gate + ' · Meditate ' + p.dbl.weekday + '</div>';
           html += '<div class="card-div"></div>';
           html += '<div class="sign-row"><span class="sign-name">' + p.sign.name + ' ' + p.deg.toFixed(0) + '°</span>'
             + '<span class="sign-dates">' + p.sign.dates + '</span>' + cusp + shapeSVG(p.sign.letter) + '</div>';
@@ -802,11 +857,12 @@ const MOTHER_DATA = {
             + fact('Body part', p.sign.organ)
             + fact('Sense', p.sign.sense)
             + fact('Element', '<span class="elem elem-' + p.sign.element + '">' + p.sign.element[0].toUpperCase() + p.sign.element.slice(1) + '</span>')
-            + fact('Mother', MOTHER_HTML[p.sign.letter])
+            + fact('Mother', MOTHER_PILL_SM[p.sign.letter])
             + '</div>';
           if (p.planet === 'Saturn' && p.sign.name === 'Aries') {
             html += '<div class="reading">Reading — my own experience, not the teaching: speech is deciding life and death in this transit.</div>';
           }
+          html += '</div>';
           html += '</article>';
         });
         html += '<div class="planet-card card empty-card" id="chart-empty" hidden></div>';

@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { PRAYER_ROWS } from '../lib/prayer.js';
 import { LETTERS, DOUBLES } from '../lib/transits.js';
 import { letterFromGlyph, gematriaOf, shapeSVG, shapeCaption, pointedOf } from '../lib/letters.js';
-import { DISPLAY, motherLine } from '../lib/mothers.js';
+import { DISPLAY, motherPills } from '../lib/mothers.js';
 
 const GROUP = (cls) => cls.split(' ')[0].toLowerCase();
 
@@ -17,7 +17,7 @@ function rowFacts(letter) {
   const dbl = DOUBLES.find((d) => d.name === letter);
   if (dbl) {
     return [
-      ['Mother', motherLine(letter)],
+      ['Mother', motherPills(letter, { size: 'sm' })],
       ['Planet', dbl.planet],
       ['Day', dbl.day],
       ['Face gate', dbl.gate],
@@ -27,7 +27,7 @@ function rowFacts(letter) {
   if (simple) {
     const ruler = DOUBLES.find((d) => d.planet === simple.planet);
     return [
-      ['Mother', motherLine(letter)],
+      ['Mother', motherPills(letter, { size: 'sm' })],
       ['Planet', simple.planet],
       ['Day', ruler ? ruler.day : ''],
       ['Organ', simple.organ],
@@ -120,14 +120,14 @@ function rowFacts(letter) {
     gap: var(--space-3) var(--space-4);
     margin: 1.25rem 0 0;
   }
-  @media (max-width: 680px) {
+  @media (max-width: 640px) {
     .prayer-facts { grid-template-columns: 1fr; }
   }
   .prayer-fact dt {
     font-family: var(--font-sans);
     font-size: var(--t-xs);
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--dim);
   }

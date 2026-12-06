@@ -72,18 +72,22 @@ for (const arr of [MOTHERS, DOUBLES, LETTERS]) {
 const heb = (n) => '<span class="heb">' + GLYPH[n] + '</span>';
 
 // The mother line, as HTML: the mother — or mothers — that hold the
-// letter, with the Hebrew glyph beside every English name.
+// letter, with the Hebrew glyph beside every English name. The spaces
+// around the glyph are non-breaking: the line is often injected into a
+// flex container (.fact-value), where a plain space at a text-run edge
+// is trimmed, and into text extraction, where it is lost — &nbsp;
+// holds in both, so the glyph never runs into the English beside it.
 export function motherLine(name) {
   const m = HIS_MOTHERS[canonicalName(name)];
   if (!m) return '';
   if (m.kind === 'mother') return 'Mother';
   if (m.kind === 'own') {
     return m.secondary
-      ? 'Own dimension — ' + DISPLAY[m.secondary] + ' ' + heb(m.secondary) + ' can be secondary parent'
+      ? 'Own dimension — ' + DISPLAY[m.secondary] + '&nbsp;' + heb(m.secondary) + '&nbsp;can be secondary parent'
       : 'Own dimension';
   }
-  if (m.second) return 'Mothers: ' + DISPLAY[m.first] + ' ' + heb(m.first) + ' first, ' + DISPLAY[m.second] + ' ' + heb(m.second) + ' second';
-  return 'Mother: ' + DISPLAY[m.first] + ' ' + heb(m.first);
+  if (m.second) return 'Mothers: ' + DISPLAY[m.first] + '&nbsp;' + heb(m.first) + '&nbsp;first, ' + DISPLAY[m.second] + '&nbsp;' + heb(m.second) + '&nbsp;second';
+  return 'Mother: ' + DISPLAY[m.first] + '&nbsp;' + heb(m.first);
 }
 
 // The same line, as plain text — no markup, for text-only contexts.
@@ -155,6 +159,57 @@ export function motherHtmlMap() {
 export function motherTextMap() {
   const map = {};
   for (const name of Object.keys(HIS_MOTHERS)) map[name] = motherText(name);
+  map.Yod = map.Yud;
+  map.Pe = map.Peh;
+  map.Qof = map.Kuf;
+  return map;
+}
+
+// The mother pill: glyph + English name in one pill, coloured by
+// mother — Shin red, Alef green, Mem blue. Solid is white text on the
+// mother's colour (filter chips active, the three mother cards); soft
+// is the mother's colour on its tint (filter chips at rest, mother
+// lines, fact values). Own dimension is a neutral outline pill. Size
+// 'sm' is the 24px fact-value pill; 'lg' is the 36px mother-card pill,
+// which also carries the element word.
+const MOTHER_ELEMENT = { Alef: 'Air', Mem: 'Water', Shin: 'Fire' };
+
+export function motherPill(motherKey, { solid = false, size = '' } = {}) {
+  const key = String(motherKey || 'own').toLowerCase();
+  const sizeCls = size ? ' mother-pill-' + size : '';
+  if (key === 'own') {
+    return '<span class="mother-pill mother-pill-own' + sizeCls + '">Own dimension</span>';
+  }
+  const canon = canonicalName(motherKey);
+  const name = DISPLAY[canon] || motherKey;
+  const label = size === 'lg' ? name + ' — ' + MOTHER_ELEMENT[canon] : name;
+  const fill = solid ? 'mother-pill-solid' : 'mother-pill-soft';
+  return '<span class="mother-pill mother-pill-' + key + ' ' + fill + sizeCls + '"><span class="heb">' + GLYPH[canon] + '</span> ' + label + '</span>';
+}
+
+// The mother line as pills: the mother — or mothers — that hold the
+// letter, each as a pill, with the qualifier ('first', 'second', 'can
+// be secondary parent') left as plain text beside it. Two mothers →
+// two pills in order. A mother herself is her own pill.
+export function motherPills(name, opts = {}) {
+  const m = HIS_MOTHERS[canonicalName(name)];
+  if (!m) return '';
+  if (m.kind === 'mother') return motherPill(name, opts);
+  if (m.kind === 'own') {
+    return m.secondary
+      ? motherPill('own', opts) + ' — ' + motherPill(m.secondary, opts) + ' can be secondary parent'
+      : motherPill('own', opts);
+  }
+  if (m.second) return motherPill(m.first, opts) + ' first, ' + motherPill(m.second, opts) + ' second';
+  return motherPill(m.first, opts);
+}
+
+// Pre-rendered pill maps for the standalone pages, whose client
+// scripts cannot import this module: the soft pill and the small soft
+// pill, keyed as the mother HTML map is.
+export function motherPillMap(opts = {}) {
+  const map = {};
+  for (const name of Object.keys(HIS_MOTHERS)) map[name] = motherPills(name, opts);
   map.Yod = map.Yud;
   map.Pe = map.Peh;
   map.Qof = map.Kuf;

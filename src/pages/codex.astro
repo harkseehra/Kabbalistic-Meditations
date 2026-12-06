@@ -1,5 +1,17 @@
 ---
 import { GEMATRIA } from '../lib/letters.js';
+import { DISPLAY, motherHtmlMap, motherTextMap, motherPillMap } from '../lib/mothers.js';
+
+// The mothers, as the author's own definitions, for the mother pills
+// in the doubles cards and the twenty-eight table — the same maps the
+// other standalone pages carry.
+const MOTHER_DATA = {
+  html: motherHtmlMap(),
+  text: motherTextMap(),
+  pill: motherPillMap(),
+  pillSm: motherPillMap({ size: 'sm' }),
+  display: { ...DISPLAY, Yod: 'Yod', Pe: 'Pe', Qof: 'Qoph' },
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -29,8 +41,8 @@ import { GEMATRIA } from '../lib/letters.js';
            small 1.5x, title large 1.375x. These tokens match
            src/styles/tokens.css exactly; the html root is 1.35rem so 1rem
            here is the base size on this page, same as BaseLayout pages. */
-        --text-xs: 0.86rem;
-        --text-sm: 1.08rem;
+        --text-xs: 0.72rem;
+        --text-sm: 0.85rem;
         --text-base: 1.35rem;
         --text-lg: 1.375rem;
         --text-xl: 1.5rem;
@@ -109,14 +121,14 @@ import { GEMATRIA } from '../lib/letters.js';
         font-family: "Baskervville", "IM Fell French Canon", Georgia, serif;
         font-size: 1rem;
         line-height: 1.6;
-        letter-spacing: 0.02em;
-        word-spacing: 0.1em;
+        letter-spacing: 0.01em;
+        word-spacing: 0.05em;
         transition: background 0.5s var(--ease-out), color 0.5s var(--ease-out), border-color 0.5s var(--ease-out);
       }
-      .wrap { max-width: 1200px; margin: 0 auto; padding: var(--space-7) var(--space-6) var(--space-7); }
+      .wrap { max-width: 1200px; margin: 0 auto; padding: var(--space-6) var(--space-6) var(--space-7); }
       h1, h2, h3 { font-family: "Teko", "Oswald", "Arial Narrow", sans-serif; letter-spacing: .01em; word-spacing: normal; }
       h1 { font-size: var(--text-3xl); font-weight: 600; letter-spacing: .01em; line-height: 1.15; margin: 0 0 var(--space-2); }
-      h2 { font-size: var(--text-2xl); font-weight: 600; line-height: 1.2; margin: var(--space-7) 0 var(--space-3); }
+      h2 { font-size: var(--text-2xl); font-weight: 600; line-height: 1.2; margin: var(--space-6) 0 var(--space-3); }
       h3 { font-size: var(--text-xl); font-weight: 600; line-height: 1.2; margin: 0; }
       p { margin: 0 0 var(--space-3); max-width: 31rem; }
       .lede { color: var(--ink-soft); font-size: var(--text-lg); line-height: 1.55; }
@@ -307,7 +319,7 @@ import { GEMATRIA } from '../lib/letters.js';
       }
       .btn:hover { filter: brightness(1.15); }
       [data-theme="night"] .btn { color: #0D1330; }
-      @media (max-width: 680px) { .form-grid { grid-template-columns: 1fr; } }
+      @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
 
       /* Birth moment snapshot */
       .snapshot { margin: var(--space-3) 0 var(--space-4); }
@@ -335,17 +347,31 @@ import { GEMATRIA } from '../lib/letters.js';
       [data-theme="night"] .chip[aria-pressed="true"] { color: #0D1330; }
 
       /* Planet card grid */
-      .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); align-items: stretch; margin-bottom: var(--space-4); }
-      @media (min-width: 1024px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+      .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); align-items: stretch; margin-bottom: var(--space-4); }
+      @media (min-width: 1024px) { .cards { grid-template-columns: repeat(2, 1fr); } }
       .planet-card.hidden { display: none; }
       .empty-card { color: var(--ink-soft); }
       .planet-card {
         display: flex; flex-direction: column; gap: var(--space-3);
         border-top: 4px solid var(--elem-color, var(--line));
       }
-      .planet-card.mother-alef { --elem-color: var(--air); }
-      .planet-card.mother-mem { --elem-color: var(--water); }
-      .planet-card.mother-shin { --elem-color: var(--fire); }
+      .planet-card.mother-alef { --elem-color: #15803D; }
+      .planet-card.mother-mem { --elem-color: #1D4ED8; }
+      .planet-card.mother-shin { --elem-color: #B91C1C; }
+      .planet-card.mother-own { --elem-color: var(--line); }
+      [data-theme="night"] .planet-card.mother-alef { --elem-color: #86EFAC; }
+      [data-theme="night"] .planet-card.mother-mem { --elem-color: #93C5FD; }
+      [data-theme="night"] .planet-card.mother-shin { --elem-color: #FCA5A5; }
+
+      /* Doubles cards — horizontal on desktop: the hard/soft
+         letterforms in a fixed left rail, name and facts in the body
+         on the right. Below desktop the rail stacks above the body. */
+      .doubles-body { display: flex; flex-direction: column; gap: var(--space-3); }
+      @media (min-width: 1024px) {
+        .planet-card.doubles-card--h { flex-direction: row; align-items: stretch; gap: var(--space-4); }
+        .doubles-rail { flex: 0 0 168px; display: flex; flex-direction: column; justify-content: center; border-right: 1px solid var(--line); padding-right: var(--space-4); }
+        .doubles-body { flex: 1; min-width: 0; }
+      }
       .card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
       .planet-name { font-family: "Teko", "Oswald", sans-serif; font-size: var(--text-lg); font-weight: 600; letter-spacing: .02em; }
       .athome {
@@ -366,7 +392,7 @@ import { GEMATRIA } from '../lib/letters.js';
       .cusp-note { color: var(--ink-soft); font-size: var(--text-sm); font-style: italic; }
       .facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
       .fact { display: flex; flex-direction: column; gap: var(--space-1); }
-      .fact-label { font-family: "Oswald", sans-serif; font-size: var(--text-sm); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+      .fact-label { font-family: "Oswald", sans-serif; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
       .fact-value { font-size: 1rem; display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
       .reading { border-top: 1px solid var(--line); padding-top: var(--space-2); color: var(--ink-soft); font-style: italic; font-size: 1rem; }
       .empty-card { color: var(--ink-soft); font-style: italic; border-top-color: var(--line); }
@@ -380,6 +406,34 @@ import { GEMATRIA } from '../lib/letters.js';
       .elem-earth { background: var(--earth-bg); color: var(--earth); }
       .elem-air { background: var(--air-bg); color: var(--air); }
       .elem-water { background: var(--water-bg); color: var(--water); }
+
+      .mother-pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 4px 12px; border-radius: 999px; font-family: "Oswald", sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; vertical-align: middle; }
+      .mother-pill .heb { font-size: 16px; line-height: 1; color: inherit; }
+      .mother-pill-sm { height: 24px; padding: 2px 10px; }
+      .mother-pill-lg { height: 36px; padding: 6px 16px; font-size: 0.85rem; }
+      .mother-pill-lg .heb { font-size: 20px; }
+      .mother-pill-solid.mother-pill-shin { background: #B91C1C; color: #fff; }
+      .mother-pill-solid.mother-pill-alef { background: #15803D; color: #fff; }
+      .mother-pill-solid.mother-pill-mem { background: #1D4ED8; color: #fff; }
+      .mother-pill-soft.mother-pill-shin { background: #FDECEC; color: #B91C1C; }
+      .mother-pill-soft.mother-pill-alef { background: #E7F5EB; color: #15803D; }
+      .mother-pill-soft.mother-pill-mem { background: #E8EEFB; color: #1D4ED8; }
+      [data-theme="night"] .mother-pill-soft.mother-pill-shin { background: #3A2320; color: #FCA5A5; }
+      [data-theme="night"] .mother-pill-soft.mother-pill-alef { background: #1D3325; color: #86EFAC; }
+      [data-theme="night"] .mother-pill-soft.mother-pill-mem { background: #1F2A4A; color: #93C5FD; }
+      .mother-pill-own { background: transparent; border: 1px solid var(--line); color: var(--ink-soft); }
+      .chip[data-filter="alef"] { background: #E7F5EB; color: #15803D; border-color: transparent; }
+      .chip[data-filter="mem"] { background: #E8EEFB; color: #1D4ED8; border-color: transparent; }
+      .chip[data-filter="shin"] { background: #FDECEC; color: #B91C1C; border-color: transparent; }
+      .chip[data-filter="own"] { background: transparent; color: var(--ink-soft); }
+      .chip[data-filter="alef"][aria-pressed="true"] { background: #15803D; color: #fff; border-color: transparent; }
+      .chip[data-filter="mem"][aria-pressed="true"] { background: #1D4ED8; color: #fff; border-color: transparent; }
+      .chip[data-filter="shin"][aria-pressed="true"] { background: #B91C1C; color: #fff; border-color: transparent; }
+      .chip[data-filter="own"][aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: transparent; }
+      [data-theme="night"] .chip[data-filter="alef"] { background: #1D3325; color: #86EFAC; }
+      [data-theme="night"] .chip[data-filter="mem"] { background: #1F2A4A; color: #93C5FD; }
+      [data-theme="night"] .chip[data-filter="shin"] { background: #3A2320; color: #FCA5A5; }
+      .chip[data-filter] .heb { color: inherit; }
 
       .note { color: var(--ink-soft); font-size: var(--text-sm); }
 
@@ -395,10 +449,13 @@ import { GEMATRIA } from '../lib/letters.js';
       .src p { margin-bottom: var(--space-2); }
 
       /* Mobile: single column, tighter card padding, same scale */
-      @media (max-width: 680px) {
-        .wrap { padding: var(--space-5) var(--space-4) var(--space-6); }
-        .cards { grid-template-columns: 1fr; gap: var(--space-3); }
-        .card { padding: 20px; }
+      @media (max-width: 640px) {
+        html { font-size: 1.15rem; }
+        .wrap { padding: var(--space-5) var(--space-3) var(--space-6); }
+        .cards { grid-template-columns: 1fr; gap: 12px; }
+        .card { padding: 16px; }
+        h2 { margin-top: var(--space-5); }
+        .facts { grid-template-columns: 1fr; }
       }
     </style>
   </head>
@@ -413,6 +470,7 @@ import { GEMATRIA } from '../lib/letters.js';
         <a href="../codex/" class="active">codex</a>
         <a href="../practice/">practice</a>
         <a href="../prayer/">prayer</a>
+        <a href="../heaven-gates/">heaven gates</a>
         <a href="../mothers/">mothers</a>
         <a href="../blog/">blog</a>
       </nav>
@@ -433,107 +491,135 @@ import { GEMATRIA } from '../lib/letters.js';
       <p>Seven letters are doubles. Each one speaks twice — hard and soft. The hard sound is the letter as it stands; the soft sound is the letter loosened. The Arabic script kept a letter for every soft sound, so here the doubles stand whole: the hard sound in its own letter, the soft sound in its own. Each double is king over a planet in the world, a day in the year, and a gate in the soul — and each carries a foundation.</p>
 
       <div class="cards">
-        <article class="planet-card card">
-          <div class="card-head"><span class="planet-name">Beth בֵּית — Saturn</span><span class="athome">Sunday</span></div>
-          <div class="week-pair">
-            <div class="week-letter"><span class="arb arb-big">ب</span><span class="lv-name">Ba — hard</span><span class="lv-english">B — Beth</span></div>
-            <span class="week-plus">/</span>
-            <div class="week-letter"><span class="arb arb-big">ف</span><span class="lv-name">Fa — soft</span><span class="lv-english">V — Vet</span></div>
+        <article class="planet-card card doubles-card--h mother-shin">
+          <div class="doubles-rail">
+            <div class="week-pair">
+              <div class="week-letter"><span class="arb arb-big">ب</span><span class="lv-name">Ba — hard</span><span class="lv-english">B — Beth</span></div>
+              <span class="week-plus">/</span>
+              <div class="week-letter"><span class="arb arb-big">ف</span><span class="lv-name">Fa — soft</span><span class="lv-english">V — Vet</span></div>
+            </div>
           </div>
-          <div class="card-div"></div>
-          <div class="facts">
-            <div class="fact"><span class="fact-label">Gate</span><span class="fact-value">Right eye</span></div>
-            <div class="fact"><span class="fact-label">Foundation</span><span class="fact-value">Life</span></div>
-            <div class="fact"><span class="fact-label">Mother</span><span class="fact-value">Mother: Shin <span class="heb">ש</span></span></div>
-            <div class="fact"><span class="fact-label">Gematria</span><span class="fact-value gem-fact"><span class="shape-mark" data-shape="Bet"></span><span>2</span></span></div>
-          </div>
-        </article>
-        <article class="planet-card card">
-          <div class="card-head"><span class="planet-name">Gimel גִּימֶל — Jupiter</span><span class="athome">Monday</span></div>
-          <div class="week-pair">
-            <div class="week-letter"><span class="arb arb-big">ج</span><span class="lv-name">Jim — hard</span><span class="lv-english">G — Gimel</span></div>
-            <span class="week-plus">/</span>
-            <div class="week-letter"><span class="arb arb-big">غ</span><span class="lv-name">Ghayn — soft</span><span class="lv-english">Gh — Gimel</span></div>
-          </div>
-          <div class="card-div"></div>
-          <div class="facts">
-            <div class="fact"><span class="fact-label">Gate</span><span class="fact-value">Left eye</span></div>
-            <div class="fact"><span class="fact-label">Foundation</span><span class="fact-value">Peace</span></div>
-            <div class="fact"><span class="fact-label">Mother</span><span class="fact-value">Mothers: Mem <span class="heb">מ</span> first, Alef <span class="heb">א</span> second</span></div>
-            <div class="fact"><span class="fact-label">Gematria</span><span class="fact-value gem-fact"><span class="shape-mark" data-shape="Gimel"></span><span>3</span></span></div>
+          <div class="doubles-body">
+            <div class="card-head"><span class="planet-name">Beth בֵּית — Saturn</span><span class="athome">Sunday</span></div>
+            <div class="card-div"></div>
+            <div class="facts">
+              <div class="fact"><span class="fact-label">Gate</span><span class="fact-value">Right eye</span></div>
+              <div class="fact"><span class="fact-label">Foundation</span><span class="fact-value">Life</span></div>
+              <div class="fact"><span class="fact-label">Mother</span><span class="fact-value"><span set:html={MOTHER_DATA.pillSm['Bet']} /></span></div>
+              <div class="fact"><span class="fact-label">Gematria</span><span class="fact-value gem-fact"><span class="shape-mark" data-shape="Bet"></span><span>2</span></span></div>
+            </div>
           </div>
         </article>
-        <article class="planet-card card">
-          <div class="card-head"><span class="planet-name">Daleth דָּלֶת — Mars</span><span class="athome">Tuesday</span></div>
-          <div class="week-pair">
-            <div class="week-letter"><span class="arb arb-big">د</span><span class="lv-name">Dal — hard</span><span class="lv-english">D — Daleth</span></div>
-            <span class="week-plus">/</span>
-            <div class="week-letter"><span class="arb arb-big">ذ</span><span class="lv-name">Dhal — soft</span><span class="lv-english">Dh — Dhalet</span></div>
+        <article class="planet-card card doubles-card--h mother-mem">
+          <div class="doubles-rail">
+            <div class="week-pair">
+              <div class="week-letter"><span class="arb arb-big">ج</span><span class="lv-name">Jim — hard</span><span class="lv-english">G — Gimel</span></div>
+              <span class="week-plus">/</span>
+              <div class="week-letter"><span class="arb arb-big">غ</span><span class="lv-name">Ghayn — soft</span><span class="lv-english">Gh — Gimel</span></div>
+            </div>
           </div>
-          <div class="card-div"></div>
-          <div class="facts">
-            <div class="fact"><span class="fact-label">Gate</span><span class="fact-value">Right ear</span></div>
-            <div class="fact"><span class="fact-label">Foundation</span><span class="fact-value">Wisdom</span></div>
-            <div class="fact"><span class="fact-label">Mother</span><span class="fact-value">Mothers: Alef <span class="heb">א</span> first, Shin <span class="heb">ש</span> second</span></div>
-            <div class="fact"><span class="fact-label">Gematria</span><span class="fact-value gem-fact"><span class="shape-mark" data-shape="Dalet"></span><span>4</span></span></div>
-          </div>
-        </article>
-        <article class="planet-card card">
-          <div class="card-head"><span class="planet-name">Kaph כַּף — Sun</span><span class="athome">Wednesday</span></div>
-          <div class="week-pair">
-            <div class="week-letter"><span class="arb arb-big">ك</span><span class="lv-name">Kaf — hard</span><span class="lv-english">K — Kaph</span></div>
-            <span class="week-plus">/</span>
-            <div class="week-letter"><span class="arb arb-big">خ</span><span class="lv-name">Kha — soft</span><span class="lv-english">Kh — Khaf</span></div>
-          </div>
-          <div class="card-div"></div>
-          <div class="facts">
-            <div class="fact"><span class="fact-label">Gate</span><span class="fact-value">Left ear</span></div>
-            <div class="fact"><span class="fact-label">Foundation</span><span class="fact-value">Grace</span></div>
-            <div class="fact"><span class="fact-label">Mother</span><span class="fact-value">Mother: Alef <span class="heb">א</span></span></div>
-            <div class="fact"><span class="fact-label">Gematria</span><span class="fact-value gem-fact"><span class="shape-mark" data-shape="Kaf"></span><span>20</span></span></div>
+          <div class="doubles-body">
+            <div class="card-head"><span class="planet-name">Gimel גִּימֶל — Jupiter</span><span class="athome">Monday</span></div>
+            <div class="card-div"></div>
+            <div class="facts">
+              <div class="fact"><span class="fact-label">Gate</span><span class="fact-value">Left eye</span></div>
+              <div class="fact"><span class="fact-label">Foundation</span><span class="fact-value">Peace</span></div>
+              <div class="fact"><span class="fact-label">Mother</span><span class="fact-value"><span set:html={MOTHER_DATA.pillSm['Gimel']} /></span></div>
+              <div class="fact"><span class="fact-label">Gematria</span><span class="fact-value gem-fact"><span class="shape-mark" data-shape="Gimel"></span><span>3</span></span></div>
+            </div>
           </div>
         </article>
-        <article class="planet-card card">
-          <div class="card-head"><span class="planet-name">Pe פֵּא — Venus</span><span class="athome">Thursday</span></div>
-          <div class="week-pair">
-            <div class="week-letter"><span class="arb arb-big">—</span><span class="lv-name">Pe — hard</span><span class="lv-english">P — no Arabic letter</span></div>
-            <span class="week-plus">/</span>
-            <div class="week-letter"><span class="arb arb-big">ف</span><span class="lv-name">Fa — soft</span><span class="lv-english">F — Fe</span></div>
+        <article class="planet-card card doubles-card--h mother-alef">
+          <div class="doubles-rail">
+            <div class="week-pair">
+              <div class="week-letter"><span class="arb arb-big">د</span><span class="lv-name">Dal — hard</span><span class="lv-english">D — Daleth</span></div>
+              <span class="week-plus">/</span>
+              <div class="week-letter"><span class="arb arb-big">ذ</span><span class="lv-name">Dhal — soft</span><span class="lv-english">Dh — Dhalet</span></div>
+            </div>
           </div>
-          <div class="card-div"></div>
-          <div class="facts">
-            <div class="fact"><span class="fact-label">Gate</span><span class="fact-value">Right nostril</span></div>
-            <div class="fact"><span class="fact-label">Foundation</span><span class="fact-value">Beauty</span></div>
-            <div class="fact"><span class="fact-label">Mother</span><span class="fact-value">Mother: Alef <span class="heb">א</span></span></div>
-            <div class="fact"><span class="fact-label">Gematria</span><span class="fact-value gem-fact"><span class="shape-mark" data-shape="Pe"></span><span>80</span></span></div>
-          </div>
-        </article>
-        <article class="planet-card card">
-          <div class="card-head"><span class="planet-name">Resh רֵישׁ — Mercury</span><span class="athome">Friday</span></div>
-          <div class="week-pair">
-            <div class="week-letter"><span class="arb arb-big">ر</span><span class="lv-name">Ra — one sound</span><span class="lv-english">R — Resh</span></div>
-          </div>
-          <div class="card-div"></div>
-          <div class="facts">
-            <div class="fact"><span class="fact-label">Gate</span><span class="fact-value">Left nostril</span></div>
-            <div class="fact"><span class="fact-label">Foundation</span><span class="fact-value">Fertility</span></div>
-            <div class="fact"><span class="fact-label">Mother</span><span class="fact-value">Mother: Shin <span class="heb">ש</span></span></div>
-            <div class="fact"><span class="fact-label">Gematria</span><span class="fact-value gem-fact"><span class="shape-mark" data-shape="Resh"></span><span>200</span></span></div>
+          <div class="doubles-body">
+            <div class="card-head"><span class="planet-name">Daleth דָּלֶת — Mars</span><span class="athome">Tuesday</span></div>
+            <div class="card-div"></div>
+            <div class="facts">
+              <div class="fact"><span class="fact-label">Gate</span><span class="fact-value">Right ear</span></div>
+              <div class="fact"><span class="fact-label">Foundation</span><span class="fact-value">Wisdom</span></div>
+              <div class="fact"><span class="fact-label">Mother</span><span class="fact-value"><span set:html={MOTHER_DATA.pillSm['Dalet']} /></span></div>
+              <div class="fact"><span class="fact-label">Gematria</span><span class="fact-value gem-fact"><span class="shape-mark" data-shape="Dalet"></span><span>4</span></span></div>
+            </div>
           </div>
         </article>
-        <article class="planet-card card">
-          <div class="card-head"><span class="planet-name">Tav תָּו — Moon</span><span class="athome">Saturday</span></div>
-          <div class="week-pair">
-            <div class="week-letter"><span class="arb arb-big">ت</span><span class="lv-name">Ta — hard</span><span class="lv-english">T — Tav</span></div>
-            <span class="week-plus">/</span>
-            <div class="week-letter"><span class="arb arb-big">ث</span><span class="lv-name">Tha — soft</span><span class="lv-english">Th — Tav</span></div>
+        <article class="planet-card card doubles-card--h mother-alef">
+          <div class="doubles-rail">
+            <div class="week-pair">
+              <div class="week-letter"><span class="arb arb-big">ك</span><span class="lv-name">Kaf — hard</span><span class="lv-english">K — Kaph</span></div>
+              <span class="week-plus">/</span>
+              <div class="week-letter"><span class="arb arb-big">خ</span><span class="lv-name">Kha — soft</span><span class="lv-english">Kh — Khaf</span></div>
+            </div>
           </div>
-          <div class="card-div"></div>
-          <div class="facts">
-            <div class="fact"><span class="fact-label">Gate</span><span class="fact-value">Mouth</span></div>
-            <div class="fact"><span class="fact-label">Foundation</span><span class="fact-value">Sovereignty</span></div>
-            <div class="fact"><span class="fact-label">Mother</span><span class="fact-value">Own dimension — Alef <span class="heb">א</span> can be secondary parent</span></div>
-            <div class="fact"><span class="fact-label">Gematria</span><span class="fact-value gem-fact"><span class="shape-mark" data-shape="Tav"></span><span>400</span></span></div>
+          <div class="doubles-body">
+            <div class="card-head"><span class="planet-name">Kaph כַּף — Sun</span><span class="athome">Wednesday</span></div>
+            <div class="card-div"></div>
+            <div class="facts">
+              <div class="fact"><span class="fact-label">Gate</span><span class="fact-value">Left ear</span></div>
+              <div class="fact"><span class="fact-label">Foundation</span><span class="fact-value">Grace</span></div>
+              <div class="fact"><span class="fact-label">Mother</span><span class="fact-value"><span set:html={MOTHER_DATA.pillSm['Kaf']} /></span></div>
+              <div class="fact"><span class="fact-label">Gematria</span><span class="fact-value gem-fact"><span class="shape-mark" data-shape="Kaf"></span><span>20</span></span></div>
+            </div>
+          </div>
+        </article>
+        <article class="planet-card card doubles-card--h mother-alef">
+          <div class="doubles-rail">
+            <div class="week-pair">
+              <div class="week-letter"><span class="arb arb-big">—</span><span class="lv-name">Pe — hard</span><span class="lv-english">P — no Arabic letter</span></div>
+              <span class="week-plus">/</span>
+              <div class="week-letter"><span class="arb arb-big">ف</span><span class="lv-name">Fa — soft</span><span class="lv-english">F — Fe</span></div>
+            </div>
+          </div>
+          <div class="doubles-body">
+            <div class="card-head"><span class="planet-name">Pe פֵּא — Venus</span><span class="athome">Thursday</span></div>
+            <div class="card-div"></div>
+            <div class="facts">
+              <div class="fact"><span class="fact-label">Gate</span><span class="fact-value">Right nostril</span></div>
+              <div class="fact"><span class="fact-label">Foundation</span><span class="fact-value">Beauty</span></div>
+              <div class="fact"><span class="fact-label">Mother</span><span class="fact-value"><span set:html={MOTHER_DATA.pillSm['Peh']} /></span></div>
+              <div class="fact"><span class="fact-label">Gematria</span><span class="fact-value gem-fact"><span class="shape-mark" data-shape="Pe"></span><span>80</span></span></div>
+            </div>
+          </div>
+        </article>
+        <article class="planet-card card doubles-card--h mother-shin">
+          <div class="doubles-rail">
+            <div class="week-pair">
+              <div class="week-letter"><span class="arb arb-big">ر</span><span class="lv-name">Ra — one sound</span><span class="lv-english">R — Resh</span></div>
+            </div>
+          </div>
+          <div class="doubles-body">
+            <div class="card-head"><span class="planet-name">Resh רֵישׁ — Mercury</span><span class="athome">Friday</span></div>
+            <div class="card-div"></div>
+            <div class="facts">
+              <div class="fact"><span class="fact-label">Gate</span><span class="fact-value">Left nostril</span></div>
+              <div class="fact"><span class="fact-label">Foundation</span><span class="fact-value">Fertility</span></div>
+              <div class="fact"><span class="fact-label">Mother</span><span class="fact-value"><span set:html={MOTHER_DATA.pillSm['Resh']} /></span></div>
+              <div class="fact"><span class="fact-label">Gematria</span><span class="fact-value gem-fact"><span class="shape-mark" data-shape="Resh"></span><span>200</span></span></div>
+            </div>
+          </div>
+        </article>
+        <article class="planet-card card doubles-card--h mother-own">
+          <div class="doubles-rail">
+            <div class="week-pair">
+              <div class="week-letter"><span class="arb arb-big">ت</span><span class="lv-name">Ta — hard</span><span class="lv-english">T — Tav</span></div>
+              <span class="week-plus">/</span>
+              <div class="week-letter"><span class="arb arb-big">ث</span><span class="lv-name">Tha — soft</span><span class="lv-english">Th — Tav</span></div>
+            </div>
+          </div>
+          <div class="doubles-body">
+            <div class="card-head"><span class="planet-name">Tav תָּו — Moon</span><span class="athome">Saturday</span></div>
+            <div class="card-div"></div>
+            <div class="facts">
+              <div class="fact"><span class="fact-label">Gate</span><span class="fact-value">Mouth</span></div>
+              <div class="fact"><span class="fact-label">Foundation</span><span class="fact-value">Sovereignty</span></div>
+              <div class="fact"><span class="fact-label">Mother</span><span class="fact-value"><span set:html={MOTHER_DATA.pillSm['Tav']} /></span></div>
+              <div class="fact"><span class="fact-label">Gematria</span><span class="fact-value gem-fact"><span class="shape-mark" data-shape="Tav"></span><span>400</span></span></div>
+            </div>
           </div>
         </article>
       </div>
@@ -557,33 +643,33 @@ import { GEMATRIA } from '../lib/letters.js';
           </thead>
           <tbody>
             <tr data-group="mother"><td>1</td><td><span class="arb">ا</span> Alif</td><td><span class="heb">א</span> Alef <span class="heb">אָלֶף</span></td><td>A</td><td>1</td><td>Mother — air. Air in the world, moistness in the year, trunk in the soul.</td></tr>
-            <tr data-group="double"><td>2</td><td><span class="arb">ب</span> Ba</td><td><span class="heb">ב</span> Beth <span class="heb">בֵּית</span></td><td>B</td><td>2</td><td>Double — Saturn, Sunday. Right eye. Life. Mother: Shin <span class="heb">ש</span>.</td></tr>
-            <tr data-group="double"><td>3</td><td><span class="arb">ج</span> Jim</td><td><span class="heb">ג</span> Gimel <span class="heb">גִּימֶל</span></td><td>G</td><td>3</td><td>Double — Jupiter, Monday. Left eye. Peace. Mothers: Mem <span class="heb">מ</span> first, Alef <span class="heb">א</span> second.</td></tr>
-            <tr data-group="double"><td>4</td><td><span class="arb">د</span> Dal</td><td><span class="heb">ד</span> Daleth <span class="heb">דָּלֶת</span></td><td>D</td><td>4</td><td>Double — Mars, Tuesday. Right ear. Wisdom. Mothers: Alef <span class="heb">א</span> first, Shin <span class="heb">ש</span> second.</td></tr>
-            <tr data-group="simple"><td>5</td><td><span class="arb">ه</span> Ha</td><td><span class="heb">ה</span> He <span class="heb">הֵא</span></td><td>H</td><td>5</td><td>Simple — Aries, Nisan, Mar 21–Apr 19. Right hand. Seeing. Mother: Alef <span class="heb">א</span>.</td></tr>
-            <tr data-group="simple"><td>6</td><td><span class="arb">و</span> Waw</td><td><span class="heb">ו</span> Vav <span class="heb">וָו</span></td><td>W</td><td>6</td><td>Simple — Taurus, Iyyar, Apr 20–May 20. Left hand. Hearing. Mother: own dimension — Alef <span class="heb">א</span> can be secondary parent.</td></tr>
-            <tr data-group="simple"><td>7</td><td><span class="arb">ز</span> Zay</td><td><span class="heb">ז</span> Zayn <span class="heb">זַיִן</span></td><td>Z</td><td>7</td><td>Simple — Gemini, Siwan, May 21–Jun 20. Right leg. Smelling. Mother: Shin <span class="heb">ש</span>.</td></tr>
-            <tr data-group="simple"><td>8</td><td><span class="arb">ح</span> Ha</td><td><span class="heb">ח</span> Cheth <span class="heb">חֵית</span></td><td>deep H</td><td>8</td><td>Simple — Cancer, Tammuz, Jun 21–Jul 22. Left leg. Talking. Mother: Shin <span class="heb">ש</span>.</td></tr>
-            <tr data-group="simple"><td>9</td><td><span class="arb">ط</span> Ta</td><td><span class="heb">ט</span> Teth <span class="heb">טֵית</span></td><td>deep T</td><td>9</td><td>Simple — Leo, Av, Jul 23–Aug 22. Right kidney. Eating. Mother: Shin <span class="heb">ש</span>.</td></tr>
-            <tr data-group="simple"><td>10</td><td><span class="arb">ي</span> Ya</td><td><span class="heb">י</span> Yod <span class="heb">יוֹד</span></td><td>Y</td><td>10</td><td>Simple — Virgo, Elul, Aug 23–Sep 22. Left kidney. Sex. Mother: own dimension.</td></tr>
-            <tr data-group="double"><td>11</td><td><span class="arb">ك</span> Kaf</td><td><span class="heb">כ</span> Kaph <span class="heb">כַּף</span></td><td>K</td><td>20</td><td>Double — Sun, Wednesday. Left ear. Grace. Mother: Alef <span class="heb">א</span>.</td></tr>
-            <tr data-group="simple"><td>12</td><td><span class="arb">ل</span> Lam</td><td><span class="heb">ל</span> Lamed <span class="heb">לָמֶד</span></td><td>L</td><td>30</td><td>Simple — Libra, Tishri, Sep 23–Oct 22. Liver. Work. Mothers: Alef <span class="heb">א</span> first, Mem <span class="heb">מ</span> second.</td></tr>
+            <tr data-group="double"><td>2</td><td><span class="arb">ب</span> Ba</td><td><span class="heb">ב</span> Beth <span class="heb">בֵּית</span></td><td>B</td><td>2</td><td>Double — Saturn, Sunday. Right eye. Life. Mother: <span set:html={MOTHER_DATA.pill['Bet']} />.</td></tr>
+            <tr data-group="double"><td>3</td><td><span class="arb">ج</span> Jim</td><td><span class="heb">ג</span> Gimel <span class="heb">גִּימֶל</span></td><td>G</td><td>3</td><td>Double — Jupiter, Monday. Left eye. Peace. Mothers: <span set:html={MOTHER_DATA.pill['Gimel']} />.</td></tr>
+            <tr data-group="double"><td>4</td><td><span class="arb">د</span> Dal</td><td><span class="heb">ד</span> Daleth <span class="heb">דָּלֶת</span></td><td>D</td><td>4</td><td>Double — Mars, Tuesday. Right ear. Wisdom. Mothers: <span set:html={MOTHER_DATA.pill['Dalet']} />.</td></tr>
+            <tr data-group="simple"><td>5</td><td><span class="arb">ه</span> Ha</td><td><span class="heb">ה</span> He <span class="heb">הֵא</span></td><td>H</td><td>5</td><td>Simple — Aries, Nisan, Mar 21–Apr 19. Right hand. Seeing. Mother: <span set:html={MOTHER_DATA.pill['He']} />.</td></tr>
+            <tr data-group="simple"><td>6</td><td><span class="arb">و</span> Waw</td><td><span class="heb">ו</span> Vav <span class="heb">וָו</span></td><td>W</td><td>6</td><td>Simple — Taurus, Iyyar, Apr 20–May 20. Left hand. Hearing. Mother: <span set:html={MOTHER_DATA.pill['Vav']} />.</td></tr>
+            <tr data-group="simple"><td>7</td><td><span class="arb">ز</span> Zay</td><td><span class="heb">ז</span> Zayn <span class="heb">זַיִן</span></td><td>Z</td><td>7</td><td>Simple — Gemini, Siwan, May 21–Jun 20. Right leg. Smelling. Mother: <span set:html={MOTHER_DATA.pill['Zayin']} />.</td></tr>
+            <tr data-group="simple"><td>8</td><td><span class="arb">ح</span> Ha</td><td><span class="heb">ח</span> Cheth <span class="heb">חֵית</span></td><td>deep H</td><td>8</td><td>Simple — Cancer, Tammuz, Jun 21–Jul 22. Left leg. Talking. Mother: <span set:html={MOTHER_DATA.pill['Chet']} />.</td></tr>
+            <tr data-group="simple"><td>9</td><td><span class="arb">ط</span> Ta</td><td><span class="heb">ט</span> Teth <span class="heb">טֵית</span></td><td>deep T</td><td>9</td><td>Simple — Leo, Av, Jul 23–Aug 22. Right kidney. Eating. Mother: <span set:html={MOTHER_DATA.pill['Tet']} />.</td></tr>
+            <tr data-group="simple"><td>10</td><td><span class="arb">ي</span> Ya</td><td><span class="heb">י</span> Yod <span class="heb">יוֹד</span></td><td>Y</td><td>10</td><td>Simple — Virgo, Elul, Aug 23–Sep 22. Left kidney. Sex. Mother: <span set:html={MOTHER_DATA.pill['Yud']} />.</td></tr>
+            <tr data-group="double"><td>11</td><td><span class="arb">ك</span> Kaf</td><td><span class="heb">כ</span> Kaph <span class="heb">כַּף</span></td><td>K</td><td>20</td><td>Double — Sun, Wednesday. Left ear. Grace. Mother: <span set:html={MOTHER_DATA.pill['Kaf']} />.</td></tr>
+            <tr data-group="simple"><td>12</td><td><span class="arb">ل</span> Lam</td><td><span class="heb">ל</span> Lamed <span class="heb">לָמֶד</span></td><td>L</td><td>30</td><td>Simple — Libra, Tishri, Sep 23–Oct 22. Liver. Work. Mothers: <span set:html={MOTHER_DATA.pill['Lamed']} />.</td></tr>
             <tr data-group="mother"><td>13</td><td><span class="arb">م</span> Mim</td><td><span class="heb">מ</span> Mem <span class="heb">מֵם</span></td><td>M</td><td>40</td><td>Mother — water. Earth in the world, cold in the year, belly in the soul.</td></tr>
-            <tr data-group="simple"><td>14</td><td><span class="arb">ن</span> Nun</td><td><span class="heb">נ</span> Nun <span class="heb">נוּן</span></td><td>N</td><td>50</td><td>Simple — Scorpio, Marcheshwan, Oct 23–Nov 21. Spleen. Movement. Mother: Shin <span class="heb">ש</span>.</td></tr>
-            <tr data-group="simple"><td>15</td><td><span class="arb">س</span> Sin</td><td><span class="heb">ס</span> Samekh <span class="heb">סָמֶךְ</span></td><td>S</td><td>60</td><td>Simple — Sagittarius, Kislew, Nov 22–Dec 21. Bile. Excitement. Mother: Mem <span class="heb">מ</span>.</td></tr>
-            <tr data-group="simple"><td>16</td><td><span class="arb">ع</span> Ayn</td><td><span class="heb">ע</span> Ayin <span class="heb">עַיִן</span></td><td>deep A</td><td>70</td><td>Simple — Capricorn, Tevet, Dec 22–Jan 19. First stomach. Play. Mother: Shin <span class="heb">ש</span>.</td></tr>
-            <tr data-group="double"><td>17</td><td><span class="arb">ف</span> Fa</td><td><span class="heb">פ</span> Pe <span class="heb">פֵּא</span></td><td>F</td><td>80</td><td>Double — Venus, Thursday. Right nostril. Beauty. Mother: Alef <span class="heb">א</span>.</td></tr>
-            <tr data-group="simple"><td>18</td><td><span class="arb">ص</span> Sad</td><td><span class="heb">צ</span> Tzaddi <span class="heb">צָדִי</span></td><td>deep S</td><td>90</td><td>Simple — Aquarius, Shevat, Jan 20–Feb 18. Stomach. Contemplation. Mother: own dimension — Alef <span class="heb">א</span> can be secondary parent.</td></tr>
-            <tr data-group="simple"><td>19</td><td><span class="arb">ق</span> Qaf</td><td><span class="heb">ק</span> Qoph <span class="heb">קוֹף</span></td><td>deep K</td><td>100</td><td>Simple — Pisces, Adar, Feb 19–Mar 20. Gizzard. Sleep. Mother: Alef <span class="heb">א</span>.</td></tr>
-            <tr data-group="double"><td>20</td><td><span class="arb">ر</span> Ra</td><td><span class="heb">ר</span> Resh <span class="heb">רֵישׁ</span></td><td>R</td><td>200</td><td>Double — Mercury, Friday. Left nostril. Fertility. Mother: Shin <span class="heb">ש</span>.</td></tr>
+            <tr data-group="simple"><td>14</td><td><span class="arb">ن</span> Nun</td><td><span class="heb">נ</span> Nun <span class="heb">נוּן</span></td><td>N</td><td>50</td><td>Simple — Scorpio, Marcheshwan, Oct 23–Nov 21. Spleen. Movement. Mother: <span set:html={MOTHER_DATA.pill['Nun']} />.</td></tr>
+            <tr data-group="simple"><td>15</td><td><span class="arb">س</span> Sin</td><td><span class="heb">ס</span> Samekh <span class="heb">סָמֶךְ</span></td><td>S</td><td>60</td><td>Simple — Sagittarius, Kislew, Nov 22–Dec 21. Bile. Excitement. Mother: <span set:html={MOTHER_DATA.pill['Samekh']} />.</td></tr>
+            <tr data-group="simple"><td>16</td><td><span class="arb">ع</span> Ayn</td><td><span class="heb">ע</span> Ayin <span class="heb">עַיִן</span></td><td>deep A</td><td>70</td><td>Simple — Capricorn, Tevet, Dec 22–Jan 19. First stomach. Play. Mother: <span set:html={MOTHER_DATA.pill['Ayin']} />.</td></tr>
+            <tr data-group="double"><td>17</td><td><span class="arb">ف</span> Fa</td><td><span class="heb">פ</span> Pe <span class="heb">פֵּא</span></td><td>F</td><td>80</td><td>Double — Venus, Thursday. Right nostril. Beauty. Mother: <span set:html={MOTHER_DATA.pill['Peh']} />.</td></tr>
+            <tr data-group="simple"><td>18</td><td><span class="arb">ص</span> Sad</td><td><span class="heb">צ</span> Tzaddi <span class="heb">צָדִי</span></td><td>deep S</td><td>90</td><td>Simple — Aquarius, Shevat, Jan 20–Feb 18. Stomach. Contemplation. Mother: <span set:html={MOTHER_DATA.pill['Tzadi']} />.</td></tr>
+            <tr data-group="simple"><td>19</td><td><span class="arb">ق</span> Qaf</td><td><span class="heb">ק</span> Qoph <span class="heb">קוֹף</span></td><td>deep K</td><td>100</td><td>Simple — Pisces, Adar, Feb 19–Mar 20. Gizzard. Sleep. Mother: <span set:html={MOTHER_DATA.pill['Kuf']} />.</td></tr>
+            <tr data-group="double"><td>20</td><td><span class="arb">ر</span> Ra</td><td><span class="heb">ר</span> Resh <span class="heb">רֵישׁ</span></td><td>R</td><td>200</td><td>Double — Mercury, Friday. Left nostril. Fertility. Mother: <span set:html={MOTHER_DATA.pill['Resh']} />.</td></tr>
             <tr data-group="mother"><td>21</td><td><span class="arb">ش</span> Shin</td><td><span class="heb">ש</span> Shin <span class="heb">שִׁין</span></td><td>SH</td><td>300</td><td>Mother — fire. Heavens in the world, heat in the year, head in the soul.</td></tr>
-            <tr data-group="double"><td>22</td><td><span class="arb">ت</span> Ta</td><td><span class="heb">ת</span> Tav <span class="heb">תָּו</span></td><td>T</td><td>400</td><td>Double — Moon, Saturday. Mouth. Sovereignty. Mother: own dimension — Alef <span class="heb">א</span> can be secondary parent.</td></tr>
-            <tr data-group="restored"><td>23</td><td><span class="arb">ث</span> Tha</td><td><span class="heb">ת</span> Tav <span class="heb">תָּו</span></td><td>Th</td><td>500</td><td>Restored — the soft Tav. Moon, Saturday. Mother: own dimension — Alef <span class="heb">א</span> can be secondary parent.</td></tr>
-            <tr data-group="restored"><td>24</td><td><span class="arb">خ</span> Kha</td><td><span class="heb">כ</span> Kaph <span class="heb">כַּף</span></td><td>Kh</td><td>600</td><td>Restored — the soft Kaph (Khaf). Sun, Wednesday. Mother: Alef <span class="heb">א</span>.</td></tr>
-            <tr data-group="restored"><td>25</td><td><span class="arb">ذ</span> Dhal</td><td><span class="heb">ד</span> Daleth <span class="heb">דָּלֶת</span></td><td>Dh</td><td>700</td><td>Restored — the soft Daleth (Dhalet). Mars, Tuesday. Mothers: Alef <span class="heb">א</span> first, Shin <span class="heb">ש</span> second.</td></tr>
-            <tr data-group="restored"><td>26</td><td><span class="arb">ض</span> Dad</td><td><span class="heb">צ</span> Tzaddi <span class="heb">צָדִי</span></td><td>deep D</td><td>800</td><td>Restored — Tzaddi's deep D. Aquarius, Shevat, Jan 20–Feb 18. Mother: own dimension — Alef <span class="heb">א</span> can be secondary parent.</td></tr>
-            <tr data-group="restored"><td>27</td><td><span class="arb">ظ</span> Za</td><td><span class="heb">צ</span> Tzaddi <span class="heb">צָדִי</span></td><td>deep Z</td><td>900</td><td>Restored — Tzaddi's deep Z. Aquarius, Shevat, Jan 20–Feb 18. Mother: own dimension — Alef <span class="heb">א</span> can be secondary parent.</td></tr>
-            <tr data-group="restored"><td>28</td><td><span class="arb">غ</span> Ghayn</td><td><span class="heb">ג</span> Gimel <span class="heb">גִּימֶל</span></td><td>Gh</td><td>1000</td><td>Restored — the soft Gimel. Jupiter, Monday. Mothers: Mem <span class="heb">מ</span> first, Alef <span class="heb">א</span> second.</td></tr>
+            <tr data-group="double"><td>22</td><td><span class="arb">ت</span> Ta</td><td><span class="heb">ת</span> Tav <span class="heb">תָּו</span></td><td>T</td><td>400</td><td>Double — Moon, Saturday. Mouth. Sovereignty. Mother: <span set:html={MOTHER_DATA.pill['Tav']} />.</td></tr>
+            <tr data-group="restored"><td>23</td><td><span class="arb">ث</span> Tha</td><td><span class="heb">ת</span> Tav <span class="heb">תָּו</span></td><td>Th</td><td>500</td><td>Restored — the soft Tav. Moon, Saturday. Mother: <span set:html={MOTHER_DATA.pill['Tav']} />.</td></tr>
+            <tr data-group="restored"><td>24</td><td><span class="arb">خ</span> Kha</td><td><span class="heb">כ</span> Kaph <span class="heb">כַּף</span></td><td>Kh</td><td>600</td><td>Restored — the soft Kaph (Khaf). Sun, Wednesday. Mother: <span set:html={MOTHER_DATA.pill['Kaf']} />.</td></tr>
+            <tr data-group="restored"><td>25</td><td><span class="arb">ذ</span> Dhal</td><td><span class="heb">ד</span> Daleth <span class="heb">דָּלֶת</span></td><td>Dh</td><td>700</td><td>Restored — the soft Daleth (Dhalet). Mars, Tuesday. Mothers: <span set:html={MOTHER_DATA.pill['Dalet']} />.</td></tr>
+            <tr data-group="restored"><td>26</td><td><span class="arb">ض</span> Dad</td><td><span class="heb">צ</span> Tzaddi <span class="heb">צָדִי</span></td><td>deep D</td><td>800</td><td>Restored — Tzaddi's deep D. Aquarius, Shevat, Jan 20–Feb 18. Mother: <span set:html={MOTHER_DATA.pill['Tzadi']} />.</td></tr>
+            <tr data-group="restored"><td>27</td><td><span class="arb">ظ</span> Za</td><td><span class="heb">צ</span> Tzaddi <span class="heb">צָדִי</span></td><td>deep Z</td><td>900</td><td>Restored — Tzaddi's deep Z. Aquarius, Shevat, Jan 20–Feb 18. Mother: <span set:html={MOTHER_DATA.pill['Tzadi']} />.</td></tr>
+            <tr data-group="restored"><td>28</td><td><span class="arb">غ</span> Ghayn</td><td><span class="heb">ג</span> Gimel <span class="heb">גִּימֶל</span></td><td>Gh</td><td>1000</td><td>Restored — the soft Gimel. Jupiter, Monday. Mothers: <span set:html={MOTHER_DATA.pill['Gimel']} />.</td></tr>
           </tbody>
         </table>
       </div>

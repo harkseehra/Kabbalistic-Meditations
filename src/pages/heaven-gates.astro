@@ -6,6 +6,25 @@ import { DISPLAY } from '../lib/mothers.js';
 
 const GROUP = (cls) => cls.split(' ')[0].toLowerCase();
 const base = import.meta.env.BASE_URL;
+
+// The entries grouped by kind, each group in prayer order: Sefirot,
+// Mothers, Doubles, Elementals. The Locked index is a fifth section
+// that names the locked letters without duplicating their entries.
+const groupOf = (r) => {
+  const g = GROUP(r.cls);
+  if (g === 'sefirah') return 'sefirot';
+  const letter = letterFromGlyph(r.hebrew);
+  const rec = letter ? letterRecord(letter) : null;
+  if (rec && rec.group === 'mother') return 'mothers';
+  if (rec && rec.group === 'double') return 'doubles';
+  return 'elementals';
+};
+const SECTIONS = [
+  { id: 'sefirot', title: 'Sefirot', rows: PRAYER_ROWS.filter((r) => groupOf(r) === 'sefirot') },
+  { id: 'mothers', title: 'Mothers', rows: PRAYER_ROWS.filter((r) => groupOf(r) === 'mothers') },
+  { id: 'doubles', title: 'Doubles', rows: PRAYER_ROWS.filter((r) => groupOf(r) === 'doubles') },
+  { id: 'elementals', title: 'Elementals', rows: PRAYER_ROWS.filter((r) => groupOf(r) === 'elementals') },
+];
 ---
 
 <BaseLayout title="Heaven Gates">
@@ -13,7 +32,15 @@ const base = import.meta.env.BASE_URL;
 
   <p>A letter's gates are the letters of its full name. Follow a gate and you arrive at that letter — and from that letter, its own gates open, on and on, until the whole alphabet is one road. Three letters are locked: Vav, Mem and Nun. Each is its own dimension — the letter returns to itself in its own spelling, and its gates open nowhere else.</p>
 
-  <p>The order is the prayer's order. Keter first, simply stated. Then the letters, each with its shape, its pronunciation, its gematria, its gates and its prayer verse — and everything Sefer Yetzirah gives it, with its English months, its weather, and its Pokedox connections.</p>
+  <p>The entries are grouped by kind — Sefirot, Mothers, Doubles, Elementals — each group in prayer order. Keter first, simply stated. Then the letters, each with its shape, its pronunciation, its gematria, its gates and its prayer verse — and everything Sefer Yetzirah gives it, with its English months, its weather, and its Pokedox connections.</p>
+
+  <nav class="jump-row" aria-label="Jump to sections">
+    <a href="#sefirot">Sefirot</a>
+    <a href="#mothers">Mothers</a>
+    <a href="#doubles">Doubles</a>
+    <a href="#elementals">Elementals</a>
+    <a href="#locked">Locked</a>
+  </nav>
 
   <div class="chip-row" role="group" aria-label="Filter by class">
     <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">All</button>
@@ -25,7 +52,10 @@ const base = import.meta.env.BASE_URL;
   </div>
 
   <section class="gates-list">
-    {PRAYER_ROWS.map((r) => {
+    {SECTIONS.map((section) => (
+      <section class="gates-group" id={section.id}>
+        <h2>{section.title} — {section.rows.length}</h2>
+        {section.rows.map((r) => {
       const group = GROUP(r.cls);
       if (group === 'sefirah') {
         // Sefirot are simply stated. They are not letters: no gates,
@@ -41,41 +71,41 @@ const base = import.meta.env.BASE_URL;
       const rec = letterRecord(letter);
       const facts = [];
       if (rec.group === 'double') {
-        facts.push(['Planet', rec.planet], ['Day', rec.day], ['Face gate', rec.gate], ['Foundation', rec.foundation], ['Mother', rec.motherHtml], ['Strongest', rec.strongest.text]);
+        facts.push(['Planet', rec.planet], ['Day', rec.day], ['Face gate', rec.gate], ['Foundation', rec.foundation], ['Mother', rec.motherPillSm], ['Strongest', rec.strongest.text]);
       } else if (rec.group === 'simple') {
-        facts.push(['Sign', rec.sign], ['Hebrew month', rec.month], ['English dates', rec.dates], ['Weather', rec.weather], ['Sense', rec.sense], ['Organ', rec.organ], ['Ruled by', rec.planet + ' — ' + rec.rulerDay], ['Mother', rec.motherHtml]);
+        facts.push(['Sign', rec.sign], ['Hebrew month', rec.month], ['English dates', rec.dates], ['Weather', rec.weather], ['Sense', rec.sense], ['Organ', rec.organ], ['Ruled by', rec.planet + ' — ' + rec.rulerDay], ['Mother', rec.motherPillSm]);
       } else {
         facts.push(['Element', rec.element], ['Place', rec.place], ['Signs', rec.signs.join(', ')]);
       }
       return (
         <article class="gate-entry" data-class={group} data-locked={rec.locked ? 'true' : 'false'} id={'gate-' + rec.name}>
-          <div class="gate-head">
-            <div class="gate-shape"><span set:html={shapeSVG(rec.name, 64)} /></div>
-            <div class="gate-title">
-              <div class="gate-glyph">{rec.glyph}</div>
-              <p class="gate-name">{DISPLAY[rec.name]} — {rec.pointed}</p>
-              <p class="gate-pron">{rec.translit}</p>
-              <p class="gate-meta">{rec.group === 'simple' ? 'Elemental' : rec.group === 'double' ? 'Double' : 'Mother'} · Gematria {rec.gematria} · {rec.shape}</p>
+          <div class="gate-rail">
+            <div class="gate-shape"><span set:html={shapeSVG(rec.name, 44)} /></div>
+            <div class="gate-glyph">{rec.glyph}</div>
+          </div>
+          <div class="gate-mid">
+            <p class="gate-name">{DISPLAY[rec.name]} — {rec.pointed}</p>
+            <p class="gate-pron">{rec.translit}</p>
+            <p class="gate-meta">{rec.group === 'simple' ? 'Elemental' : rec.group === 'double' ? 'Double' : 'Mother'} · Gematria {rec.gematria} · {rec.shape}</p>
+            <div class="gate-section">
+              <p class="gate-label">Gates — {rec.gates.length}</p>
+              <div class="gate-chips">
+                {rec.gates.map((g) => {
+                  const grec = letterRecord(g);
+                  return rec.locked ? (
+                    <span class="gate-chip gate-chip-locked"><span class="gate-chip-heb">{grec.glyph}</span> {DISPLAY[g]}</span>
+                  ) : (
+                    <a class="gate-chip" href={base + 'heaven-gates/#gate-' + g}><span class="gate-chip-heb">{grec.glyph}</span> {DISPLAY[g]}</a>
+                  );
+                })}
+              </div>
+              {rec.locked && (
+                <p class="gate-locked-note">Locked — its own dimension. This letter's gates open nowhere else.</p>
+              )}
+              <p class="gate-verse">Prayer — “{r.act}”</p>
             </div>
           </div>
-          <div class="gate-section">
-            <p class="gate-label">Gates — {rec.gates.length}</p>
-            <div class="gate-chips">
-              {rec.gates.map((g) => {
-                const grec = letterRecord(g);
-                return rec.locked ? (
-                  <span class="gate-chip gate-chip-locked"><span class="gate-chip-heb">{grec.glyph}</span> {DISPLAY[g]}</span>
-                ) : (
-                  <a class="gate-chip" href={base + 'heaven-gates/#gate-' + g}><span class="gate-chip-heb">{grec.glyph}</span> {DISPLAY[g]}</a>
-                );
-              })}
-            </div>
-            {rec.locked && (
-              <p class="gate-locked-note">Locked — its own dimension. This letter's gates open nowhere else.</p>
-            )}
-            <p class="gate-verse">Prayer — “{r.act}”</p>
-          </div>
-          <div class="gate-section">
+          <div class="gate-facts-col">
             <p class="gate-label">Everything</p>
             <dl class="gate-facts">
               {facts.map(([label, value]) => (
@@ -84,8 +114,14 @@ const base = import.meta.env.BASE_URL;
             </dl>
           </div>
         </article>
-      );
-    })}
+        );
+        })}
+      </section>
+    ))}
+    <section class="gates-group" id="locked">
+      <h2>Locked — 3</h2>
+      <p>Three letters are locked — each its own dimension: <a href="#gate-Vav">Vav <span class="heb">ו</span></a>, <a href="#gate-Mem">Mem <span class="heb">מ</span></a> and <a href="#gate-Nun">Nun <span class="heb">נ</span></a>.</p>
+    </section>
   </section>
 
   <p class="note"><strong>Sources.</strong> Letters and their correspondences follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. Mothers: chapter 3. Doubles, their planets, days, face gates and foundations: chapter 4, the week beginning on Sunday. Simples, their signs, senses and organs: chapter 5. The Hebrew months are the ones stated on the codex. The gates are drawn from the letters' full names as pointed on the prayer page. The locked letters — Vav, Mem and Nun, each its own dimension — are this page's own statement. The prayer verse is the letter's act in the prayer, Genesis 1. The English dates are the conventional calendar ranges of the signs. The weather is the usual daytime high for Mississauga, from the Toronto Pearson 1991–2020 climate normals (Environment and Climate Change Canada). The strongest days and rulers follow the Pokedox: a day is strongest when the Sun stands in the signs its planet rules. The mothers are the author's own definitions, set out on the Three Mothers page.</p>
@@ -97,7 +133,9 @@ const base = import.meta.env.BASE_URL;
     // whose gates open nowhere else.
     function bindGateChips() {
       var chips = document.querySelectorAll('.chip-row .chip');
-      var items = document.querySelectorAll('.gates-list > article');
+      var items = document.querySelectorAll('.gates-list article');
+      var headings = document.querySelectorAll('.gates-group h2');
+      var jumpRow = document.querySelector('.jump-row');
       if (!chips.length) return;
       chips.forEach(function (chip) {
         if (chip.dataset.bound) return;
@@ -114,6 +152,12 @@ const base = import.meta.env.BASE_URL;
               || (f === 'locked' ? it.getAttribute('data-locked') === 'true' : it.getAttribute('data-class') === f);
             it.hidden = !show;
           });
+          // A filter other than 'all' leaves most sections empty, so
+          // the section headings and the jump row hide until 'all'
+          // is active again.
+          var showSections = f === 'all';
+          headings.forEach(function (h) { h.hidden = !showSections; });
+          if (jumpRow) jumpRow.hidden = !showSections;
         });
       });
     }
@@ -129,10 +173,27 @@ const base = import.meta.env.BASE_URL;
      shape before it reads a word. */
   .gates-list { margin-top: 2rem; }
   .gate-entry {
-    padding: var(--space-6) 0;
+    display: flex;
+    gap: var(--space-4);
+    padding: 32px 0;
+  }
+  .gate-rail {
+    flex: none;
+    width: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .gate-mid {
+    flex: 1;
+    min-width: 0;
+  }
+  .gate-facts-col {
+    flex: 1;
+    min-width: 0;
   }
   .gate-sefirah {
-    padding: var(--space-6) 0;
+    padding: var(--space-5) 0;
   }
   .gate-sefirah-hebrew {
     font-family: var(--font-hebrew);
@@ -146,12 +207,6 @@ const base = import.meta.env.BASE_URL;
     letter-spacing: 0.02em;
     margin: 0;
   }
-  .gate-head {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-4);
-    margin-bottom: var(--space-4);
-  }
   .gate-shape {
     flex: none;
     padding-top: 0.25rem;
@@ -164,7 +219,7 @@ const base = import.meta.env.BASE_URL;
   .gate-name {
     font-size: var(--t-lg);
     line-height: 1.6;
-    margin: 0.5rem 0 0.25rem;
+    margin: 0 0 0.25rem;
   }
   .gate-pron {
     font-size: var(--t-base);
@@ -235,18 +290,21 @@ const base = import.meta.env.BASE_URL;
   }
   .gate-facts {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: var(--space-3) var(--space-4);
     margin: 0;
   }
-  @media (max-width: 680px) {
+  @media (max-width: 640px) {
+    .gate-entry { flex-direction: column; padding: 24px 0; }
+    .gate-sefirah { padding: 24px 0; }
+    .gate-rail { width: auto; align-items: flex-start; }
     .gate-facts { grid-template-columns: 1fr; }
   }
   .gate-fact dt {
     font-family: var(--font-sans);
     font-size: var(--t-xs);
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--dim);
   }
