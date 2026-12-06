@@ -34,6 +34,15 @@ html {
 /* Hebrew glyphs and pointed names take no tracking — it breaks nikkud */
 .glyph, .pointed, td.hebrew { letter-spacing: 0; }
 
+/* Hebrew beside English, everywhere it is relevant: the glyph takes
+   the Hebrew face and tint, never the body face. Unscoped, so it
+   reaches Hebrew injected with set:html too. */
+.heb {
+  font-family: var(--font-hebrew);
+  color: var(--hebrew-color);
+  letter-spacing: 0;
+}
+
 body {
   background: var(--paper);
   min-height: 100vh;

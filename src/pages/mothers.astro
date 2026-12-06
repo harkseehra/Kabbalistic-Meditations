@@ -3,7 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { PRAYER_ROWS } from '../lib/prayer.js';
 import { LETTERS, DOUBLES, MOTHERS } from '../lib/transits.js';
 import {
-  GLYPHS,
   gematriaOf,
   pointedOf,
   translitOf,
@@ -12,44 +11,13 @@ import {
   letterFromGlyph,
   englishDates,
 } from '../lib/letters.js';
-
-// Full names, in the British spelling used on this page.
-const DISPLAY = {
-  Alef: 'Alef', Bet: 'Beth', Gimel: 'Gimel', Dalet: 'Daleth', He: 'He',
-  Vav: 'Vav', Zayin: 'Zayn', Chet: 'Cheth', Tet: 'Teth', Yud: 'Yod',
-  Kaf: 'Kaph', Lamed: 'Lamed', Mem: 'Mem', Nun: 'Nun', Samekh: 'Samekh',
-  Ayin: 'Ayin', Peh: 'Pe', Tzadi: 'Tzaddi', Kuf: 'Qoph', Resh: 'Resh',
-  Shin: 'Shin', Tav: 'Tav',
-};
-
-// The mothers of each letter, as defined on this page — the author's
-// own definitions, not the text of Sefer Yetzirah. 'first' and
-// 'second' are the first and second parents; 'own' is its own
-// dimension; 'mother' is one of the three herself.
-const HIS_MOTHERS = {
-  Alef: { kind: 'mother' },
-  Bet: { kind: 'child', first: 'Shin' },
-  Gimel: { kind: 'child', first: 'Mem', second: 'Alef' },
-  Dalet: { kind: 'child', first: 'Alef', second: 'Shin' },
-  He: { kind: 'child', first: 'Alef' },
-  Vav: { kind: 'own', secondary: 'Alef' },
-  Zayin: { kind: 'child', first: 'Shin' },
-  Chet: { kind: 'child', first: 'Shin' },
-  Tet: { kind: 'child', first: 'Shin' },
-  Yud: { kind: 'own' },
-  Kaf: { kind: 'child', first: 'Alef' },
-  Lamed: { kind: 'child', first: 'Alef', second: 'Mem' },
-  Mem: { kind: 'mother' },
-  Nun: { kind: 'child', first: 'Shin' },
-  Samekh: { kind: 'child', first: 'Mem' },
-  Ayin: { kind: 'child', first: 'Shin' },
-  Peh: { kind: 'child', first: 'Alef' },
-  Tzadi: { kind: 'own', secondary: 'Alef' },
-  Kuf: { kind: 'child', first: 'Alef' },
-  Resh: { kind: 'child', first: 'Shin' },
-  Shin: { kind: 'mother' },
-  Tav: { kind: 'own', secondary: 'Alef' },
-};
+import {
+  DISPLAY,
+  GLYPH,
+  MOTHER_CHILDREN,
+  motherLine,
+  filterKeys,
+} from '../lib/mothers.js';
 
 const ALPHABET = [
   'Alef', 'Bet', 'Gimel', 'Dalet', 'He', 'Vav', 'Zayin', 'Chet', 'Tet',
@@ -57,45 +25,11 @@ const ALPHABET = [
   'Kuf', 'Resh', 'Shin', 'Tav',
 ];
 
-const GLYPH = {};
-for (const [glyph, name] of Object.entries(GLYPHS)) GLYPH[name] = glyph;
-
 // Each letter's place in the prayer, for the prayer-order sort.
 const PRAYER_N = {};
 for (const r of PRAYER_ROWS) {
   const letter = letterFromGlyph(r.hebrew);
   if (letter) PRAYER_N[letter] = r.n;
-}
-
-function motherLine(name) {
-  const m = HIS_MOTHERS[name];
-  if (!m) return '';
-  if (m.kind === 'mother') return 'Mother';
-  const heb = (n) => '<span class="heb">' + GLYPH[n] + '</span>';
-  if (m.kind === 'own') {
-    return m.secondary
-      ? 'Own dimension — ' + DISPLAY[m.secondary] + ' ' + heb(m.secondary) + ' can be secondary parent'
-      : 'Own dimension';
-  }
-  if (m.second) return 'Mothers: ' + DISPLAY[m.first] + ' ' + heb(m.first) + ' first, ' + DISPLAY[m.second] + ' ' + heb(m.second) + ' second';
-  return 'Mother: ' + DISPLAY[m.first] + ' ' + heb(m.first);
-}
-
-// Filter keys for the mother chips: every mother that holds the
-// letter, first, second or secondary — plus 'own' and 'mother'.
-function filterKeys(name) {
-  const m = HIS_MOTHERS[name];
-  if (!m) return '';
-  if (m.kind === 'mother') return 'mother';
-  const keys = [];
-  if (m.kind === 'own') {
-    keys.push('own');
-    if (m.secondary) keys.push(m.secondary.toLowerCase());
-    return keys.join(' ');
-  }
-  keys.push(m.first.toLowerCase());
-  if (m.second) keys.push(m.second.toLowerCase());
-  return keys.join(' ');
 }
 
 const ELEMENT_LINE = {
@@ -111,12 +45,6 @@ const SEASONS = {
   Mem: 'Winter, cold.',
   Shin: 'Summer, hot.',
 };
-
-const MOTHER_CHILDREN = {
-  Alef: { first: ['Dalet', 'He', 'Kaf', 'Lamed', 'Peh', 'Kuf'], second: ['Gimel'], secondary: ['Vav', 'Tzadi', 'Tav'] },
-  Mem: { first: ['Gimel', 'Samekh'], second: ['Lamed'], secondary: [] },
-  Shin: { first: ['Bet', 'Zayin', 'Chet', 'Tet', 'Nun', 'Ayin', 'Resh'], second: ['Dalet'], secondary: [] },
-};
 ---
 
 <BaseLayout title="The Three Mothers">
@@ -124,7 +52,7 @@ const MOTHER_CHILDREN = {
 
   <p>The three mothers are Alef <span class="heb">א</span>, Mem <span class="heb">מ</span> and Shin <span class="heb">ש</span>. Each carries an element and a place — Alef <span class="heb">א</span> is air, breath in the chest; Mem <span class="heb">מ</span> is water, in the gut; Shin <span class="heb">ש</span> is fire, in the head. Every letter of the alphabet carries its mother's nature, and this page sets out which mother holds which letter.</p>
 
-  <p>This page is the foundation. The same mothers will run through the whole site in time — for now, they are set out here.</p>
+  <p>This page is the foundation. The same mothers run through the whole site — every letter on every page carries the mother, or mothers, that hold it.</p>
 
   <div class="mothers-grid">
     {MOTHERS.map((m) => {

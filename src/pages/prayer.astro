@@ -1,9 +1,40 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PRAYER_ROWS } from '../lib/prayer.js';
-import { letterFromGlyph, gematriaOf, shapeSVG, shapeCaption } from '../lib/letters.js';
+import { LETTERS, DOUBLES } from '../lib/transits.js';
+import { letterFromGlyph, gematriaOf, shapeSVG, shapeCaption, pointedOf } from '../lib/letters.js';
+import { DISPLAY, motherLine } from '../lib/mothers.js';
 
 const GROUP = (cls) => cls.split(' ')[0].toLowerCase();
+
+// The facts a letter row carries, beyond its verse and gematria:
+// its mother, its planet and its day — the doubles their own, the
+// simples their ruler's — and its organ or its face gate. Sefirot
+// rows carry none of these; they are not letters. The three mother
+// letters carry none either: they are mothers themselves, and the
+// class line already says so.
+function rowFacts(letter) {
+  const dbl = DOUBLES.find((d) => d.name === letter);
+  if (dbl) {
+    return [
+      ['Mother', motherLine(letter)],
+      ['Planet', dbl.planet],
+      ['Day', dbl.day],
+      ['Face gate', dbl.gate],
+    ];
+  }
+  const simple = LETTERS.find((l) => l.name === letter);
+  if (simple) {
+    const ruler = DOUBLES.find((d) => d.planet === simple.planet);
+    return [
+      ['Mother', motherLine(letter)],
+      ['Planet', simple.planet],
+      ['Day', ruler ? ruler.day : ''],
+      ['Organ', simple.organ],
+    ];
+  }
+  return [];
+}
 ---
 
 <BaseLayout title="Prayer">
@@ -24,16 +55,24 @@ const GROUP = (cls) => cls.split(' ')[0].toLowerCase();
       // A row is a letter only when its Hebrew is a single glyph;
       // the sefirah rows are words, and carry no gematria.
       const letter = letterFromGlyph(r.hebrew);
+      const facts = letter ? rowFacts(letter) : [];
       return (
         <article class="prayer-item" data-class={GROUP(r.cls)}>
           <div class="prayer-hebrew">{r.hebrew}</div>
           <p class="prayer-act"><span class="prayer-n">{r.n}</span>{' '}{r.act}</p>
-          <div class="prayer-meta">{r.name} · {r.cls}</div>
+          <div class="prayer-meta">{letter ? `${pointedOf(letter)} — ${DISPLAY[letter]}` : r.name} · {r.cls}</div>
           {letter && (
             <div class="prayer-gem">
               <span set:html={shapeSVG(letter, 36)} />
               <span class="prayer-gem-text">Gematria {gematriaOf(letter)} · {shapeCaption(letter)}</span>
             </div>
+          )}
+          {facts.length > 0 && (
+            <dl class="prayer-facts">
+              {facts.map(([label, value]) => (
+                <div class="prayer-fact"><dt>{label}</dt><dd set:html={value} /></div>
+              ))}
+            </dl>
           )}
         </article>
       );
@@ -70,3 +109,31 @@ const GROUP = (cls) => cls.split(' ')[0].toLowerCase();
     document.addEventListener('astro:page-load', bindChips);
   </script>
 </BaseLayout>
+
+<style>
+  /* The facts under a letter row — mother, planet, day, organ or
+     face gate. Same treatment as Heaven Gates' facts: small-cap
+     labels, open blocks, two columns on a wide screen. */
+  .prayer-facts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3) var(--space-4);
+    margin: 1.25rem 0 0;
+  }
+  @media (max-width: 680px) {
+    .prayer-facts { grid-template-columns: 1fr; }
+  }
+  .prayer-fact dt {
+    font-family: var(--font-sans);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .prayer-fact dd {
+    margin: 0.25rem 0 0;
+    font-size: var(--t-base);
+    line-height: 1.5;
+  }
+</style>

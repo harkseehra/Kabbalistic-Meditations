@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PRAYER_ROWS } from '../lib/prayer.js';
 import { letterFromGlyph, letterRecord, shapeSVG } from '../lib/letters.js';
+import { DISPLAY } from '../lib/mothers.js';
 
 const GROUP = (cls) => cls.split(' ')[0].toLowerCase();
 const base = import.meta.env.BASE_URL;
@@ -40,9 +41,9 @@ const base = import.meta.env.BASE_URL;
       const rec = letterRecord(letter);
       const facts = [];
       if (rec.group === 'double') {
-        facts.push(['Planet', rec.planet], ['Day', rec.day], ['Face gate', rec.gate], ['Foundation', rec.foundation], ['Strongest', rec.strongest.text]);
+        facts.push(['Planet', rec.planet], ['Day', rec.day], ['Face gate', rec.gate], ['Foundation', rec.foundation], ['Mother', rec.motherHtml], ['Strongest', rec.strongest.text]);
       } else if (rec.group === 'simple') {
-        facts.push(['Sign', rec.sign], ['Hebrew month', rec.month], ['English dates', rec.dates], ['Weather', rec.weather], ['Sense', rec.sense], ['Organ', rec.organ], ['Ruled by', rec.planet + ' — ' + rec.rulerDay], ['Mother', rec.mother]);
+        facts.push(['Sign', rec.sign], ['Hebrew month', rec.month], ['English dates', rec.dates], ['Weather', rec.weather], ['Sense', rec.sense], ['Organ', rec.organ], ['Ruled by', rec.planet + ' — ' + rec.rulerDay], ['Mother', rec.motherHtml]);
       } else {
         facts.push(['Element', rec.element], ['Place', rec.place], ['Signs', rec.signs.join(', ')]);
       }
@@ -52,7 +53,7 @@ const base = import.meta.env.BASE_URL;
             <div class="gate-shape"><span set:html={shapeSVG(rec.name, 64)} /></div>
             <div class="gate-title">
               <div class="gate-glyph">{rec.glyph}</div>
-              <p class="gate-name">{rec.name} — {rec.pointed}</p>
+              <p class="gate-name">{DISPLAY[rec.name]} — {rec.pointed}</p>
               <p class="gate-pron">{rec.translit}</p>
               <p class="gate-meta">{rec.group === 'simple' ? 'Elemental' : rec.group === 'double' ? 'Double' : 'Mother'} · Gematria {rec.gematria} · {rec.shape}</p>
             </div>
@@ -63,9 +64,9 @@ const base = import.meta.env.BASE_URL;
               {rec.gates.map((g) => {
                 const grec = letterRecord(g);
                 return rec.locked ? (
-                  <span class="gate-chip gate-chip-locked"><span class="gate-chip-heb">{grec.glyph}</span> {g}</span>
+                  <span class="gate-chip gate-chip-locked"><span class="gate-chip-heb">{grec.glyph}</span> {DISPLAY[g]}</span>
                 ) : (
-                  <a class="gate-chip" href={base + 'heaven-gates/#gate-' + g}><span class="gate-chip-heb">{grec.glyph}</span> {g}</a>
+                  <a class="gate-chip" href={base + 'heaven-gates/#gate-' + g}><span class="gate-chip-heb">{grec.glyph}</span> {DISPLAY[g]}</a>
                 );
               })}
             </div>
@@ -78,7 +79,7 @@ const base = import.meta.env.BASE_URL;
             <p class="gate-label">Everything</p>
             <dl class="gate-facts">
               {facts.map(([label, value]) => (
-                <div class="gate-fact"><dt>{label}</dt><dd>{value}</dd></div>
+                <div class="gate-fact"><dt>{label}</dt><dd set:html={value} /></div>
               ))}
             </dl>
           </div>
@@ -87,7 +88,7 @@ const base = import.meta.env.BASE_URL;
     })}
   </section>
 
-  <p class="note"><strong>Sources.</strong> Letters and their correspondences follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. Mothers: chapter 3. Doubles, their planets, days, face gates and foundations: chapter 4, the week beginning on Sunday. Simples, their signs, senses and organs: chapter 5. The Hebrew months are the ones stated on the codex. The gates are drawn from the letters' full names as pointed on the prayer page. The locked letters — Vav, Mem and Nun, each its own dimension — are this page's own statement. The prayer verse is the letter's act in the prayer, Genesis 1. The English dates are the conventional calendar ranges of the signs. The weather is the usual daytime high for Mississauga, from the Toronto Pearson 1991–2020 climate normals (Environment and Climate Change Canada). The strongest days, rulers and mothers follow the Pokedox: a day is strongest when the Sun stands in the signs its planet rules.</p>
+  <p class="note"><strong>Sources.</strong> Letters and their correspondences follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. Mothers: chapter 3. Doubles, their planets, days, face gates and foundations: chapter 4, the week beginning on Sunday. Simples, their signs, senses and organs: chapter 5. The Hebrew months are the ones stated on the codex. The gates are drawn from the letters' full names as pointed on the prayer page. The locked letters — Vav, Mem and Nun, each its own dimension — are this page's own statement. The prayer verse is the letter's act in the prayer, Genesis 1. The English dates are the conventional calendar ranges of the signs. The weather is the usual daytime high for Mississauga, from the Toronto Pearson 1991–2020 climate normals (Environment and Climate Change Canada). The strongest days and rulers follow the Pokedox: a day is strongest when the Sun stands in the signs its planet rules. The mothers are the author's own definitions, set out on the Three Mothers page.</p>
 
   <script>
     // Chip filter, same pattern as the prayer page: re-bind on every

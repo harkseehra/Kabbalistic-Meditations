@@ -1,5 +1,16 @@
 ---
 import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
+import { DISPLAY, motherHtmlMap, motherTextMap } from '../../lib/mothers.js';
+
+// The mothers, as the author's own definitions, for the client
+// scripts: the mother line as HTML, as plain text, and the British
+// display names — including the aliases these pages use (Yod, Pe,
+// Qof) — so a name is never looked up by the wrong key.
+const MOTHER_DATA = {
+  html: motherHtmlMap(),
+  text: motherTextMap(),
+  display: { ...DISPLAY, Yod: 'Yod', Pe: 'Pe', Qof: 'Qoph' },
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -333,10 +344,11 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
       .planet-letter-cell { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
       .planet-letter-cell .lname { font-size: 1rem; }
       .planet-gate { color: var(--ink-soft); font-size: var(--text-sm); }
+      .planet-mother { color: var(--ink-soft); font-size: var(--text-sm); }
       tr.sign-row td { padding: var(--space-2) var(--space-3); border-top: 1px solid var(--line); vertical-align: middle; }
       tr.sign-row td:first-child { padding-left: var(--space-5); }
       .sign-name { font-size: 1rem; }
-      .sign-letter-cell { display: flex; align-items: center; gap: var(--space-2); }
+      .sign-letter-cell { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
       .elem {
         display: inline-block; font-family: "Oswald", sans-serif; font-size: var(--text-xs); letter-spacing: .07em; text-transform: uppercase;
         padding: var(--space-1) 0.75rem; border-radius: 999px; white-space: nowrap;
@@ -380,6 +392,7 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
         <a href="../../codex/">codex</a>
         <a href="../" class="active">practice</a>
         <a href="../../prayer/">prayer</a>
+        <a href="../../mothers/">mothers</a>
         <a href="../../blog/">blog</a>
       </nav>
     </header>
@@ -394,7 +407,7 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
 
       <p>Read it top down. The planet is the parent. Its letter is one of the seven doubles of Sefer Yetzirah, chapter 4 — the letter made king over that planet in the world, over one day in the year, and over one gate in the soul. Under the planet sit its signs, the signs it rules. Each sign carries one of the twelve simple letters of chapter 5, and that letter is king over a stretch of dates in the year, a body part in the person, and a sense — a faculty — in the soul.</p>
 
-      <p>So every planet stacks in layers. Take the Sun. Its own letter is Kaf, the double. Its day is Wednesday, when the day's letter is also Kaf, and the Sun is doubled. Its gate in the soul is the left ear. Its sign is Leo, and Leo's letter is Tet, the simple — king over the dates Jul 23 – Aug 22, the right kidney, and eating. One planet, its layers each in its place.</p>
+      <p>So every planet stacks in layers. Take the Sun. Its own letter is Kaph, the double. Its day is Wednesday, when the day's letter is also Kaph, and the Sun is doubled. Its gate in the soul is the left ear. Its sign is Leo, and Leo's letter is Teth, the simple — king over the dates Jul 23 – Aug 22, the right kidney, and eating. One planet, its layers each in its place.</p>
 
       <h2>Today</h2>
       <p id="today-date" class="note">Today's values, worked out from the date on your device.</p>
@@ -427,7 +440,7 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
       <p class="note">The day letter follows the weekday, Sunday first, as in chapter 4. The sun letter is the letter of the sign the sun is in today. The moon letter is the letter of the sign the moon is in, worked out from the moon's position right now — close to a sign's edge, it can fall on either side. The holy name belongs to the weekday.</p>
 
       <h2>The seven days — Sefer Yetzirah order</h2>
-      <p>The week in this system begins on Sunday, and runs straight down the order of the doubles — Bet, Gimel, Dalet, Kaf, Pe, Resh, Tav. The day carries the influence of the planet whose letter rules it, and each double also rules a gate in the soul.</p>
+      <p>The week in this system begins on Sunday, and runs straight down the order of the doubles — Beth, Gimel, Daleth, Kaph, Pe, Resh, Tav. The day carries the influence of the planet whose letter rules it, and each double also rules a gate in the soul.</p>
       <div class="week" aria-label="The seven days in Sefer Yetzirah order">
         <div class="day"><span class="dname">Sunday</span><span class="pname">Saturn</span><span class="gate">Right eye</span><span class="heb heb-big">ב</span></div>
         <div class="day"><span class="dname">Monday</span><span class="pname">Jupiter</span><span class="gate">Left eye</span><span class="heb heb-big">ג</span></div>
@@ -439,35 +452,35 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
       </div>
 
       <h2>The seven days, in theory</h2>
-      <p>The Pokedox is the whole system in one place, so a practitioner can study it and use it. The assignments are Sefer Yetzirah's, on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. The week begins on Sunday. Each double is king over a planet, a day, and a gate. Each simple is king over a sign, a stretch of dates, a body part, and a sense. The mothers are Alef, king over air; Mem, king over water — and over earth, which was created from water; and Shin, king over fire. The way of reading them here is simple: a day is strongest when the Sun stands in the signs its planet rules. That is when its letters are recited and practiced, when its organs are healed, and when its mothers are meditated on. Seven days, seven entries. This is the first iteration — each entry will be expanded.</p>
+      <p>The Pokedox is the whole system in one place, so a practitioner can study it and use it. The assignments are Sefer Yetzirah's, on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. The week begins on Sunday. Each double is king over a planet, a day, and a gate. Each simple is king over a sign, a stretch of dates, a body part, and a sense. The mothers are Alef, king over air; Mem, king over water; and Shin, king over fire. The way of reading them here is simple: a day is strongest when the Sun stands in the signs its planet rules. That is when its letters are recited and practiced, when its organs are healed, and when its mothers are meditated on. Seven days, seven entries. This is the first iteration — each entry will be expanded.</p>
 
       <h3>Sunday — Saturn</h3>
       <div class="shape-row"><span class="shape-mark" data-shape="2" role="img" aria-label="Bet — 2 points"></span><span class="shape-caption">Bet בֵּית · 2 points — a line</span></div>
-      <p>Sunday — Saturn — Capricorn and Aquarius, Dec 22 to Feb 18. Two letters: Ayin and Tzadi. Two mothers: Mem, earth, and Alef, air. Two organs to heal: the gut and the taste. Ayin is the first stomach, and its sense is play. Tzadi is the stomach, and its sense is contemplation. These are the cold days, and there are eight Sundays in them — eight full weeks. That is why Sunday is strong here: Saturn rules both signs, and the Sun stands in them. Recite Ayin and Tzadi on Sunday, and meditate on the pronunciation of these magical Hebrew letters. Move, even though the days are full cold — if you move, it is rewarding. Take vacation in this period for spiritual benefit and meditation and relaxation. Meditate on the mother letters as well, Mem and Alef, and the gut and the taste will be healed — the first stomach and the stomach, and the taste that belongs to the mouth and feeds the gut. We generate ourselves new life by resting and moving in the right measure.</p>
+      <p>Sunday — Saturn — Capricorn and Aquarius, Dec 22 to Feb 18. Two letters: Ayin and Tzaddi. Two mothers: Shin, fire, for Ayin — and Tzaddi is its own dimension, with Alef as secondary parent. Two organs to heal: the gut and the taste. Ayin is the first stomach, and its sense is play. Tzaddi is the stomach, and its sense is contemplation. These are the cold days, and there are eight Sundays in them — eight full weeks. That is why Sunday is strong here: Saturn rules both signs, and the Sun stands in them. Recite Ayin and Tzaddi on Sunday, and meditate on the pronunciation of these magical Hebrew letters. Move, even though the days are full cold — if you move, it is rewarding. Take vacation in this period for spiritual benefit and meditation and relaxation. Meditate on the mother letters as well, Shin and Alef, and the gut and the taste will be healed — the first stomach and the stomach, and the taste that belongs to the mouth and feeds the gut. We generate ourselves new life by resting and moving in the right measure.</p>
 
       <h3>Monday — Jupiter</h3>
       <div class="shape-row"><span class="shape-mark" data-shape="3" role="img" aria-label="Gimel — 3 points"></span><span class="shape-caption">Gimel גִּימֶל · 3 points — a triangle</span></div>
-      <p>Monday — Jupiter — Sagittarius and Pisces, Nov 22 to Dec 21 and Feb 19 to Mar 20. Two letters: Samekh and Qof. Two mothers: Shin, fire, and Mem, water. Samekh is the gall, and its sense is excitement. Qof is the gizzard, and its sense is sleep. Jupiter rules both signs, and the Sun stands in them in late autumn and late winter. Recite Samekh and Qof on Monday, and meditate on the pronunciation. The gall and the gizzard are the organs that break down and rest — excitement by day, sleep by night. Meditate on Shin and Mem, fire and water, and the two are brought into balance.</p>
+      <p>Monday — Jupiter — Sagittarius and Pisces, Nov 22 to Dec 21 and Feb 19 to Mar 20. Two letters: Samekh and Qoph. Two mothers: Mem, water, and Alef, air. Samekh is the gall, and its sense is excitement. Qoph is the gizzard, and its sense is sleep. Jupiter rules both signs, and the Sun stands in them in late autumn and late winter. Recite Samekh and Qoph on Monday, and meditate on the pronunciation. The gall and the gizzard are the organs that break down and rest — excitement by day, sleep by night. Meditate on Mem and Alef, water and air, and the two are brought into balance.</p>
 
       <h3>Tuesday — Mars</h3>
       <div class="shape-row"><span class="shape-mark" data-shape="4" role="img" aria-label="Dalet — 4 points"></span><span class="shape-caption">Dalet דָּלֶת · 4 points — a square</span></div>
-      <p>Tuesday — Mars — Aries and Scorpio, Mar 21 to Apr 19 and Oct 23 to Nov 21. Two letters: He and Nun. Two mothers: Shin, fire, and Mem, water. He is the right hand, and its sense is seeing. Nun is the spleen, and its sense is movement. Mars rules both signs, and the Sun stands in them in spring and in autumn. Recite He and Nun on Tuesday, and meditate on the pronunciation. The right hand acts, and the spleen moves — seeing and movement are the two senses of Mars's day. Meditate on Shin and Mem, and the hand and the spleen are healed.</p>
+      <p>Tuesday — Mars — Aries and Scorpio, Mar 21 to Apr 19 and Oct 23 to Nov 21. Two letters: He and Nun. Two mothers: Alef, air, and Shin, fire. He is the right hand, and its sense is seeing. Nun is the spleen, and its sense is movement. Mars rules both signs, and the Sun stands in them in spring and in autumn. Recite He and Nun on Tuesday, and meditate on the pronunciation. The right hand acts, and the spleen moves — seeing and movement are the two senses of Mars's day. Meditate on Alef and Shin, and the hand and the spleen are healed.</p>
 
       <h3>Wednesday — the Sun</h3>
       <div class="shape-row"><span class="shape-mark" data-shape="20" role="img" aria-label="Kaf — 20 points"></span><span class="shape-caption">Kaf כַּף · 20 points — a ring</span></div>
-      <p>Wednesday — the Sun — Leo, Jul 23 to Aug 22. One letter: Tet. One mother: Shin, fire. The right kidney, and the sense is eating. The Sun rules Leo, and the Sun stands in Leo from Jul 23 to Aug 22 — the Sun's own day, in the Sun's own sign. Recite Tet on Wednesday, and meditate on the pronunciation. The right kidney filters, and eating is the sense that feeds the body. Meditate on Shin, fire, and the kidney and the eating are brought into order. Wednesday is the month's strongest day for meditating the Sun's letters — Kaf and Tet.</p>
+      <p>Wednesday — the Sun — Leo, Jul 23 to Aug 22. One letter: Teth. One mother: Shin, fire. The right kidney, and the sense is eating. The Sun rules Leo, and the Sun stands in Leo from Jul 23 to Aug 22 — the Sun's own day, in the Sun's own sign. Recite Teth on Wednesday, and meditate on the pronunciation. The right kidney filters, and eating is the sense that feeds the body. Meditate on Shin, fire, and the kidney and the eating are brought into order. Wednesday is the month's strongest day for meditating the Sun's letters — Kaph and Teth.</p>
 
       <h3>Thursday — Venus</h3>
       <div class="shape-row"><span class="shape-mark" data-shape="80" role="img" aria-label="Pe — 80 points"></span><span class="shape-caption">Pe פֵּא · 80 points — a ring</span></div>
-      <p>Thursday — Venus — Taurus and Libra, Apr 20 to May 20 and Sep 23 to Oct 22. Two letters: Vav and Lamed. Two mothers: Mem, earth, and Alef, air. Vav is the left hand, and its sense is hearing. Lamed is the liver, and its sense is work. Venus rules both signs, and the Sun stands in them in spring and in autumn. Recite Vav and Lamed on Thursday, and meditate on the pronunciation. The left hand receives, and the liver works — hearing and work are the two senses of Venus's day. Meditate on Mem and Alef, and the hand and the liver are healed.</p>
+      <p>Thursday — Venus — Taurus and Libra, Apr 20 to May 20 and Sep 23 to Oct 22. Two letters: Vav and Lamed. Vav is its own dimension, with Alef as secondary parent, and Lamed holds Alef first and Mem second. Vav is the left hand, and its sense is hearing. Lamed is the liver, and its sense is work. Venus rules both signs, and the Sun stands in them in spring and in autumn. Recite Vav and Lamed on Thursday, and meditate on the pronunciation. The left hand receives, and the liver works — hearing and work are the two senses of Venus's day. Meditate on Alef and Mem, and the hand and the liver are healed.</p>
 
       <h3>Friday — Mercury</h3>
       <div class="shape-row"><span class="shape-mark" data-shape="200" role="img" aria-label="Resh — 200 points"></span><span class="shape-caption">Resh רֵישׁ · 200 points — a ring</span></div>
-      <p>Friday — Mercury — Gemini and Virgo, May 21 to Jun 20 and Aug 23 to Sep 22. Two letters: Zayin and Yod. Two mothers: Alef, air, and Mem, earth. Zayin is the right leg, and its sense is smelling. Yod is the left kidney, and its sense is sex. Mercury rules both signs, and the Sun stands in them in early summer and late summer. Recite Zayin and Yod on Friday, and meditate on the pronunciation. The right leg moves, and the left kidney filters — smelling and sex are the two senses of Mercury's day. Meditate on Alef and Mem, and the leg and the kidney are healed.</p>
+      <p>Friday — Mercury — Gemini and Virgo, May 21 to Jun 20 and Aug 23 to Sep 22. Two letters: Zayn and Yod. Zayn holds Shin, fire, and Yod is its own dimension. Zayn is the right leg, and its sense is smelling. Yod is the left kidney, and its sense is sex. Mercury rules both signs, and the Sun stands in them in early summer and late summer. Recite Zayn and Yod on Friday, and meditate on the pronunciation. The right leg moves, and the left kidney filters — smelling and sex are the two senses of Mercury's day. Meditate on Shin, and on Yod in its own dimension, and the leg and the kidney are healed.</p>
 
       <h3>Saturday — the Moon</h3>
       <div class="shape-row"><span class="shape-mark" data-shape="400" role="img" aria-label="Tav — 400 points"></span><span class="shape-caption">Tav תָּו · 400 points — a ring</span></div>
-      <p>Saturday — the Moon — Cancer, Jun 21 to Jul 22. One letter: Chet. One mother: Mem, water. The left leg, and the sense is talking. Saturday is Shabbat, the day of rest — that is why it is strong. The Moon rules Cancer, and the Sun stands in Cancer from Jun 21 to Jul 22, so those are Saturday's strongest days. Recite Chet on Shabbat, and meditate on the pronunciation. Follow the Shabbat commandments: do not engage in restricted labour, including the use of electronic devices. Rest, and let the leg and the speech heal. The left leg carries you, and talking is the gate of the mouth — on Shabbat both are given rest, and both are healed. We generate ourselves new life by following Shabbat.</p>
+      <p>Saturday — the Moon — Cancer, Jun 21 to Jul 22. One letter: Cheth. One mother: Shin, fire. The left leg, and the sense is talking. Saturday is Shabbat, the day of rest — that is why it is strong. The Moon rules Cancer, and the Sun stands in Cancer from Jun 21 to Jul 22, so those are Saturday's strongest days. Recite Cheth on Shabbat, and meditate on the pronunciation. Follow the Shabbat commandments: do not engage in restricted labour, including the use of electronic devices. Rest, and let the leg and the speech heal. The left leg carries you, and talking is the gate of the mouth — on Shabbat both are given rest, and both are healed. We generate ourselves new life by following Shabbat.</p>
 
       <h2>The table</h2>
       <div class="filters" role="group" aria-label="Filter signs by element">
@@ -496,7 +509,7 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
             <!-- Saturn -->
             <tr class="planet-row" data-planet="saturn">
               <td colspan="4"><span class="planet-name">Saturn</span> &nbsp;<span class="planet-day">— day: Sunday</span></td>
-              <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Bet, the double</span><span class="heb heb-big">ב</span><span class="planet-gate">Gate — right eye</span></span></td>
+              <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Beth, the double</span><span class="heb heb-big">ב</span><span class="planet-gate">Gate — right eye</span><span class="planet-mother">Mother — Shin <span class="heb">ש</span></span></span></td>
             </tr>
             <tr class="sign-row" data-element="earth">
               <td class="cell-sign"><span class="sign-name">Capricorn</span></td>
@@ -505,22 +518,22 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
               <td data-label="Body part">First stomach</td>
               <td data-label="Sense">Play</td>
               <td data-label="Element"><span class="elem elem-earth">Earth</span></td>
-              <td data-label="Mother"><span class="sign-letter-cell">Mem <span class="heb heb-md">מ</span></span></td>
+              <td data-label="Mother"><span class="sign-letter-cell">Shin <span class="heb heb-md">ש</span><span class="heb heb-md">שִׁין</span><span class="gem-inline"> · 300</span></span></td>
             </tr>
             <tr class="sign-row" data-element="air">
               <td class="cell-sign"><span class="sign-name">Aquarius</span></td>
               <td data-label="Dates">Jan 20 – Feb 18</td>
-              <td data-label="Letter"><span class="sign-letter-cell">Tzadi <span class="heb heb-md">צ</span></span></td>
+              <td data-label="Letter"><span class="sign-letter-cell">Tzaddi <span class="heb heb-md">צ</span></span></td>
               <td data-label="Body part">Stomach</td>
               <td data-label="Sense">Contemplation</td>
               <td data-label="Element"><span class="elem elem-air">Air</span></td>
-              <td data-label="Mother"><span class="sign-letter-cell">Alef <span class="heb heb-md">א</span></span></td>
+              <td data-label="Mother"><span class="sign-letter-cell">Own dimension — Alef <span class="heb heb-md">א</span><span class="heb heb-md">אָלֶף</span><span class="gem-inline"> · 1</span> can be secondary parent</span></td>
             </tr>
 
             <!-- Jupiter -->
             <tr class="planet-row" data-planet="jupiter">
               <td colspan="4"><span class="planet-name">Jupiter</span> &nbsp;<span class="planet-day">— day: Monday</span></td>
-              <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Gimel, the double</span><span class="heb heb-big">ג</span><span class="planet-gate">Gate — left eye</span></span></td>
+              <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Gimel, the double</span><span class="heb heb-big">ג</span><span class="planet-gate">Gate — left eye</span><span class="planet-mother">Mother — Mem <span class="heb">מ</span> first, Alef <span class="heb">א</span> second</span></span></td>
             </tr>
             <tr class="sign-row" data-element="fire">
               <td class="cell-sign"><span class="sign-name">Sagittarius</span></td>
@@ -529,22 +542,22 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
               <td data-label="Body part">Bile</td>
               <td data-label="Sense">Excitement</td>
               <td data-label="Element"><span class="elem elem-fire">Fire</span></td>
-              <td data-label="Mother"><span class="sign-letter-cell">Shin <span class="heb heb-md">ש</span></span></td>
+              <td data-label="Mother"><span class="sign-letter-cell">Mem <span class="heb heb-md">מ</span><span class="heb heb-md">מֵם</span><span class="gem-inline"> · 40</span></span></td>
             </tr>
             <tr class="sign-row" data-element="water">
               <td class="cell-sign"><span class="sign-name">Pisces</span></td>
               <td data-label="Dates">Feb 19 – Mar 20</td>
-              <td data-label="Letter"><span class="sign-letter-cell">Qof <span class="heb heb-md">ק</span></span></td>
+              <td data-label="Letter"><span class="sign-letter-cell">Qoph <span class="heb heb-md">ק</span></span></td>
               <td data-label="Body part">Gizzard</td>
               <td data-label="Sense">Sleep</td>
               <td data-label="Element"><span class="elem elem-water">Water</span></td>
-              <td data-label="Mother"><span class="sign-letter-cell">Mem <span class="heb heb-md">מ</span></span></td>
+              <td data-label="Mother"><span class="sign-letter-cell">Alef <span class="heb heb-md">א</span><span class="heb heb-md">אָלֶף</span><span class="gem-inline"> · 1</span></span></td>
             </tr>
 
             <!-- Mars -->
             <tr class="planet-row" data-planet="mars">
               <td colspan="4"><span class="planet-name">Mars</span> &nbsp;<span class="planet-day">— day: Tuesday</span></td>
-              <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Dalet, the double</span><span class="heb heb-big">ד</span><span class="planet-gate">Gate — right ear</span></span></td>
+              <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Daleth, the double</span><span class="heb heb-big">ד</span><span class="planet-gate">Gate — right ear</span><span class="planet-mother">Mother — Alef <span class="heb">א</span> first, Shin <span class="heb">ש</span> second</span></span></td>
             </tr>
             <tr class="sign-row" data-element="fire">
               <td class="cell-sign"><span class="sign-name">Aries</span></td>
@@ -553,7 +566,7 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
               <td data-label="Body part">Right hand</td>
               <td data-label="Sense">Seeing</td>
               <td data-label="Element"><span class="elem elem-fire">Fire</span></td>
-              <td data-label="Mother"><span class="sign-letter-cell">Shin <span class="heb heb-md">ש</span></span></td>
+              <td data-label="Mother"><span class="sign-letter-cell">Alef <span class="heb heb-md">א</span><span class="heb heb-md">אָלֶף</span><span class="gem-inline"> · 1</span></span></td>
             </tr>
             <tr class="sign-row" data-element="water">
               <td class="cell-sign"><span class="sign-name">Scorpio</span></td>
@@ -562,18 +575,18 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
               <td data-label="Body part">Spleen</td>
               <td data-label="Sense">Movement</td>
               <td data-label="Element"><span class="elem elem-water">Water</span></td>
-              <td data-label="Mother"><span class="sign-letter-cell">Mem <span class="heb heb-md">מ</span></span></td>
+              <td data-label="Mother"><span class="sign-letter-cell">Shin <span class="heb heb-md">ש</span><span class="heb heb-md">שִׁין</span><span class="gem-inline"> · 300</span></span></td>
             </tr>
 
             <!-- Sun -->
             <tr class="planet-row" data-planet="sun">
               <td colspan="4"><span class="planet-name">Sun</span> &nbsp;<span class="planet-day">— day: Wednesday</span></td>
-              <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Kaf, the double</span><span class="heb heb-big">כ</span><span class="planet-gate">Gate — left ear</span></span></td>
+              <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Kaph, the double</span><span class="heb heb-big">כ</span><span class="planet-gate">Gate — left ear</span><span class="planet-mother">Mother — Alef <span class="heb">א</span></span></span></td>
             </tr>
             <tr class="sign-row" data-element="fire">
               <td class="cell-sign"><span class="sign-name">Leo</span></td>
               <td data-label="Dates">Jul 23 – Aug 22</td>
-              <td data-label="Letter"><span class="sign-letter-cell">Tet <span class="heb heb-md">ט</span></span></td>
+              <td data-label="Letter"><span class="sign-letter-cell">Teth <span class="heb heb-md">ט</span></span></td>
               <td data-label="Body part">Right kidney</td>
               <td data-label="Sense">Eating</td>
               <td data-label="Element"><span class="elem elem-fire">Fire</span></td>
@@ -583,7 +596,7 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
             <!-- Venus -->
             <tr class="planet-row" data-planet="venus">
               <td colspan="4"><span class="planet-name">Venus</span> &nbsp;<span class="planet-day">— day: Thursday</span></td>
-              <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Pe, the double</span><span class="heb heb-big">פ</span><span class="planet-gate">Gate — right nostril</span></span></td>
+              <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Pe, the double</span><span class="heb heb-big">פ</span><span class="planet-gate">Gate — right nostril</span><span class="planet-mother">Mother — Alef <span class="heb">א</span></span></span></td>
             </tr>
             <tr class="sign-row" data-element="earth">
               <td class="cell-sign"><span class="sign-name">Taurus</span></td>
@@ -592,7 +605,7 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
               <td data-label="Body part">Left hand</td>
               <td data-label="Sense">Hearing</td>
               <td data-label="Element"><span class="elem elem-earth">Earth</span></td>
-              <td data-label="Mother"><span class="sign-letter-cell">Mem <span class="heb heb-md">מ</span></span></td>
+              <td data-label="Mother"><span class="sign-letter-cell">Own dimension — Alef <span class="heb heb-md">א</span><span class="heb heb-md">אָלֶף</span><span class="gem-inline"> · 1</span> can be secondary parent</span></td>
             </tr>
             <tr class="sign-row" data-element="air">
               <td class="cell-sign"><span class="sign-name">Libra</span></td>
@@ -601,22 +614,22 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
               <td data-label="Body part">Liver</td>
               <td data-label="Sense">Work</td>
               <td data-label="Element"><span class="elem elem-air">Air</span></td>
-              <td data-label="Mother"><span class="sign-letter-cell">Alef <span class="heb heb-md">א</span></span></td>
+              <td data-label="Mother"><span class="sign-letter-cell">Alef <span class="heb heb-md">א</span><span class="heb heb-md">אָלֶף</span><span class="gem-inline"> · 1</span> first, Mem <span class="heb heb-md">מ</span><span class="heb heb-md">מֵם</span><span class="gem-inline"> · 40</span> second</span></td>
             </tr>
 
             <!-- Mercury -->
             <tr class="planet-row" data-planet="mercury">
               <td colspan="4"><span class="planet-name">Mercury</span> &nbsp;<span class="planet-day">— day: Friday</span></td>
-              <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Resh, the double</span><span class="heb heb-big">ר</span><span class="planet-gate">Gate — left nostril</span></span></td>
+              <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Resh, the double</span><span class="heb heb-big">ר</span><span class="planet-gate">Gate — left nostril</span><span class="planet-mother">Mother — Shin <span class="heb">ש</span></span></span></td>
             </tr>
             <tr class="sign-row" data-element="air">
               <td class="cell-sign"><span class="sign-name">Gemini</span></td>
               <td data-label="Dates">May 21 – Jun 20</td>
-              <td data-label="Letter"><span class="sign-letter-cell">Zayin <span class="heb heb-md">ז</span></span></td>
+              <td data-label="Letter"><span class="sign-letter-cell">Zayn <span class="heb heb-md">ז</span></span></td>
               <td data-label="Body part">Right leg</td>
               <td data-label="Sense">Smelling</td>
               <td data-label="Element"><span class="elem elem-air">Air</span></td>
-              <td data-label="Mother"><span class="sign-letter-cell">Alef <span class="heb heb-md">א</span></span></td>
+              <td data-label="Mother"><span class="sign-letter-cell">Shin <span class="heb heb-md">ש</span><span class="heb heb-md">שִׁין</span><span class="gem-inline"> · 300</span></span></td>
             </tr>
             <tr class="sign-row" data-element="earth">
               <td class="cell-sign"><span class="sign-name">Virgo</span></td>
@@ -625,29 +638,29 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
               <td data-label="Body part">Left kidney</td>
               <td data-label="Sense">Sex</td>
               <td data-label="Element"><span class="elem elem-earth">Earth</span></td>
-              <td data-label="Mother"><span class="sign-letter-cell">Mem <span class="heb heb-md">מ</span></span></td>
+              <td data-label="Mother"><span class="sign-letter-cell">Own dimension</span></td>
             </tr>
 
             <!-- Moon -->
             <tr class="planet-row" data-planet="moon">
               <td colspan="4"><span class="planet-name">Moon</span> &nbsp;<span class="planet-day">— day: Saturday</span></td>
-              <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Tav, the double</span><span class="heb heb-big">ת</span><span class="planet-gate">Gate — mouth</span></span></td>
+              <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Tav, the double</span><span class="heb heb-big">ת</span><span class="planet-gate">Gate — mouth</span><span class="planet-mother">Mother — own dimension</span></span></td>
             </tr>
             <tr class="sign-row" data-element="water">
               <td class="cell-sign"><span class="sign-name">Cancer</span></td>
               <td data-label="Dates">Jun 21 – Jul 22</td>
-              <td data-label="Letter"><span class="sign-letter-cell">Chet <span class="heb heb-md">ח</span></span></td>
+              <td data-label="Letter"><span class="sign-letter-cell">Cheth <span class="heb heb-md">ח</span></span></td>
               <td data-label="Body part">Left leg</td>
               <td data-label="Sense">Talking</td>
               <td data-label="Element"><span class="elem elem-water">Water</span></td>
-              <td data-label="Mother"><span class="sign-letter-cell">Mem <span class="heb heb-md">מ</span></span></td>
+              <td data-label="Mother"><span class="sign-letter-cell">Shin <span class="heb heb-md">ש</span><span class="heb heb-md">שִׁין</span><span class="gem-inline"> · 300</span></span></td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <h2>The three mothers</h2>
-      <p>Above the doubles and the simples stand the three mothers of chapter 3 — Alef, Mem, and Shin. Each mother is a temperament, and every sign's element places it under one of them. An air sign belongs to Alef. A water sign belongs to Mem. A fire sign belongs to Shin. And an earth sign belongs to Mem as well, because in chapter 3 the earth was created from water — so earth carries Mem's temperament, the water underneath it.</p>
+      <p>Above the doubles and the simples stand the three mothers of chapter 3 — Alef, Mem, and Shin. Each mother is a temperament: Alef is air, Mem is water, Shin is fire, and in chapter 3 the earth was created from water. Which mother holds which letter is the author's own definition, set out on the <a href="../../mothers/">Three Mothers</a> page.</p>
       <div class="mothers" aria-label="The three mother letters">
         <div class="day">
           <span class="dname">Alef — Air</span>
@@ -665,20 +678,18 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
           <span class="gate">Head in the soul</span>
         </div>
       </div>
-      <p>So the element is not only a nature — it is a belonging. Read a sign's element and you know its mother: Gemini, Libra, and Aquarius under Alef; Cancer, Scorpio, and Pisces under Mem, with Taurus, Virgo, and Capricorn beside them; Aries, Leo, and Sagittarius under Shin.</p>
-
-      <p class="note" style="margin-top:1rem;">The body parts are named here in plain words. In the language of the text itself: the first stomach, under Ayin and Capricorn, is the rumen; the stomach, under Tzadi and Aquarius, is the abomasum, the true stomach; the gizzard, under Qof and Pisces, is the craw, the grinding chamber; and the bile, under Samekh and Sagittarius, is the gall.</p>
+      <p class="note" style="margin-top:1rem;">The body parts are named here in plain words. In the language of the text itself: the first stomach, under Ayin and Capricorn, is the rumen; the stomach, under Tzaddi and Aquarius, is the abomasum, the true stomach; the gizzard, under Qoph and Pisces, is the craw, the grinding chamber; and the bile, under Samekh and Sagittarius, is the gall.</p>
 
       <h2>How the layers sit together</h2>
-      <p>Four kinds of letter, four kinds of rule. The mothers stand above all — three letters, each a temperament: Alef air, Mem water, Shin fire, and every sign belongs to one of them through its element, earth signs to Mem because the earth was created from water. The doubles rule the planets and the days — seven letters turning through the week, each also ruling a gate in the soul: the eyes, the ears, the nostrils, and the mouth. The simples rule the signs — twelve letters, one to a sign, each with its dates, its body part, and its sense. The element belongs to the sign itself: three signs to each of the four — fire, earth, air, and water.</p>
+      <p>Four kinds of letter, four kinds of rule. The mothers stand above all — three letters, each a temperament: Alef air, Mem water, Shin fire. Which mother holds which letter is the author's own definition, set out on the <a href="../../mothers/">Three Mothers</a> page. The doubles rule the planets and the days — seven letters turning through the week, each also ruling a gate in the soul: the eyes, the ears, the nostrils, and the mouth. The simples rule the signs — twelve letters, one to a sign, each with its dates, its body part, and its sense. The element belongs to the sign itself: three signs to each of the four — fire, earth, air, and water.</p>
       <p>So when you look at any one sign, you can read the whole stack at once. Its element tells you its nature, and its mother tells you its temperament — which of the three mothers it answers to. Its letter tells you its dates, its body part, and its sense. And its parent planet — with that planet's own double letter and its Sefer Yetzirah day — tells you whose house it sits in, and on which day of the week that house is doubled.</p>
 
       <div class="src">
-        <p><strong>Sources.</strong> All letter assignments follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. The three mothers and their temperaments: chapter 3 — Alef air, trunk in the soul; Mem water, belly in the soul; Shin fire, head in the soul; and the earth created from water, which is why the earth signs belong to Mem. Planet letters, days, and gates in the soul: chapter 4 — each double made king over a planet in the world, a day in the year, and a gate in the soul, the week beginning on Sunday. Sign letters, body parts, and senses: chapter 5. The dates shown for each sign are the conventional English calendar ranges of the signs, standing in place of the Hebrew months named in the text. Sign rulerships: the traditional assignments — Saturn over Capricorn and Aquarius, Jupiter over Sagittarius and Pisces, Mars over Aries and Scorpio, the Sun over Leo, Venus over Taurus and Libra, Mercury over Gemini and Virgo, the Moon over Cancer. Elements: the classical four, three signs each.</p>
+        <p><strong>Sources.</strong> All letter assignments follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. The three mothers and their temperaments: chapter 3 — Alef air, trunk in the soul; Mem water, belly in the soul; Shin fire, head in the soul; and the earth created from water. The mothers of the letters are the author's own definitions, set out on the Three Mothers page. Planet letters, days, and gates in the soul: chapter 4 — each double made king over a planet in the world, a day in the year, and a gate in the soul, the week beginning on Sunday. Sign letters, body parts, and senses: chapter 5. The dates shown for each sign are the conventional English calendar ranges of the signs, standing in place of the Hebrew months named in the text. Sign rulerships: the traditional assignments — Saturn over Capricorn and Aquarius, Jupiter over Sagittarius and Pisces, Mars over Aries and Scorpio, the Sun over Leo, Venus over Taurus and Libra, Mercury over Gemini and Virgo, the Moon over Cancer. Elements: the classical four, three signs each.</p>
       </div>
     </main>
 
-    <script id="gematria-data" type="application/json" set:html={JSON.stringify({ gematria: GEMATRIA, glyphs: GLYPHS, pointed: POINTED })}></script>
+    <script id="gematria-data" type="application/json" set:html={JSON.stringify({ gematria: GEMATRIA, glyphs: GLYPHS, pointed: POINTED, mothers: MOTHER_DATA })}></script>
     <script>
       (function () {
         var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
@@ -714,6 +725,8 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
 
     <script>
       (function () {
+        var DATA = JSON.parse(document.getElementById('gematria-data').textContent);
+        var MOTHER_HTML = DATA.mothers.html, DISPLAY = DATA.mothers.display;
         var SIGNS = [
           { name: 'Aries',       letter: 'He',     heb: 'ה' },
           { name: 'Taurus',      letter: 'Vav',    heb: 'ו' },
@@ -769,20 +782,21 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
           return Math.floor(lon / 30) % 12;
         }
         function set(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; }
+        function setHtml(id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; }
         var now = new Date();
         var day = DAYS[now.getDay()];
         var sun = SIGNS[sunSignIndex(now)];
         var moon = SIGNS[moonSignIndex(now)];
         set('today-date', now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + ' — the day letter, the sun letter, the moon letter, and the holy name of the day.');
         set('today-day-heb', day.heb);
-        set('today-day-name', day.letter);
-        set('today-day-sub', day.weekday + ' — ' + day.planet);
+        set('today-day-name', DISPLAY[day.letter]);
+        setHtml('today-day-sub', day.weekday + ' — ' + day.planet + ' · ' + MOTHER_HTML[day.letter]);
         set('today-sun-heb', sun.heb);
-        set('today-sun-name', sun.letter);
-        set('today-sun-sub', 'Sun in ' + sun.name);
+        set('today-sun-name', DISPLAY[sun.letter]);
+        setHtml('today-sun-sub', 'Sun in ' + sun.name + ' · ' + MOTHER_HTML[sun.letter]);
         set('today-moon-heb', moon.heb);
-        set('today-moon-name', moon.letter);
-        set('today-moon-sub', 'Moon in ' + moon.name);
+        set('today-moon-name', DISPLAY[moon.letter]);
+        setHtml('today-moon-sub', 'Moon in ' + moon.name + ' · ' + MOTHER_HTML[moon.letter]);
         set('today-holy-heb', day.holyHeb);
         set('today-holy-name', day.holy);
         set('today-holy-sub', day.weekday);
@@ -870,6 +884,12 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
       (function () {
         var data = JSON.parse(document.getElementById('gematria-data').textContent);
         var GEMATRIA = data.gematria, GLYPHS = data.glyphs, POINTED = data.pointed;
+        var MOTHER_HTML = data.mothers.html, DISPLAY = data.mothers.display;
+        // British display names back to the canonical names the shared
+        // files are keyed by — the table and the Today grid show the
+        // British names, so a lookup by the shown name must translate.
+        var CANON = { Beth: 'Bet', Daleth: 'Dalet', Kaph: 'Kaf', Pe: 'Peh', Yod: 'Yud', Qoph: 'Kuf', Tzaddi: 'Tzadi', Cheth: 'Chet', Teth: 'Tet', Zayn: 'Zayin' };
+        function canon(name) { return CANON[name] || name; }
         function gemTag(name) {
           var n = GEMATRIA[name] || 0;
           return n ? ' · ' + n : '';
@@ -883,12 +903,16 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
           if (!name || !GEMATRIA[name]) return;
           var nm = document.createElement('span');
           nm.className = 'pname';
-          nm.textContent = name + ' — ' + POINTED[name];
+          nm.textContent = (DISPLAY[name] || name) + ' — ' + POINTED[name];
           d.appendChild(nm);
           var s = document.createElement('span');
           s.className = 'gem';
           s.textContent = 'Gematria ' + GEMATRIA[name];
           d.appendChild(s);
+          var ms = document.createElement('span');
+          ms.className = 'gate';
+          ms.innerHTML = MOTHER_HTML[name];
+          d.appendChild(ms);
         });
         // The three mothers, by the name in the heading. The name is
         // already there, so the pointed name joins the gematria line.
@@ -902,22 +926,27 @@ import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
           s.textContent = POINTED[name] + ' · Gematria ' + GEMATRIA[name];
           d.appendChild(s);
         });
-        // The table: sign letters and mothers.
+        // The table: sign letters. Mother cells carry their full text
+        // already, so they are skipped here.
         document.querySelectorAll('#main-table .sign-letter-cell').forEach(function (cell) {
+          var td = cell.closest('td');
+          if (td && td.getAttribute('data-label') === 'Mother') return;
           var name = cell.textContent.trim().split(/\s+/)[0];
-          cell.insertAdjacentHTML('beforeend', '<span class="heb heb-md">' + POINTED[name] + '</span><span class="gem-inline">' + gemTag(name) + '</span>');
+          var c = canon(name);
+          cell.insertAdjacentHTML('beforeend', '<span class="heb heb-md">' + POINTED[c] + '</span><span class="gem-inline">' + gemTag(c) + '</span>');
         });
         // The table: planet letters.
         document.querySelectorAll('#main-table .planet-letter-cell .lname').forEach(function (el) {
           var m = el.textContent.match(/Planet letter — (\w+)/);
-          if (m) el.textContent = el.textContent.replace(m[1] + ',', m[1] + ' ' + POINTED[m[1]] + ',') + gemTag(m[1]);
+          if (m) { var c = canon(m[1]); el.textContent = el.textContent.replace(m[1] + ',', m[1] + ' ' + POINTED[c] + ',') + gemTag(c); }
         });
         // Today grid: the main script filled the names before this one ran.
         ['today-day-name', 'today-sun-name', 'today-moon-name'].forEach(function (id) {
           var el = document.getElementById(id);
           if (el && el.textContent.trim() !== '—') {
             var nm = el.textContent.trim();
-            el.textContent = nm + ' ' + POINTED[nm] + gemTag(nm);
+            var c = canon(nm);
+            el.textContent = nm + ' ' + POINTED[c] + gemTag(c);
           }
         });
       })();

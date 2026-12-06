@@ -16,6 +16,7 @@
 // from the codex, which states them the same way.
 
 import { LETTERS, DOUBLES, MOTHERS } from './transits.js';
+import { motherLine, motherText, signsOfMother } from './mothers.js';
 
 export const GEMATRIA = {
   Alef: 1, Bet: 2, Gimel: 3, Dalet: 4, He: 5, Vav: 6, Zayin: 7,
@@ -306,7 +307,9 @@ export function letterRecord(name) {
     rec.glyph = mother.glyph;
     rec.element = mother.element;
     rec.place = mother.place;
-    rec.signs = LETTERS.filter((l) => l.mother === canon).map((l) => l.sign);
+    rec.mother = 'Mother';
+    rec.motherHtml = 'Mother';
+    rec.signs = signsOfMother(canon);
     return rec;
   }
   const dbl = DOUBLES.find((d) => d.name === canon);
@@ -317,6 +320,8 @@ export function letterRecord(name) {
     rec.day = dbl.day;
     rec.gate = dbl.gate;
     rec.foundation = FOUNDATIONS[canon];
+    rec.mother = motherText(canon);
+    rec.motherHtml = motherLine(canon);
     rec.strongest = strongestDays(dbl.planet);
     return rec;
   }
@@ -331,7 +336,8 @@ export function letterRecord(name) {
     rec.sense = simple.sense;
     rec.organ = simple.organ;
     rec.element = simple.element;
-    rec.mother = simple.mother;
+    rec.mother = motherText(canon);
+    rec.motherHtml = motherLine(canon);
     rec.planet = simple.planet;
     const ruler = DOUBLES.find((d) => d.planet === simple.planet);
     rec.rulerDay = ruler ? ruler.day : '';
