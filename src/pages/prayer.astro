@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { PRAYER_ROWS } from '../lib/prayer.js';
 import { LETTERS, DOUBLES } from '../lib/transits.js';
 import { letterFromGlyph, gematriaOf, shapeSVG, shapeCaption, pointedOf } from '../lib/letters.js';
+import { SHAPES_3D, SHAPE_3D_CAPTION } from '../lib/shapes3d.js';
 import { DISPLAY, motherPills } from '../lib/mothers.js';
 
 const GROUP = (cls) => cls.split(' ')[0].toLowerCase();
@@ -63,8 +64,14 @@ function rowFacts(letter) {
           <div class="prayer-meta">{letter ? `${pointedOf(letter)} — ${DISPLAY[letter]}` : r.name} · {r.cls}</div>
           {letter && (
             <div class="prayer-gem">
-              <span set:html={shapeSVG(letter, 36)} />
-              <span class="prayer-gem-text">Gematria {gematriaOf(letter)} · {shapeCaption(letter)}</span>
+              <!-- Seven letters carry a 3D solid whose corners are the
+                   points themselves — Dalet the tetrahedron, He the
+                   square pyramid, Vav the octahedron, Zayin the
+                   hexagonal pyramid, Chet the cube, Yud the pentagonal
+                   prism, Kaf the dodecahedron. Every other row keeps
+                   its flat shape mark. -->
+              <span set:html={SHAPES_3D[letter] || shapeSVG(letter, 36)} />
+              <span class="prayer-gem-text">Gematria {gematriaOf(letter)} · {SHAPE_3D_CAPTION[letter] || shapeCaption(letter)}</span>
             </div>
           )}
           {facts.length > 0 && (
