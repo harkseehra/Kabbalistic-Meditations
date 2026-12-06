@@ -865,7 +865,7 @@ const MOTHER_DATA = {
           html += '</div>';
           html += '</article>';
         });
-        html += '<div class="planet-card card empty-card" id="chart-empty" hidden></div>';
+        html += '<div class="planet-card card empty-card hidden" id="chart-empty"></div>';
         html += '</div>';
         document.getElementById('chart').innerHTML = html;
 
@@ -882,7 +882,7 @@ const MOTHER_DATA = {
           });
           var empty = document.getElementById('chart-empty');
           if (empty) {
-            empty.hidden = visible !== 0;
+            empty.classList.toggle('hidden', visible !== 0);
             if (visible === 0) empty.textContent = filter === 'own'
               ? 'No planet of its own dimension today.'
               : 'No planet under ' + filter.charAt(0).toUpperCase() + filter.slice(1) + ' today.';
