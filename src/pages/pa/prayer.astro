@@ -1,0 +1,187 @@
+---
+// The Prayer page, in Punjabi (Shahmukhi) — a fork of prayer.astro.
+// Same data, same layout, same facts, same verses, same 3D shapes;
+// only the display strings change to Punjabi. The English page is
+// untouched, and this fork is unlinked for now: no link to the
+// English version, and none from it. The link comes later, in the
+// bottom header, on the author's word.
+//
+// The Genesis verse text stays in English (translating scripture is
+// a separate decision for him), the pointed Hebrew stays Hebrew, and
+// the English names stay beside the Punjabi — a mixed line always
+// starts in English, then the pointed Hebrew, then the Punjabi.
+import PaLayout from '../../layouts/PaLayout.astro';
+import { PRAYER_ROWS } from '../../lib/prayer.js';
+import { LETTERS, DOUBLES } from '../../lib/transits.js';
+import { letterFromGlyph, gematriaOf, shapeSVG, pointedOf } from '../../lib/letters.js';
+import { SHAPES_3D } from '../../lib/shapes3d.js';
+import { DISPLAY } from '../../lib/mothers.js';
+import {
+  PA_LABEL, PA_PLANET, PA_DAY, PA_GATE, PA_CHIP,
+  paLetter, paSefirah, gemCaptionPa, classPa, motherPillsPa, paHtml,
+} from '../../lib/pa.js';
+
+const GROUP = (cls) => cls.split(' ')[0].toLowerCase();
+
+// The facts a letter row carries, beyond its verse and gematria:
+// its mother, its planet and its day — the doubles their own, the
+// simples their ruler's — and its organ or its face gate. Sefirot
+// rows carry none of these; they are not letters. The three mother
+// letters carry none either: they are mothers themselves, and the
+// class line already says so.
+//
+// The organ stays in English: no glossary entry yet — the author
+// will translate the twelve organs.
+function rowFactsPa(letter) {
+  const dbl = DOUBLES.find((d) => d.name === letter);
+  if (dbl) {
+    return [
+      [PA_LABEL.Mother, motherPillsPa(letter, { size: 'sm' })],
+      [PA_LABEL.Planet, paHtml(PA_PLANET[dbl.planet])],
+      [PA_LABEL.Day, paHtml(PA_DAY[dbl.day])],
+      [PA_LABEL['Face gate'], paHtml(PA_GATE[dbl.gate])],
+    ];
+  }
+  const simple = LETTERS.find((l) => l.name === letter);
+  if (simple) {
+    const ruler = DOUBLES.find((d) => d.planet === simple.planet);
+    return [
+      [PA_LABEL.Mother, motherPillsPa(letter, { size: 'sm' })],
+      [PA_LABEL.Planet, paHtml(PA_PLANET[simple.planet])],
+      [PA_LABEL.Day, ruler ? paHtml(PA_DAY[ruler.day]) : ''],
+      [PA_LABEL.Organ, simple.organ],
+    ];
+  }
+  return [];
+}
+---
+
+<PaLayout title="دعا">
+  <h1 class="pa">دعا</h1>
+
+  <p class="pa">ہیٹھاں دعا اے</p>
+
+  <div class="chip-row" role="group" aria-label="Filter by class">
+    <button type="button" class="chip pa is-active" data-filter="all" aria-pressed="true">{PA_CHIP.all}</button>
+    <button type="button" class="chip pa" data-filter="sefirah" aria-pressed="false">{PA_CHIP.sefirah}</button>
+    <button type="button" class="chip pa" data-filter="mother" aria-pressed="false">{PA_CHIP.mother}</button>
+    <button type="button" class="chip pa" data-filter="double" aria-pressed="false">{PA_CHIP.double}</button>
+    <button type="button" class="chip pa" data-filter="elemental" aria-pressed="false">{PA_CHIP.elemental}</button>
+  </div>
+
+  <section class="prayer-list">
+    {PRAYER_ROWS.map((r) => {
+      // A row is a letter only when its Hebrew is a single glyph;
+      // the sefirah rows are words, and carry no gematria.
+      const letter = letterFromGlyph(r.hebrew);
+      const facts = letter ? rowFactsPa(letter) : [];
+      return (
+        <article class="prayer-item" data-class={GROUP(r.cls)}>
+          <div class="prayer-hebrew">{r.hebrew}</div>
+          <p class="prayer-act" dir="ltr"><span class="prayer-n">{r.n}</span>{' '}{r.act}</p>
+          {letter ? (
+            <div class="prayer-meta">{DISPLAY[letter]} — {pointedOf(letter)} — <span class="pa">{paLetter(letter)}</span> · {classPa(r.cls)}</div>
+          ) : (
+            <div class="prayer-meta">{r.name} — <span class="pa">{paSefirah(r.name)}</span> · {classPa(r.cls)}</div>
+          )}
+          {letter && (
+            <div class="prayer-gem">
+              <!-- Seven letters carry a 3D solid whose corners are the
+                   points themselves — Dalet the tetrahedron, He the
+                   square pyramid, Vav the octahedron, Zayin the
+                   hexagonal pyramid, Chet the cube, Yud the pentagonal
+                   prism, Kaf the dodecahedron. Every other row keeps
+                   its flat shape mark. -->
+              <span set:html={SHAPES_3D[letter] || shapeSVG(letter, 36)} />
+              <span class="prayer-gem-text pa">گیمتریا {gematriaOf(letter)} · {gemCaptionPa(letter)}</span>
+            </div>
+          )}
+          {facts.length > 0 && (
+            <dl class="prayer-facts">
+              {facts.map(([label, value]) => (
+                <div class="prayer-fact"><dt class="pa">{label}</dt><dd set:html={value} /></div>
+              ))}
+            </dl>
+          )}
+        </article>
+      );
+    })}
+  </section>
+
+  <script>
+    // Chip filter must re-bind on every page switch: under view
+    // transitions the page HTML swaps without re-running page scripts,
+    // which left the chips dead after in-site navigation. astro:page-load
+    // fires on initial load and after each switch; the bound guard keeps
+    // a second run from stacking duplicate listeners.
+    function bindChips() {
+      var chips = document.querySelectorAll('.chip-row .chip');
+      var items = document.querySelectorAll('.prayer-item');
+      if (!chips.length) return;
+      chips.forEach(function (chip) {
+        if (chip.dataset.bound) return;
+        chip.dataset.bound = 'true';
+        chip.addEventListener('click', function () {
+          var f = chip.getAttribute('data-filter');
+          chips.forEach(function (c) {
+            var on = c === chip;
+            c.classList.toggle('is-active', on);
+            c.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          items.forEach(function (it) {
+            it.hidden = f !== 'all' && it.getAttribute('data-class') !== f;
+          });
+        });
+      });
+    }
+    bindChips();
+    document.addEventListener('astro:page-load', bindChips);
+  </script>
+</PaLayout>
+
+<style>
+  /* The facts under a letter row — mother, planet, day, organ or
+     face gate. Same treatment as Heaven Gates' facts: small-cap
+     labels, open blocks, two columns on a wide screen. The labels
+     are Punjabi here: no letter-spacing (it breaks the joining of
+     the script) and no uppercase. */
+  .prayer-facts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3) var(--space-4);
+    margin: 1.25rem 0 0;
+  }
+  @media (max-width: 640px) {
+    .prayer-facts { grid-template-columns: 1fr; }
+  }
+  .prayer-fact dt {
+    font-family: var(--font-sans);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    color: var(--dim);
+  }
+  .prayer-fact dd {
+    margin: 0.25rem 0 0;
+    font-size: var(--t-base);
+    line-height: 1.5;
+  }
+</style>
+
+<style is:global>
+  /* Shahmukhi (Nastaliq) face for every Punjabi string on this page.
+     Nastaliq is a tall script: it needs a generous line-height, and
+     letter-spacing must stay at zero — spacing between the letters
+     breaks their joining. The verse stays English, left-aligned. */
+  .pa {
+    font-family: 'Noto Nastaliq Urdu', serif;
+    letter-spacing: 0;
+    line-height: 1.9;
+  }
+  .chip.pa { letter-spacing: 0; text-transform: none; }
+  .prayer-meta .pa, .prayer-gem-text.pa { letter-spacing: 0; }
+  /* The mother pills are small (24px) and carry the script at a
+     small size: a taller pill and a tighter line-height keep the
+     name inside it. */
+  .mother-pill .pa { font-size: 0.85rem; line-height: 1.5; text-transform: none; }
+  .mother-pill-sm { height: 32px; }
+</style>
