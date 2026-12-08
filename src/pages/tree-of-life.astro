@@ -73,7 +73,7 @@ const PATHS = [
   { letter: 'Kaf', from: 'Chesed', to: 'Netzach', kind: 'vert' },
   { letter: 'Yud', from: 'Tiferet', to: 'Netzach', kind: 'diag' },
   { letter: 'Samekh', from: 'Tiferet', to: 'Hod', kind: 'diag' },
-  { letter: 'Resh', from: 'Tiferet', to: 'Yesod', kind: 'vert', t: 0.63 },
+  { letter: 'Resh', from: 'Tiferet', to: 'Yesod', kind: 'vert', t: 0.55 },
   { letter: 'Mem', from: 'Netzach', to: 'Hod', kind: 'horiz', t: 0.37 },
   { letter: 'Nun', from: 'Netzach', to: 'Yesod', kind: 'diag' },
   { letter: 'Lamed', from: 'Hod', to: 'Yesod', kind: 'diag' },
@@ -133,6 +133,16 @@ function letterPanel(letter) {
       ['Signs', rec.signs.join(', ')],
     );
   }
+  // Every fact carries its label — the panel never shows a bare
+  // value. Group, gematria and shape lead the basics.
+  const groupName = rec.group === 'double' ? 'Double' : rec.group === 'simple' ? 'Elemental' : 'Mother';
+  const shapeName = SHAPE_3D_CAPTION[letter] || shapeCaption(letter);
+  const shapeSvg = SHAPES_3D[letter] || shapeSVG(letter, 44);
+  basics.unshift(
+    ['Shape', '<span class="tree-shape-inline">' + shapeSvg + '<span>' + shapeName + '</span></span>'],
+    ['Gematria', String(rec.gematria)],
+    ['Group', groupName],
+  );
   return {
     kind: 'letter',
     name: DISPLAY[letter],
@@ -140,8 +150,6 @@ function letterPanel(letter) {
     glyph: rec.glyph,
     group: rec.group,
     gematria: rec.gematria,
-    shape: SHAPE_3D_CAPTION[letter] || shapeCaption(letter),
-    shapeSvg: SHAPES_3D[letter] || shapeSVG(letter, 44),
     locked: rec.locked,
     basics,
     facts,
@@ -186,6 +194,16 @@ const TREE_DATA = {
     <div class="tree-layout">
       <div class="tree-diagram">
         <svg class="tree-svg" viewBox="0 0 1000 2040" role="img" aria-label="The Tree of Life: ten sefirot joined by twenty-two paths, one for each Hebrew letter">
+          {/* Soft radial shading for the sefirot — a highlight at the
+              top, deeper at the edge — so the circles read as orbs,
+              not flat discs. Colours come from the theme tokens. */}
+          <defs>
+            <radialGradient id="sefirahGrad" cx="38%" cy="30%" r="80%">
+              <stop offset="0%" class="grad-stop-hi" />
+              <stop offset="55%" class="grad-stop-mid" />
+              <stop offset="100%" class="grad-stop-edge" />
+            </radialGradient>
+          </defs>
           {/* The three pillars, behind the paths — Severity left, Mildness middle, Mercy right. */}
           <g aria-hidden="true">
             <rect x="28" y="150" width="240" height="1890" rx="8" class="pillar pillar-severity" />
@@ -219,8 +237,9 @@ const TREE_DATA = {
           {/* Da'at — dashed, drawn after the paths so they pass behind it. */}
           <g class="tree-node tree-daat" data-key="daat" tabindex="0" role="button" aria-label="Da'at — not counted among the ten sefirot">
             <circle cx={NODES.Daat.x} cy={NODES.Daat.y} r={DAAT_RADIUS} class="tree-circle tree-circle-daat" />
-            <text x={NODES.Daat.x} y={NODES.Daat.y - 14} class="tree-sefirah-name" text-anchor="middle">Da’at</text>
-            <text x={NODES.Daat.x} y={NODES.Daat.y + 38} class="tree-sefirah-heb" text-anchor="middle">דַּעַת</text>
+            <circle cx={NODES.Daat.x} cy={NODES.Daat.y} r={DAAT_RADIUS - 10} class="tree-circle-ring" />
+            <text x={NODES.Daat.x} y={NODES.Daat.y - 18} class="tree-sefirah-name" text-anchor="middle">Da’at</text>
+            <text x={NODES.Daat.x} y={NODES.Daat.y + 44} class="tree-sefirah-heb" text-anchor="middle">דַּעַת</text>
           </g>
           {/* The ten sefirot. */}
           {SEFIROT.map((s) => {
@@ -234,8 +253,9 @@ const TREE_DATA = {
                 aria-label={s.name + ', sefirah ' + s.order + ' of ten'}
               >
                 <circle cx={n.x} cy={n.y} r={RADIUS} class="tree-circle" />
-                <text x={n.x} y={n.y - 14} class="tree-sefirah-name" text-anchor="middle">{s.name}</text>
-                <text x={n.x} y={n.y + 38} class="tree-sefirah-heb" text-anchor="middle">{s.pointed}</text>
+                <circle cx={n.x} cy={n.y} r={RADIUS - 12} class="tree-circle-ring" />
+                <text x={n.x} y={n.y - 18} class="tree-sefirah-name" text-anchor="middle">{s.name}</text>
+                <text x={n.x} y={n.y + 44} class="tree-sefirah-heb" text-anchor="middle">{s.pointed}</text>
               </g>
             );
           })}
@@ -296,32 +316,28 @@ const TREE_DATA = {
         }
 
         function renderLetter(d) {
-          var group = d.group === 'double' ? 'Double' : d.group === 'simple' ? 'Elemental' : 'Mother';
           var h = '<button type="button" class="tree-close" aria-label="Close">×</button>';
-          h += '<p class="tree-kind">' + group + ' · Gematria ' + d.gematria + '</p>';
           h += '<h2 class="tree-panel-name">' + d.name + ' — <span class="heb">' + d.pointed + '</span></h2>';
-          h += '<div class="tree-shape">' + d.shapeSvg + '<span>' + d.shape + '</span></div>';
           h += '<div class="tree-basics"><p class="tree-label">The basics</p>' + factsHtml(d.basics) + '</div>';
           h += '<div class="tree-section"><p class="tree-label">Everything</p>' + factsHtml(d.facts) + '</div>';
           h += '<div class="tree-section">' + gatesHtml(d) + '</div>';
-          if (d.verse) h += '<p class="tree-verse">Prayer — \u201c' + d.verse + '\u201d</p>';
+          if (d.verse) h += '<div class="tree-verse-block"><p class="tree-label">Prayer</p><p class="tree-verse">\u201c' + d.verse + '\u201d</p></div>';
           return h;
         }
 
         function renderSefirah(d) {
           var h = '<button type="button" class="tree-close" aria-label="Close">×</button>';
-          h += '<p class="tree-kind">Sefirah ' + d.order + ' of ten</p>';
           h += '<h2 class="tree-panel-name">' + d.name + ' — <span class="heb">' + d.pointed + '</span></h2>';
-          if (d.divine) {
-            h += '<div class="tree-basics"><p class="tree-label">The basics</p><dl class="tree-facts"><div class="tree-fact"><dt>Divine name</dt><dd>' + d.divine.name + ' — <span class="heb">' + d.divine.pointed + '</span></dd></div></dl></div>';
-          }
-          h += '<p class="tree-verse">Prayer — \u201c' + d.verse + '\u201d</p>';
+          var rows = [['Prayer order', d.order + ' of ten']];
+          if (d.divine) rows.push(['Divine name', d.divine.name + ' — <span class="heb">' + d.divine.pointed + '</span>']);
+          h += '<div class="tree-basics"><p class="tree-label">The basics</p>' + factsHtml(rows) + '</div>';
+          h += '<div class="tree-verse-block"><p class="tree-label">Prayer</p><p class="tree-verse">\u201c' + d.verse + '\u201d</p></div>';
           return h;
         }
 
         function renderDaat(d) {
           var h = '<button type="button" class="tree-close" aria-label="Close">×</button>';
-          h += '<p class="tree-kind">Not a sefirah</p>';
+          h += '<p class="tree-kind"><span class="tree-kind-label">Status</span> Not counted among the ten sefirot</p>';
           h += '<h2 class="tree-panel-name">' + d.name + ' — <span class="heb">' + d.pointed + '</span></h2>';
           h += '<p>Drawn dashed — Da\u2019at is not counted among the ten sefirot. It carries no prayer verse and no divine name here.</p>';
           return h;
@@ -373,8 +389,32 @@ const TREE_DATA = {
      column — the rule only matches while this page is in main, so
      no other page is widened. */
   main:has(> .tree-page) {
-    max-width: 1180px;
+    max-width: 1360px;
   }
+  /* Tree-only theme tokens: path colours, the sefirah shading and
+     the circle shadow — a little more contrast in both themes. */
+  :root {
+    --tree-path-diag: #4e8a3f;
+    --tree-path-horiz: #c05a5a;
+    --tree-path-vert: #5a7cc0;
+    --tree-grad-hi: #ffffff;
+    --tree-grad-mid: #f4efe4;
+    --tree-grad-edge: #ddd5c2;
+    --tree-shadow: rgba(28, 30, 38, 0.22);
+  }
+  [data-theme="night"] {
+    --tree-path-diag: #9ed48a;
+    --tree-path-horiz: #f0a8a8;
+    --tree-path-vert: #a9c2f5;
+    --tree-grad-hi: #2c3766;
+    --tree-grad-mid: #1d2547;
+    --tree-grad-edge: #121838;
+    --tree-shadow: rgba(0, 0, 0, 0.55);
+  }
+  /* The sefirah shading — a soft radial highlight, not flat grey. */
+  .grad-stop-hi { stop-color: var(--tree-grad-hi); }
+  .grad-stop-mid { stop-color: var(--tree-grad-mid); }
+  .grad-stop-edge { stop-color: var(--tree-grad-edge); }
 </style>
 
 <style>
@@ -396,48 +436,55 @@ const TREE_DATA = {
     height: auto;
   }
   .pillar { fill: var(--rule); }
-  .pillar-severity { opacity: 0.28; }
-  .pillar-mildness { opacity: 0.16; }
-  .pillar-mercy { opacity: 0.28; }
-  .tree-line { fill: none; stroke-width: 12; stroke-linecap: round; }
-  .tree-line-diag { stroke: #7fae72; }
-  .tree-line-horiz { stroke: #d98c8c; }
-  .tree-line-vert { stroke: #8aa5d6; }
+  .pillar-severity { opacity: 0.35; }
+  .pillar-mildness { opacity: 0.22; }
+  .pillar-mercy { opacity: 0.35; }
+  .tree-line { fill: none; stroke-width: 16; stroke-linecap: round; }
+  .tree-line-diag { stroke: var(--tree-path-diag); }
+  .tree-line-horiz { stroke: var(--tree-path-horiz); }
+  .tree-line-vert { stroke: var(--tree-path-vert); }
   .tree-hit {
     fill: none;
     stroke: transparent;
-    stroke-width: 32;
+    stroke-width: 36;
     pointer-events: stroke;
   }
   .tree-path, .tree-node { cursor: pointer; outline: none; }
-  .tree-path:hover .tree-line, .tree-path:focus-visible .tree-line { stroke-width: 16; }
-  .tree-path:focus-visible .tree-letter, .tree-node:focus-visible .tree-circle { stroke-width: 4; }
+  .tree-path:hover .tree-line, .tree-path:focus-visible .tree-line { stroke-width: 20; }
   .tree-letter {
     font-family: var(--font-hebrew);
-    font-size: 44px;
+    font-size: 58px;
     fill: var(--hebrew-color);
     stroke: var(--paper);
-    stroke-width: 8px;
+    stroke-width: 10px;
     paint-order: stroke;
     letter-spacing: 0;
   }
   .tree-circle {
-    fill: var(--paper-raised);
+    fill: url(#sefirahGrad);
     stroke: var(--ink);
-    stroke-width: 2.5;
+    stroke-width: 3.5;
+    filter: drop-shadow(0 8px 14px var(--tree-shadow));
+  }
+  .tree-circle-ring {
+    fill: none;
+    stroke: var(--rule);
+    stroke-width: 1.5;
+    opacity: 0.7;
   }
   .tree-circle-daat {
     stroke-dasharray: 9 7;
   }
-  .tree-node:hover .tree-circle, .tree-node:focus-visible .tree-circle { stroke-width: 4; }
+  .tree-node:hover .tree-circle, .tree-node:focus-visible .tree-circle { stroke-width: 5; }
   .tree-sefirah-name {
     font-family: var(--font-serif);
-    font-size: 42px;
+    font-size: 46px;
+    font-weight: 600;
     fill: var(--ink);
   }
   .tree-sefirah-heb {
     font-family: var(--font-hebrew);
-    font-size: 46px;
+    font-size: 54px;
     fill: var(--hebrew-color);
     letter-spacing: 0;
   }
@@ -458,6 +505,8 @@ const TREE_DATA = {
   .tree-panel {
     position: sticky;
     top: 96px;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
     border: 1px solid var(--rule);
     border-radius: var(--radius-card);
     background: var(--paper-raised);
@@ -469,8 +518,8 @@ const TREE_DATA = {
   .tree-panel p { max-width: none; }
   .tree-label {
     font-family: var(--font-sans);
-    font-size: var(--t-xs);
-    font-weight: 600;
+    font-size: var(--t-sm);
+    font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--ink-dim);
@@ -478,12 +527,9 @@ const TREE_DATA = {
   }
   .tree-kind {
     font-family: var(--font-sans);
-    font-size: var(--t-xs);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ink-dim);
-    margin: 0 0 0.25rem;
+    font-size: var(--t-sm);
+    color: var(--ink);
+    margin: 0 0 var(--space-2);
   }
   .tree-panel-name {
     font-size: var(--t-xl);
@@ -501,13 +547,10 @@ const TREE_DATA = {
     line-height: 1;
     cursor: pointer;
   }
-  .tree-shape {
-    display: flex;
+  .tree-shape-inline {
+    display: inline-flex;
     align-items: center;
     gap: var(--space-3);
-    margin-bottom: var(--space-3);
-    font-size: var(--t-sm);
-    color: var(--ink-dim);
   }
   .tree-basics {
     border: 1px solid var(--rule);
@@ -517,30 +560,40 @@ const TREE_DATA = {
     margin-bottom: var(--space-3);
   }
   .tree-section { margin-bottom: var(--space-3); }
+  /* Every fact carries its label, on its own line, in the accent
+     colour — the category is unmistakable from the value at a
+     glance, and no bare value stands without its label. */
   .tree-facts {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-3) var(--space-4);
     margin: 0;
   }
-  .tree-fact dt {
+  .tree-fact {
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .tree-fact:first-child { padding-top: 0; }
+  .tree-fact:last-child { border-bottom: none; padding-bottom: 0; }
+  .tree-fact dt, .tree-kind-label {
     font-family: var(--font-sans);
-    font-size: var(--t-xs);
-    font-weight: 600;
-    letter-spacing: 0.1em;
+    font-size: var(--t-sm);
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--ink-dim);
+    color: var(--accent);
   }
   .tree-fact dd {
     margin: 0.25rem 0 0;
     font-size: var(--t-base);
     line-height: 1.5;
   }
+  /* Hebrew in the panel, larger for legibility. */
+  .tree-panel-name .heb { font-size: 1.3em; }
+  .tree-fact dd .heb { font-size: 1.25em; }
+  .tree-verse-block { margin: var(--space-3) 0 0; }
   .tree-verse {
     font-size: var(--t-base);
     font-style: italic;
     line-height: 1.5;
-    margin: var(--space-2) 0 0;
+    margin: 0;
   }
   .tree-panel .gate-chips {
     display: flex;
@@ -566,7 +619,7 @@ const TREE_DATA = {
   }
   .tree-panel .gate-chip-heb {
     font-family: var(--font-hebrew);
-    font-size: 1.15em;
+    font-size: 1.4em;
     line-height: 1;
   }
   .tree-panel .gate-locked-note {
