@@ -61,7 +61,7 @@ const PATHS = [
   { letter: 'Dalet', from: 'Keter', to: 'Tiferet', kind: 'vert', t: 0.267 },
   { letter: 'Shin', from: 'Binah', to: 'Chakhmah', kind: 'horiz', t: 0.585 },
   { letter: 'Gimel', from: 'Binah', to: 'Gevurah', kind: 'vert' },
-  { letter: 'Qof', from: 'Binah', to: 'Chesed', kind: 'diag', t: 0.3 },
+  { letter: 'Kuf', from: 'Binah', to: 'Chesed', kind: 'diag', t: 0.3 },
   { letter: 'Ayin', from: 'Binah', to: 'Tiferet', kind: 'diag', t: 0.3 },
   { letter: 'Bet', from: 'Chakhmah', to: 'Chesed', kind: 'vert' },
   { letter: 'Zayin', from: 'Chakhmah', to: 'Gevurah', kind: 'diag', t: 0.3 },
@@ -389,7 +389,7 @@ const TREE_DATA = {
      column — the rule only matches while this page is in main, so
      no other page is widened. */
   main:has(> .tree-page) {
-    max-width: 1360px;
+    max-width: 1440px;
   }
   /* Tree-only theme tokens: path colours, the sefirah shading and
      the circle shadow — a little more contrast in both themes. */
@@ -422,7 +422,7 @@ const TREE_DATA = {
      beside it on desktop, below it on a phone. */
   .tree-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 400px;
+    grid-template-columns: minmax(0, 1fr) 360px;
     gap: var(--space-5);
     align-items: start;
     margin-top: var(--space-4);
@@ -453,10 +453,10 @@ const TREE_DATA = {
   .tree-path:hover .tree-line, .tree-path:focus-visible .tree-line { stroke-width: 20; }
   .tree-letter {
     font-family: var(--font-hebrew);
-    font-size: 58px;
+    font-size: 84px;
     fill: var(--hebrew-color);
     stroke: var(--paper);
-    stroke-width: 10px;
+    stroke-width: 12px;
     paint-order: stroke;
     letter-spacing: 0;
   }
@@ -478,7 +478,7 @@ const TREE_DATA = {
   .tree-node:hover .tree-circle, .tree-node:focus-visible .tree-circle { stroke-width: 5; }
   .tree-sefirah-name {
     font-family: var(--font-serif);
-    font-size: 46px;
+    font-size: 40px;
     font-weight: 600;
     fill: var(--ink);
   }
