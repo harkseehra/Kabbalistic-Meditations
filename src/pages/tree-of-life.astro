@@ -2,8 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PRAYER_ROWS } from '../lib/prayer.js';
 import { LETTERS } from '../lib/transits.js';
-import { letterRecord, letterFromGlyph } from '../lib/letters.js';
-import { DISPLAY } from '../lib/mothers.js';
+import { letterRecord, letterFromGlyph, MONTHS } from '../lib/letters.js';
+import { DISPLAY, canonicalName } from '../lib/mothers.js';
 
 // The ten sefirot, from the prayer rows themselves — name, pointed
 // Hebrew, prayer order and Genesis verse — with the divine name only
@@ -113,6 +113,94 @@ for (const p of PATHS) {
 function sefirahDirs(name) {
   return ['horiz', 'vert', 'diag'].filter((d) => DIR_SEFIROT[d].has(name));
 }
+
+// ---- Today's two letters ----
+// The day's double (its planet) and the month's simple (its sign),
+// as the horoscope page works them out: the day letter follows the
+// weekday, Sunday first (chapter 4); the month's letter is the
+// simple of the sign the Sun stands in — the Sun drives the month.
+// The tables are the horoscope's own, copied verbatim, so the Tree
+// and the horoscope never disagree about today. The client
+// recomputes from the visitor's date; the frontmatter works the
+// same pair out for the build date (Toronto time) so the note is
+// right on first paint.
+const TODAY_DAYS = [
+  { weekday: 'Sunday', letter: 'Bet', planet: 'Saturn' },
+  { weekday: 'Monday', letter: 'Gimel', planet: 'Jupiter' },
+  { weekday: 'Tuesday', letter: 'Dalet', planet: 'Mars' },
+  { weekday: 'Wednesday', letter: 'Kaf', planet: 'Sun' },
+  { weekday: 'Thursday', letter: 'Pe', planet: 'Venus' },
+  { weekday: 'Friday', letter: 'Resh', planet: 'Mercury' },
+  { weekday: 'Saturday', letter: 'Tav', planet: 'Moon' },
+];
+const TODAY_SIGNS = [
+  { name: 'Aries', letter: 'He' },
+  { name: 'Taurus', letter: 'Vav' },
+  { name: 'Gemini', letter: 'Zayin' },
+  { name: 'Cancer', letter: 'Chet' },
+  { name: 'Leo', letter: 'Tet' },
+  { name: 'Virgo', letter: 'Yod' },
+  { name: 'Libra', letter: 'Lamed' },
+  { name: 'Scorpio', letter: 'Nun' },
+  { name: 'Sagittarius', letter: 'Samekh' },
+  { name: 'Capricorn', letter: 'Ayin' },
+  { name: 'Aquarius', letter: 'Tzadi' },
+  { name: 'Pisces', letter: 'Qof' },
+];
+// The Sun's sign from the English date — the horoscope's cusp
+// table, copied verbatim. Index 9 is Capricorn, before January 20.
+const TODAY_CUSPS = [
+  [1, 20, 10], [2, 19, 11], [3, 21, 0], [4, 20, 1], [5, 21, 2], [6, 21, 3],
+  [7, 23, 4], [8, 23, 5], [9, 23, 6], [10, 23, 7], [11, 22, 8], [12, 22, 9],
+];
+function todaySunSignIndex(month, day) {
+  let idx = 9;
+  for (const [m, d, s] of TODAY_CUSPS) {
+    if (month > m || (month === m && day >= d)) idx = s;
+  }
+  return idx;
+}
+// The horoscope's letter names are the plain ones (Pe, Qof, Yod);
+// the Tree's paths use the canonical ones (Peh, Kuf, Yud).
+// canonicalName is the site's own mapping, in mothers.js.
+const TODAY_PATHS = Object.fromEntries(
+  PATHS.map((p) => [p.letter, { dir: p.dir, from: p.from, to: p.to }]),
+);
+const DIR_WORDS = { horiz: 'horizontal', vert: 'vertical', diag: 'diagonal' };
+function todayPair(weekdayIdx, month, day) {
+  const d = TODAY_DAYS[weekdayIdx];
+  const s = TODAY_SIGNS[todaySunSignIndex(month, day)];
+  return {
+    day: { ...d, tree: canonicalName(d.letter) },
+    month: { ...s, month: MONTHS[s.name], tree: canonicalName(s.letter) },
+  };
+}
+function todayNoteText(pair) {
+  const dd = TODAY_PATHS[pair.day.tree].dir;
+  const md = TODAY_PATHS[pair.month.tree].dir;
+  return `Today — ${pair.day.letter}, ${pair.day.planet}, ${pair.day.weekday}, flows ${DIR_WORDS[dd]} · ${pair.month.letter}, ${pair.month.month}, ${pair.month.name}, flows ${DIR_WORDS[md]}`;
+}
+// The build date in Toronto time — the client recomputes from the
+// visitor's own date and corrects the note on load, so a build near
+// midnight can never leave yesterday's letters standing.
+const _toronto = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Toronto', weekday: 'long', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
+const _tp = Object.fromEntries(_toronto.map((p) => [p.type, p.value]));
+const TODAY_BUILD = todayPair(
+  ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].indexOf(_tp.weekday),
+  parseInt(_tp.month, 10),
+  parseInt(_tp.day, 10),
+);
+const TODAY_NOTE = todayNoteText(TODAY_BUILD);
+// The client's copy of the tables — one JSON block, read by the
+// focus script. The canon map is the site's own (mothers.js).
+const TODAY_DATA = {
+  days: TODAY_DAYS,
+  signs: TODAY_SIGNS,
+  cusps: TODAY_CUSPS,
+  months: MONTHS,
+  paths: TODAY_PATHS,
+  canon: { Pe: 'Peh', Qof: 'Kuf', Yod: 'Yud' },
+};
 
 // The prayer row of each letter, for the verse on the doubles' cards.
 const LETTER_ROW = {};
@@ -339,18 +427,21 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
   <div class="tree-page">
     <h1>The Tree of Life</h1>
 
-    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples.</p>
+    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples — or Today, for the day's two letters.</p>
 
     <p>Da’at is drawn dashed: it is not counted among the ten sefirot.</p>
 
-    <div class="tree-focus" role="group" aria-label="Focus a direction">
-      <span class="tree-focus-label">Direction</span>
+    <div class="tree-focus" role="group" aria-label="Focus a view">
+      <span class="tree-focus-label">View</span>
       <button type="button" class="tree-focus-btn" data-focus="all" aria-pressed="true">All</button>
       <button type="button" class="tree-focus-btn" data-focus="horiz" aria-pressed="false">Horizontal</button>
       <button type="button" class="tree-focus-btn" data-focus="vert" aria-pressed="false">Vertical</button>
       <button type="button" class="tree-focus-btn" data-focus="diag" aria-pressed="false">Diagonal</button>
-      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples</span>
+      <button type="button" class="tree-focus-btn" data-focus="today" aria-pressed="false">Today</button>
+      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the day's two letters</span>
     </div>
+
+    <p class="tree-today-note" id="tree-today-note">{TODAY_NOTE}</p>
 
     <div class="tree-layout">
       <div class="tree-diagram">
@@ -377,8 +468,8 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
             const c = CARD_BY_LETTER[p.letter];
             return (
               <g>
-                <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class={'tree-line tree-line-' + p.dir} data-dir={p.dir} />
-                <g class="tree-card" data-dir={p.dir}>
+                <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class={'tree-line tree-line-' + p.dir} data-dir={p.dir} data-letter={p.letter} />
+                <g class="tree-card" data-dir={p.dir} data-letter={p.letter}>
                   <rect x={c.x} y={c.y} width={RECT_W} height={RECT_H} rx="15" class="tree-card-box" />
                   <text x={c.x + 33} y={c.y + 99} class="tree-card-glyph">{c.glyph}</text>
                   <text x={c.x + 105} y={c.y + 75} class="tree-card-name">{c.display}</text>
@@ -406,14 +497,14 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
                     halo, so it reads over the colour; the lines
                     through other letters' glyphs (the middle pillar
                     through Shin, Alef and Mem) read the same way. */}
-                <text x={c.cx} y={c.cy} class="tree-letter" data-dir={p.dir} text-anchor="middle" dominant-baseline="central">{c.glyph}</text>
+                <text x={c.cx} y={c.cy} class="tree-letter" data-dir={p.dir} data-letter={p.letter} text-anchor="middle" dominant-baseline="central">{c.glyph}</text>
               </g>
             );
           })}
           {/* Da'at — dashed, drawn after the paths so they pass behind it.
               It ends no path, so it belongs to no direction and dims
               under any focus. */}
-          <g class="tree-sefirah" data-dirs="">
+          <g class="tree-sefirah" data-dirs="" data-name="Daat">
             <circle cx={NODES.Daat.x} cy={NODES.Daat.y} r={DAAT_RADIUS} class="tree-circle tree-circle-daat" />
             <circle cx={NODES.Daat.x} cy={NODES.Daat.y} r={DAAT_RADIUS - 15} class="tree-circle-ring" />
             <text x={NODES.Daat.x} y={NODES.Daat.y - 27} class="tree-sefirah-name" text-anchor="middle">Da’at</text>
@@ -423,7 +514,7 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
           {SEFIROT.map((s) => {
             const n = NODES[s.name];
             return (
-              <g class="tree-sefirah" data-dirs={sefirahDirs(s.name).join(' ')}>
+              <g class="tree-sefirah" data-dirs={sefirahDirs(s.name).join(' ')} data-name={s.name}>
                 <circle cx={n.x} cy={n.y} r={RADIUS} class="tree-circle" />
                 <circle cx={n.x} cy={n.y} r={RADIUS - 18} class="tree-circle-ring" />
                 <text x={n.x} y={n.y - 27} class="tree-sefirah-name" text-anchor="middle">{s.name}</text>
@@ -447,20 +538,89 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
 
     <p class="note"><strong>Sources.</strong> The path letters follow the Tree of Life diagram as drawn — which letter joins which two sefirot is read off the diagram itself. Letters and their correspondences follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. Mothers, their elements and places: chapter 3. Doubles, their planets, days and face gates: chapter 4, the week beginning on Sunday. Simples, their signs, senses and organs: chapter 5. The Hebrew months are the ones stated on the codex. The divine names of the sefirot follow the researched day→sefirah→name map (Sha'arei Orah); Keter, Chakhmah and Binah carry none there, and none is given here. The Hebrew on this page is set in the Torah's scribal hand — Stam Ashkenaz CLM for the letters, Taamey Frank CLM for the pointed names (Culmus, GPL v2 with the font-embedding exception).</p>
 
+    <script id="tree-today-data" type="application/json" set:html={JSON.stringify(TODAY_DATA)}></script>
     <script>
-      // Direction focus: one button sets the diagram's focus, and the
-      // stylesheet dims everything that does not belong to it — the
-      // chosen direction's cards, lines and joined sefirot stay at
-      // full strength. Idempotent, so binding twice (initial load and
-      // astro:page-load) is harmless.
+      // Focus: one button sets the diagram's view, and the stylesheet
+      // dims everything that does not belong to it — the chosen
+      // direction's cards, lines and joined sefirot stay at full
+      // strength. Today is a fifth view in the same system: the
+      // day's two letters, worked out from the date on the device —
+      // the day's double and the simple of the sign the Sun stands
+      // in, the month's letter, exactly as the horoscope page works
+      // them out. Only those two paths stay lit; the rest dims, the
+      // same 0.15 as a direction focus. The two letters change
+      // daily, so Today dims by a class the script sets, not by a
+      // stylesheet rule — and the note names the two letters, with
+      // the direction each one flows in. Guarded against double
+      // binding (initial load and astro:page-load).
       function bindTreeFocus() {
         const svg = document.querySelector('.tree-svg');
         const buttons = document.querySelectorAll('.tree-focus-btn');
-        if (!svg || !buttons.length) return;
+        const note = document.getElementById('tree-today-note');
+        if (!svg || !buttons.length || svg.dataset.treeBound) return;
+        svg.dataset.treeBound = '1';
+        const data = JSON.parse(document.getElementById('tree-today-data').textContent);
+        const DIR_WORDS = { horiz: 'horizontal', vert: 'vertical', diag: 'diagonal' };
+        function canon(l) { return data.canon[l] || l; }
+        function sunSignIndex(month, day) {
+          let idx = 9;
+          for (const [m, d, s] of data.cusps) {
+            if (month > m || (month === m && day >= d)) idx = s;
+          }
+          return idx;
+        }
+        function computeToday() {
+          const now = new Date();
+          const d = data.days[now.getDay()];
+          const s = data.signs[sunSignIndex(now.getMonth() + 1, now.getDate())];
+          return {
+            day: { letter: d.letter, planet: d.planet, weekday: d.weekday },
+            month: { letter: s.letter, name: s.name, month: data.months[s.name] },
+          };
+        }
+        function todayNoteText(pair) {
+          const dd = data.paths[canon(pair.day.letter)].dir;
+          const md = data.paths[canon(pair.month.letter)].dir;
+          return 'Today — ' + pair.day.letter + ', ' + pair.day.planet + ', ' + pair.day.weekday + ', flows ' + DIR_WORDS[dd]
+            + ' · ' + pair.month.letter + ', ' + pair.month.month + ', ' + pair.month.name + ', flows ' + DIR_WORDS[md];
+        }
+        function clearTodayDim() {
+          svg.querySelectorAll('.tree-today-dim').forEach((el) => el.classList.remove('tree-today-dim'));
+        }
+        function applyToday() {
+          const pair = computeToday();
+          const letters = new Set([canon(pair.day.letter), canon(pair.month.letter)]);
+          const sefs = new Set();
+          for (const l of letters) {
+            const p = data.paths[l];
+            sefs.add(p.from);
+            sefs.add(p.to);
+          }
+          svg.querySelectorAll('.tree-card, .tree-letter, .tree-line').forEach((el) => {
+            el.classList.toggle('tree-today-dim', !letters.has(el.dataset.letter));
+          });
+          svg.querySelectorAll('.tree-sefirah').forEach((el) => {
+            el.classList.toggle('tree-today-dim', !sefs.has(el.dataset.name));
+          });
+          if (note) {
+            note.textContent = todayNoteText(pair);
+            note.hidden = false;
+          }
+        }
         function setFocus(dir) {
+          clearTodayDim();
           if (dir === 'all') svg.removeAttribute('data-focus');
           else svg.setAttribute('data-focus', dir);
+          if (dir === 'today') applyToday();
+          else if (note) note.hidden = true;
           buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.focus === dir)));
+        }
+        // The note names the day's letters for the visitor's own
+        // date — the build date's note is only the first paint. It
+        // stays hidden until Today is chosen; the default view is All.
+        if (note) {
+          note.textContent = todayNoteText(computeToday());
+          note.hidden = true;
         }
         buttons.forEach((b) => b.addEventListener('click', () => setFocus(b.dataset.focus)));
       }
@@ -761,6 +921,20 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
   .tree-svg[data-focus="diag"] .tree-letter:not([data-dir="diag"]),
   .tree-svg[data-focus="diag"] .tree-line:not([data-dir="diag"]),
   .tree-svg[data-focus="diag"] .tree-sefirah:not([data-dirs~="diag"]) {
+    opacity: 0.15;
+  }
+  /* The Today view names the day's two letters, with the direction
+     each one flows in. It belongs to the Today view, so it is hidden
+     until Today is chosen. */
+  .tree-today-note {
+    font-size: var(--t-sm);
+    color: var(--ink-dim);
+    margin-top: var(--space-2);
+  }
+  /* Today dims by a class the script sets — the two letters change
+     daily, so no stylesheet rule can name them. Same 0.15 as a
+     direction focus, on the same ease. */
+  .tree-svg .tree-today-dim {
     opacity: 0.15;
   }
   /* Narrow viewports — the simple diagram: the cards give way to
