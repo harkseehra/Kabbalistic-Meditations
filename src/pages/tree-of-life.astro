@@ -1,12 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PRAYER_ROWS } from '../lib/prayer.js';
-import { LETTERS, DOUBLES } from '../lib/transits.js';
-import { letterRecord, shapeSVG, shapeCaption, letterFromGlyph } from '../lib/letters.js';
-import { SHAPES_3D, SHAPE_3D_CAPTION } from '../lib/shapes3d.js';
-import { DISPLAY, GLYPH, motherPills, motherTint, motherText } from '../lib/mothers.js';
-
-const base = import.meta.env.BASE_URL;
+import { LETTERS } from '../lib/transits.js';
+import { letterRecord, letterFromGlyph } from '../lib/letters.js';
+import { DISPLAY } from '../lib/mothers.js';
 
 // The ten sefirot, from the prayer rows themselves — name, pointed
 // Hebrew, prayer order and Genesis verse — with the divine name only
@@ -88,129 +85,73 @@ const PATHS = [
   { letter: 'Tav', from: 'Yesod', to: 'Malkhut', kind: 'vert', t: 0.5 },
 ];
 
-// The prayer row of each letter, for its verse in the panel and on
-// the doubles' cards.
+// The prayer row of each letter, for the verse on the doubles' cards.
 const LETTER_ROW = {};
 for (const r of PRAYER_ROWS) {
   const l = letterFromGlyph(r.hebrew);
   if (l) LETTER_ROW[l] = r;
 }
 
-function letterPanel(letter) {
-  const rec = letterRecord(letter);
-  const row = LETTER_ROW[letter];
-  const facts = [];
-  let basics = [];
-  if (rec.group === 'double') {
-    basics = [
-      ['Planet', rec.planet],
-      ['Day', rec.day],
-      ['Face gate', rec.gate],
-    ];
-    facts.push(
-      ['Mother', rec.motherPillSm],
-      ['Planet', rec.planet],
-      ['Day', rec.day],
-      ['Face gate', rec.gate],
-      ['Foundation', rec.foundation],
-    );
-  } else if (rec.group === 'simple') {
-    basics = [
-      ['Organ', rec.organ],
-      ['Sign', rec.sign],
-      ['Month', rec.month + ' — ' + rec.dates],
-      ['Planet', rec.planet + ' — ' + rec.rulerDay],
-    ];
-    facts.push(
-      ['Mother', rec.motherPillSm],
-      ['Sign', rec.sign],
-      ['Hebrew month', rec.month],
-      ['English dates', rec.dates],
-      ['Sense', rec.sense],
-      ['Organ', rec.organ],
-      ['Ruled by', rec.planet + ' — ' + rec.rulerDay],
-    );
-  } else {
-    basics = [
-      ['Element', rec.element],
-      ['Place', rec.place],
-    ];
-    facts.push(
-      ['Mother', motherPills(letter, { size: 'sm' })],
-      ['Element', rec.element],
-      ['Place', rec.place],
-      ['Signs', rec.signs.join(', ')],
-    );
-  }
-  // Every fact carries its label — the panel never shows a bare
-  // value. Group, gematria and shape lead the basics.
-  const groupName = rec.group === 'double' ? 'Double' : rec.group === 'simple' ? 'Elemental' : 'Mother';
-  const shapeName = SHAPE_3D_CAPTION[letter] || shapeCaption(letter);
-  const shapeSvg = SHAPES_3D[letter] || shapeSVG(letter, 44);
-  basics.unshift(
-    ['Shape', '<span class="tree-shape-inline">' + shapeSvg + '<span>' + shapeName + '</span></span>'],
-    ['Gematria', String(rec.gematria)],
-    ['Group', groupName],
-  );
-  return {
-    kind: 'letter',
-    name: DISPLAY[letter],
-    pointed: rec.pointed,
-    glyph: rec.glyph,
-    group: rec.group,
-    gematria: rec.gematria,
-    locked: rec.locked,
-    basics,
-    facts,
-    gates: rec.gates.map((g) => ({ name: DISPLAY[g], glyph: letterRecord(g).glyph })),
-    verse: row ? row.act : '',
-    verseN: row ? row.n : null,
-  };
-}
-
-const TREE_DATA = {
-  base,
-  letters: Object.fromEntries(PATHS.map((p) => [p.letter, letterPanel(p.letter)])),
-  sefirot: Object.fromEntries(
-    SEFIROT.map((s) => [
-      s.name,
-      {
-        kind: 'sefirah',
-        name: s.name,
-        pointed: s.pointed,
-        order: s.order,
-        verse: s.verse,
-        divine: s.divine,
-      },
-    ]),
-  ),
-  daat: {
-    kind: 'daat',
-    name: 'Da’at',
-    pointed: 'דַּעַת',
-  },
-};
-
 // ---- The letter cards, drawn on the diagram itself ----
-// A card is 320×230 — wide, like the boxes in the author's sketch,
-// so a fact fits on one line. Every fact line is measured against
-// the real fonts: the value column is 190 units wide in Baskervville
-// 14.5, which holds 28 characters; only one value on the whole tree
-// runs longer ("Twelfth month — Marcheshwan", 29), and it wraps.
+// One uniform box for all 22 letters — 320×230, wide, like the
+// boxes in the author's sketch. The box is sized to the largest
+// letter's record: the tallest card holds five fact lines (a simple
+// whose month wraps to two), the widest value is "Sagittarius —
+// Nov 22–Dec 21" at 177 units in a 190-unit column. Every card is
+// the same size; a shorter record is centred in its box, with
+// proper margins, so no card looks cramped and none wraps awkwardly.
+//
+// The sizes are real, not assumed. The fact text is set in
+// Baskervville 14.5 (see .tree-card-fact — an earlier build left
+// that size in a dead .tree-card-value rule no element carried, so
+// values rendered at the 21.6px page size and the wrap counts were
+// wrong). Wrapping is by MEASURED width, not character count: a
+// count cannot tell that "Eighth month — Marcheshwan" (27 chars)
+// is wider than "Sagittarius — Nov 22–Dec 21" (27 chars). The
+// table below is the advance of each character in Baskervville
+// Regular at 14.5px, taken from the font file itself with fontTools.
 // The verse is set full-width in italic and fits on one line.
 const RECT_W = 320;
 const RECT_H = 230;
 const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth'];
 
-// The signs each mother holds, wrapped by hand — the lists are
-// fixed, and the wraps are checked against the value column. The
-// lines are balanced, so no sign is left alone on a line — Mem's
-// third line used to read "Capricorn" on its own.
-const SIGNS_LINES = {
-  Alef: ['Aries, Gemini, Libra, Pisces'],
-  Mem: ['Cancer, Virgo,', 'Libra, Scorpio,', 'Sagittarius, Capricorn'],
-  Shin: ['Gemini, Cancer, Leo,', 'Scorpio, Capricorn'],
+// Advance widths in Baskervville Regular at 14.5px, from the font
+// file (fontTools). Only the characters the card values use.
+const WIDTH14 = {
+  ' ': 3.8, ',': 4.1, '.': 3.6,
+  '0': 7.1, '1': 4.4, '2': 6.2, '3': 6.6, '4': 8.0, '5': 6.8, '6': 7.1, '7': 6.4, '8': 7.1, '9': 7.1,
+  A: 10.8, B: 9.9, C: 10.4, D: 11.8, E: 9.4, F: 8.8, G: 11.4, H: 12.2, I: 5.5, J: 6.2,
+  K: 10.7, L: 9.4, M: 14.2, N: 11.3, O: 11.9, P: 9.2, Q: 11.7, R: 10.1, S: 8.1, T: 10.8,
+  U: 10.9, V: 10.6, W: 15.2, X: 10.3, Y: 9.6, Z: 9.3,
+  a: 7.1, b: 8.0, c: 6.8, d: 7.9, e: 6.9, f: 4.9, g: 8.0, h: 8.4, i: 4.1, j: 4.0,
+  k: 7.6, l: 4.0, m: 12.7, n: 8.6, o: 8.0, p: 8.2, q: 7.8, r: 5.7, s: 5.7, t: 4.9,
+  u: 8.3, v: 7.4, w: 11.1, x: 7.6, y: 7.6, z: 6.8,
+  '·': 3.3, '–': 8.0, '—': 10.7, '’': 3.8,
 };
+
+function width14(text) {
+  let w = 0;
+  for (const ch of text) w += WIDTH14[ch] ?? 7;
+  return w;
+}
+
+// Greedy word wrap by measured width, so a line never runs past
+// the value column and no word is ever left alone on a line.
+function wrapByWidth(text, maxWidth) {
+  const words = text.split(' ');
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    const t = cur ? cur + ' ' + w : w;
+    if (width14(t) <= maxWidth) cur = t;
+    else {
+      if (cur) lines.push(cur);
+      cur = w;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
 
 function wrapText(text, maxChars) {
   const words = text.split(' ');
@@ -232,8 +173,8 @@ function wrapText(text, maxChars) {
 // its parent, its organ and sense, its sign with the English dates,
 // and its month — Hebrew month, with the ordinal, the English dates
 // beside it on the sign line. A double carries its planet, its day,
-// its face gate, and its prayer verse. A mother carries its element,
-// its place, and the signs it holds. Every line is labelled, so the
+// its face gate, and its prayer verse. A mother carries its element
+// and its place — no planet, no sign. Every line is labelled, so the
 // category is never guessed at. The block is centred between the
 // rule under the header and the foot of the card.
 function rectLines(letter) {
@@ -255,18 +196,17 @@ function rectLines(letter) {
     const row = LETTER_ROW[letter];
     if (row) rows.push({ verse: wrapText(row.act, 44) });
   } else {
+    // A mother carries no planet and no sign — only its element
+    // and its place.
     rows.push({ label: 'ELEMENT', value: rec.element });
     rows.push({ label: 'PLACE', value: rec.place });
-    rows.push({ label: 'SIGNS', value: SIGNS_LINES[letter] });
   }
   const flat = [];
   for (const r of rows) {
     if (r.verse) {
       for (const v of r.verse) flat.push({ verse: v });
-    } else if (Array.isArray(r.value)) {
-      r.value.forEach((v, i) => flat.push(i === 0 ? { label: r.label, value: v } : { value: v, cont: true }));
-    } else if (r.value.length > 28) {
-      wrapText(r.value, 27).forEach((v, i) => flat.push(i === 0 ? { label: r.label, value: v } : { value: v, cont: true }));
+    } else if (width14(r.value) > 190) {
+      wrapByWidth(r.value, 190).forEach((v, i) => flat.push(i === 0 ? { label: r.label, value: v } : { value: v, cont: true }));
     } else {
       flat.push({ label: r.label, value: r.value });
     }
@@ -294,12 +234,10 @@ const TREE_CARDS = PATHS.map((p) => {
   return {
     letter: p.letter,
     ...g,
-    tint: motherTint(p.letter),
     glyph: rec.glyph,
     display: DISPLAY[p.letter],
     pointed: rec.pointed,
     gematria: rec.gematria,
-    mother: motherText(p.letter),
     lines: rectLines(p.letter),
   };
 });
@@ -310,7 +248,7 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
   <div class="tree-page">
     <h1>The Tree of Life</h1>
 
-    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. Every letter carries its major record on its own card, on the diagram itself: its mother, its planet and day, its sign and month, its sense and organ, its face gate. Choose a letter on a path, or a sefirah, and the full record opens beside the tree.</p>
+    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. Every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place.</p>
 
     <p>Da’at is drawn dashed: it is not counted among the ten sefirot.</p>
 
@@ -345,18 +283,10 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
             const b = NODES[p.to];
             const c = CARD_BY_LETTER[p.letter];
             return (
-              <g
-                class="tree-path"
-                data-key={'letter:' + p.letter}
-                tabindex="0"
-                role="button"
-                aria-label={c.display + ' — ' + p.from + ' to ' + p.to + '; ' + c.mother}
-              >
+              <g>
                 <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class={'tree-line tree-line-' + p.kind} />
-                <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="tree-hit" />
                 <g class="tree-card">
                   <rect x={c.x} y={c.y} width={RECT_W} height={RECT_H} rx="10" class="tree-card-box" />
-                  <rect x={c.x + 2} y={c.y + 2} width={RECT_W - 4} height="8" rx="6" class={'tree-card-bar tree-tint-' + c.tint} />
                   <text x={c.x + 22} y={c.y + 66} class="tree-card-glyph">{c.glyph}</text>
                   <text x={c.x + 70} y={c.y + 50} class="tree-card-name">{c.display}</text>
                   <text x={c.x + 70} y={c.y + 74} class="tree-card-pointed">{c.pointed}</text>
@@ -380,7 +310,7 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
             );
           })}
           {/* Da'at — dashed, drawn after the paths so they pass behind it. */}
-          <g class="tree-node tree-daat" data-key="daat" tabindex="0" role="button" aria-label="Da'at — not counted among the ten sefirot">
+          <g>
             <circle cx={NODES.Daat.x} cy={NODES.Daat.y} r={DAAT_RADIUS} class="tree-circle tree-circle-daat" />
             <circle cx={NODES.Daat.x} cy={NODES.Daat.y} r={DAAT_RADIUS - 10} class="tree-circle-ring" />
             <text x={NODES.Daat.x} y={NODES.Daat.y - 18} class="tree-sefirah-name" text-anchor="middle">Da’at</text>
@@ -390,13 +320,7 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
           {SEFIROT.map((s) => {
             const n = NODES[s.name];
             return (
-              <g
-                class="tree-node"
-                data-key={'sefirah:' + s.name}
-                tabindex="0"
-                role="button"
-                aria-label={s.name + ', sefirah ' + s.order + ' of ten'}
-              >
+              <g>
                 <circle cx={n.x} cy={n.y} r={RADIUS} class="tree-circle" />
                 <circle cx={n.x} cy={n.y} r={RADIUS - 12} class="tree-circle-ring" />
                 <text x={n.x} y={n.y - 18} class="tree-sefirah-name" text-anchor="middle">{s.name}</text>
@@ -413,122 +337,13 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
           <span><strong>Mildness</strong> — the middle pillar</span>
           <span><strong>Mercy</strong> — the right pillar</span>
         </div>
-        <p class="tree-legend">The paths are coloured as drawn: green the diagonals, red the horizontals, blue the verticals. The bar at the top of each card is the letter’s mother — red Shin, green Alef, blue Mem, bronze its own dimension.</p>
+        <p class="tree-legend">The paths are coloured as drawn: green the diagonals, red the horizontals, blue the verticals.</p>
       </div>
 
-      <aside class="tree-panel" id="tree-panel" aria-live="polite">
-        <p class="tree-label">The Tree</p>
-        <p>Choose a letter on a path, or a sefirah, and its record opens here — its mother, its planet and day, its sign and month, its sense and organ, its face gate, and its gates.</p>
-        <p>Da’at is drawn dashed: it is not counted among the ten sefirot.</p>
-      </aside>
     </div>
 
-    <p class="note"><strong>Sources.</strong> The path letters follow the Tree of Life diagram as drawn — which letter joins which two sefirot is read off the diagram itself. Letters and their correspondences follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. Mothers: chapter 3. Doubles, their planets, days, face gates and foundations: chapter 4, the week beginning on Sunday. Simples, their signs, senses and organs: chapter 5. The Hebrew months are the ones stated on the codex. The gates are drawn from the letters' full names as pointed on the prayer page. The locked letters — Vav, Mem and Nun, each its own dimension — are this page's own statement. The divine names of the sefirot follow the researched day→sefirah→name map (Sha'arei Orah); Keter, Chakhmah and Binah carry none there, and none is given here. The mothers are the author's own definitions, set out on the Three Mothers page. The Hebrew on this page is set in the Torah's scribal hand — Stam Ashkenaz CLM for the letters, Taamey Frank CLM for the pointed names (Culmus, GPL v2 with the font-embedding exception).</p>
+    <p class="note"><strong>Sources.</strong> The path letters follow the Tree of Life diagram as drawn — which letter joins which two sefirot is read off the diagram itself. Letters and their correspondences follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. Mothers, their elements and places: chapter 3. Doubles, their planets, days and face gates: chapter 4, the week beginning on Sunday. Simples, their signs, senses and organs: chapter 5. The Hebrew months are the ones stated on the codex. The divine names of the sefirot follow the researched day→sefirah→name map (Sha'arei Orah); Keter, Chakhmah and Binah carry none there, and none is given here. The Hebrew on this page is set in the Torah's scribal hand — Stam Ashkenaz CLM for the letters, Taamey Frank CLM for the pointed names (Culmus, GPL v2 with the font-embedding exception).</p>
 
-    <script type="application/json" id="tree-data" set:html={JSON.stringify(TREE_DATA)} />
-
-    <script>
-      // The panel beside the tree: clicking a letter or a sefirah
-      // opens its record there. Re-binds on every page switch, like
-      // the prayer page's chips, since view transitions swap the page
-      // HTML without re-running page scripts.
-      function bindTree() {
-        var svg = document.querySelector('.tree-svg');
-        var panel = document.getElementById('tree-panel');
-        var dataEl = document.getElementById('tree-data');
-        if (!svg || !panel || !dataEl || svg.dataset.bound) return;
-        svg.dataset.bound = '1';
-        var DATA = JSON.parse(dataEl.textContent);
-        var hint = panel.innerHTML;
-
-        function factsHtml(rows) {
-          var h = '<dl class="tree-facts">';
-          rows.forEach(function (r) {
-            h += '<div class="tree-fact"><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>';
-          });
-          return h + '</dl>';
-        }
-
-        function gatesHtml(d) {
-          var h = '<p class="tree-label">Gates — ' + d.gates.length + '</p><div class="gate-chips">';
-          d.gates.forEach(function (g) {
-            if (d.locked) {
-              h += '<span class="gate-chip gate-chip-locked"><span class="gate-chip-heb">' + g.glyph + '</span> ' + g.name + '</span>';
-            } else {
-              h += '<a class="gate-chip" href="' + DATA.base + 'heaven-gates/#gate-' + g.name + '"><span class="gate-chip-heb">' + g.glyph + '</span> ' + g.name + '</a>';
-            }
-          });
-          h += '</div>';
-          if (d.locked) h += '<p class="gate-locked-note">Locked — its own dimension. This letter\u2019s gates open nowhere else.</p>';
-          return h;
-        }
-
-        function renderLetter(d) {
-          var h = '<button type="button" class="tree-close" aria-label="Close">×</button>';
-          h += '<h2 class="tree-panel-name">' + d.name + ' — <span class="heb">' + d.pointed + '</span></h2>';
-          h += '<div class="tree-basics"><p class="tree-label">The basics</p>' + factsHtml(d.basics) + '</div>';
-          h += '<div class="tree-section"><p class="tree-label">Everything</p>' + factsHtml(d.facts) + '</div>';
-          h += '<div class="tree-section">' + gatesHtml(d) + '</div>';
-          if (d.verse) h += '<div class="tree-verse-block"><p class="tree-label">Prayer</p><p class="tree-verse">\u201c' + d.verse + '\u201d</p></div>';
-          return h;
-        }
-
-        function renderSefirah(d) {
-          var h = '<button type="button" class="tree-close" aria-label="Close">×</button>';
-          h += '<h2 class="tree-panel-name">' + d.name + ' — <span class="heb">' + d.pointed + '</span></h2>';
-          var rows = [['Prayer order', d.order + ' of ten']];
-          if (d.divine) rows.push(['Divine name', d.divine.name + ' — <span class="heb">' + d.divine.pointed + '</span>']);
-          h += '<div class="tree-basics"><p class="tree-label">The basics</p>' + factsHtml(rows) + '</div>';
-          h += '<div class="tree-verse-block"><p class="tree-label">Prayer</p><p class="tree-verse">\u201c' + d.verse + '\u201d</p></div>';
-          return h;
-        }
-
-        function renderDaat(d) {
-          var h = '<button type="button" class="tree-close" aria-label="Close">×</button>';
-          h += '<p class="tree-kind"><span class="tree-kind-label">Status</span> Not counted among the ten sefirot</p>';
-          h += '<h2 class="tree-panel-name">' + d.name + ' — <span class="heb">' + d.pointed + '</span></h2>';
-          h += '<p>Drawn dashed — Da\u2019at is not counted among the ten sefirot. It carries no prayer verse and no divine name here.</p>';
-          return h;
-        }
-
-        function open(key) {
-          var parts = key.split(':');
-          var html = null;
-          if (parts[0] === 'letter') html = renderLetter(DATA.letters[parts[1]]);
-          else if (parts[0] === 'sefirah') html = renderSefirah(DATA.sefirot[parts[1]]);
-          else if (key === 'daat') html = renderDaat(DATA.daat);
-          if (!html) return;
-          panel.innerHTML = html;
-          if (window.innerWidth < 1024) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-
-        function close() {
-          panel.innerHTML = hint;
-        }
-
-        svg.addEventListener('click', function (e) {
-          var t = e.target.closest('[data-key]');
-          if (t) open(t.getAttribute('data-key'));
-        });
-        svg.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' || e.key === ' ') {
-            var t = e.target.closest('[data-key]');
-            if (t) {
-              e.preventDefault();
-              open(t.getAttribute('data-key'));
-            }
-          }
-        });
-        panel.addEventListener('click', function (e) {
-          if (e.target.closest('.tree-close')) close();
-        });
-        document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape') close();
-        });
-      }
-      bindTree();
-      document.addEventListener('astro:page-load', bindTree);
-    </script>
   </div>
 </BaseLayout>
 
@@ -570,7 +385,7 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
   }
   /* Tree-only theme tokens: a vintage page, not a flat diagram.
      Day is old paper and bronze, with deep jewel colours for the
-     paths and the mothers; night is royal ink and gold. Nothing
+     paths; night is royal ink and gold. Nothing
      pastel anywhere — the look never costs the reading. */
   :root {
     --tree-path-diag: #2f5d33;
@@ -586,11 +401,6 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
     --tree-card-ink: #2a2015;
     --tree-glyph: #8c2f2f;
     --tree-gold: #8a6d3b;
-    --tree-tint-shin: #8c2f2f;
-    --tree-tint-alef: #2f5d33;
-    --tree-tint-mem: #2e3a6e;
-    --tree-tint-own: #8a6d3b;
-    --tree-panel-bg: #fbf4e2;
   }
   [data-theme="night"] {
     --tree-path-diag: #7fbf7a;
@@ -606,11 +416,6 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
     --tree-card-ink: #f2ead8;
     --tree-glyph: #d9b84a;
     --tree-gold: #c9a227;
-    --tree-tint-shin: #d96a6a;
-    --tree-tint-alef: #7fbf7a;
-    --tree-tint-mem: #93a8e8;
-    --tree-tint-own: #c9a227;
-    --tree-panel-bg: #171e42;
   }
   /* The sefirah shading — a soft radial highlight, not flat grey. */
   .grad-stop-hi { stop-color: var(--tree-grad-hi); }
@@ -619,22 +424,28 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
 </style>
 
 <style>
-  /* The Tree of Life — the diagram is the centrepiece, the panel
-     beside it on desktop, below it on a phone. */
+  /* The Tree of Life — the diagram is the centrepiece, full width:
+     the record lives on the cards now, so there is no panel beside
+     it. */
   .tree-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 360px;
-    gap: var(--space-5);
-    align-items: start;
     margin-top: var(--space-4);
   }
   @media (max-width: 1023px) {
-    .tree-layout { grid-template-columns: 1fr; }
-    /* Clearance for the floating day/night toggle: it sits fixed at
-       the viewport's right edge, vertically centred, and at narrow
-       widths the full-width diagram runs under it. The extra right
-       padding keeps the diagram itself clear of the toggle. */
-    .tree-diagram { padding-right: var(--space-7); }
+    .tree-layout {
+      /* Clearance for the floating day/night toggle: it is fixed at
+         the viewport's right edge, vertically centred, so it holds
+         its place while the tree scrolls under it — at narrow widths
+         the full-width diagram runs under it at every scroll
+         position. The layout itself is narrowed from the right so
+         its right edge clears the toggle's left edge with room to
+         spare (measured at 540px: toggle spans 479.9–521.6, layout
+         ends at 452 — 27.9px clear; 25.7px clear in the 641–1023px
+         band). Padding on the diagram alone cannot do this: it
+         leaves the parchment box itself under the button, and a
+         padding-right set before the base padding shorthand is
+         overridden by it — which is how the previous attempt failed. */
+      margin-right: calc(var(--space-7) + var(--space-2));
+    }
   }
   .tree-diagram {
     background: var(--tree-ground);
@@ -653,32 +464,13 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
   .tree-line-diag { stroke: var(--tree-path-diag); }
   .tree-line-horiz { stroke: var(--tree-path-horiz); }
   .tree-line-vert { stroke: var(--tree-path-vert); }
-  .tree-hit {
-    fill: none;
-    stroke: transparent;
-    stroke-width: 36;
-    pointer-events: stroke;
-  }
-  .tree-path, .tree-node { cursor: pointer; outline: none; }
-  .tree-path:hover .tree-line, .tree-path:focus-visible .tree-line { stroke-width: 20; }
-  /* The letter card: aged paper, a bronze frame, and the mother's
-     colour as the bar along the top — red Shin, green Alef, blue
-     Mem, bronze its own dimension. The letter itself is rubricated,
-     in the scribal hand, as an illuminated initial. */
+  /* The letter card: aged paper, a bronze frame. The letter itself
+     is rubricated, in the scribal hand, as an illuminated initial. */
   .tree-card-box {
     fill: var(--tree-card);
     stroke: var(--tree-card-border);
     stroke-width: 2;
   }
-  .tree-path:hover .tree-card-box, .tree-path:focus-visible .tree-card-box {
-    stroke-width: 3.5;
-  }
-  .tree-path:focus-visible .tree-card-box { stroke: var(--accent); }
-  .tree-card-bar { }
-  .tree-tint-shin { fill: var(--tree-tint-shin); }
-  .tree-tint-alef { fill: var(--tree-tint-alef); }
-  .tree-tint-mem { fill: var(--tree-tint-mem); }
-  .tree-tint-own { fill: var(--tree-tint-own); }
   .tree-card-glyph {
     font-family: "Stam Ashkenaz CLM", "Frank Ruhl Libre", serif;
     font-size: 54px;
@@ -721,7 +513,12 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
     letter-spacing: 0.08em;
     fill: var(--tree-glyph);
   }
-  .tree-card-value {
+  /* The fact lines, in Baskervville 14.5 — the size the wrap widths
+     are measured against. This rule sits on the text element itself:
+     an earlier build left the size in a .tree-card-value rule no
+     element carried, so values rendered at the 21.6px page size and
+     wrapped wrong. */
+  .tree-card-fact {
     font-family: var(--font-serif);
     font-size: 14.5px;
     fill: var(--tree-card-ink);
@@ -747,7 +544,6 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
   .tree-circle-daat {
     stroke-dasharray: 9 7;
   }
-  .tree-node:hover .tree-circle, .tree-node:focus-visible .tree-circle { stroke-width: 5; }
   .tree-sefirah-name {
     font-family: var(--font-serif);
     font-size: 40px;
@@ -778,130 +574,5 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
     font-size: var(--t-sm);
     color: var(--ink-dim);
     margin-top: var(--space-2);
-  }
-  .tree-panel {
-    position: sticky;
-    top: 96px;
-    max-height: calc(100vh - 120px);
-    overflow-y: auto;
-    border: 1px solid var(--tree-card-border);
-    border-radius: var(--radius-card);
-    background: var(--tree-panel-bg);
-    padding: var(--space-4);
-  }
-  @media (max-width: 1023px) {
-    .tree-panel { position: static; }
-  }
-  .tree-panel p { max-width: none; }
-  .tree-label {
-    font-family: var(--font-sans);
-    font-size: var(--t-sm);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ink-dim);
-    margin: 0 0 var(--space-2);
-  }
-  .tree-kind {
-    font-family: var(--font-sans);
-    font-size: var(--t-sm);
-    color: var(--ink);
-    margin: 0 0 var(--space-2);
-  }
-  .tree-panel-name {
-    font-size: var(--t-xl);
-    margin: 0 0 var(--space-3);
-  }
-  .tree-close {
-    float: right;
-    width: 44px;
-    height: 44px;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--ink);
-    font-size: 1.5rem;
-    line-height: 1;
-    cursor: pointer;
-  }
-  .tree-shape-inline {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3);
-  }
-  .tree-basics {
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-sm);
-    background: var(--paper);
-    padding: var(--space-3);
-    margin-bottom: var(--space-3);
-  }
-  .tree-section { margin-bottom: var(--space-3); }
-  /* Every fact carries its label, on its own line, in the accent
-     colour — the category is unmistakable from the value at a
-     glance, and no bare value stands without its label. */
-  .tree-facts {
-    margin: 0;
-  }
-  .tree-fact {
-    padding: var(--space-2) 0;
-    border-bottom: 1px solid var(--rule);
-  }
-  .tree-fact:first-child { padding-top: 0; }
-  .tree-fact:last-child { border-bottom: none; padding-bottom: 0; }
-  .tree-fact dt, .tree-kind-label {
-    font-family: var(--font-sans);
-    font-size: var(--t-sm);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
-  }
-  .tree-fact dd {
-    margin: 0.25rem 0 0;
-    font-size: var(--t-base);
-    line-height: 1.5;
-  }
-  /* Hebrew in the panel, larger for legibility. */
-  .tree-panel-name .heb { font-size: 1.3em; }
-  .tree-fact dd .heb { font-size: 1.25em; }
-  .tree-verse-block { margin: var(--space-3) 0 0; }
-  .tree-verse {
-    font-size: var(--t-base);
-    font-style: italic;
-    line-height: 1.5;
-    margin: 0;
-  }
-  .tree-panel .gate-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-  .tree-panel .gate-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    min-height: 44px;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-sm);
-    color: var(--ink);
-    text-decoration: none;
-    font-size: var(--t-sm);
-  }
-  .tree-panel a.gate-chip:hover { border-color: var(--accent); }
-  .tree-panel .gate-chip-locked {
-    border-style: dashed;
-    color: var(--ink-dim);
-  }
-  .tree-panel .gate-chip-heb {
-    font-family: var(--font-hebrew);
-    font-size: 1.4em;
-    line-height: 1;
-  }
-  .tree-panel .gate-locked-note {
-    font-size: var(--t-sm);
-    color: var(--ink-dim);
-    margin: var(--space-2) 0 0;
   }
 </style>
