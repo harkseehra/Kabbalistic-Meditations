@@ -485,6 +485,84 @@ const TREE_CARDS = PATHS.map((p) => {
   };
 });
 const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
+
+// ---- The mobile diagram: the plain Tree, laid out for a phone ----
+// The desktop diagram's 2700-wide viewBox squeezes the sefirah
+// text to about 9px names and 4px divine names on a 540px phone.
+// The mobile diagram keeps the same topology and the same circles
+// (r=180, Da'at 150) and the same text sizes — except the divine
+// names, 41px — but compresses the pillars together: the three
+// pillars stand 580 units apart instead of 1050, so the viewBox
+// is 1640 wide and the same screen width shows the Tree about
+// 1.8× larger. The vertical positions are unchanged, so Da'at
+// still sits exactly where the two shallow diagonals cross
+// (820, 1762.5), and the glyphs sit at the same t along their
+// paths. Clearances are checked by script, not by eye: the
+// tightest circle gap is 374 units, the closest glyph stands
+// 187 units clear of a circle, the closest pair of glyphs is
+// 290 apart, and the closest glyph to a line that is not its
+// own is 124 units (Alef to Ayin) — the middle-pillar glyphs
+// (Shin, Alef, Mem) sit on the middle-pillar lines by design,
+// as on the desktop diagram, and read over them by their halo.
+// At 540px the mobile diagram is 418 units wide on screen, so
+// the names read at about 15px, the pointed Hebrew at about
+// 18px, the divine names at about 10.5px and the glyphs at
+// about 56px (was 9, 10, 4 and 31). The diagram is a second
+// SVG, shown only at narrow widths by the media query below;
+// the focus script sets the view on both, so whichever is
+// visible follows the buttons.
+const MOBILE_NODES = {
+  Keter: { x: 820, y: 375 },
+  Binah: { x: 240, y: 975 },
+  Chakhmah: { x: 1400, y: 975 },
+  Daat: { x: 820, y: 1762.5 },
+  Gevurah: { x: 240, y: 2550 },
+  Chesed: { x: 1400, y: 2550 },
+  Tiferet: { x: 820, y: 3000 },
+  Hod: { x: 240, y: 3900 },
+  Netzach: { x: 1400, y: 3900 },
+  Yesod: { x: 820, y: 4575 },
+  Malkhut: { x: 820, y: 5550 },
+};
+
+function mobileTreeSvg() {
+  let s = '<svg class="tree-svg tree-svg-mobile" viewBox="0 0 1640 5790" role="img" aria-label="The Tree of Life: ten sefirot joined by twenty-two paths, one for each Hebrew letter">';
+  s += '<defs><radialGradient id="sefirahGradM" cx="38%" cy="30%" r="80%">'
+    + '<stop offset="0%" class="grad-stop-hi" />'
+    + '<stop offset="55%" class="grad-stop-mid" />'
+    + '<stop offset="100%" class="grad-stop-edge" />'
+    + '</radialGradient></defs>';
+  s += '<rect x="0" y="0" width="1640" height="5790" class="tree-ground" />';
+  for (const p of PATHS) {
+    const a = MOBILE_NODES[p.from];
+    const b = MOBILE_NODES[p.to];
+    const t = p.t ?? 0.5;
+    const gx = a.x + (b.x - a.x) * t;
+    const gy = a.y + (b.y - a.y) * t;
+    const rec = letterRecord(p.letter);
+    s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="tree-line tree-line-${p.dir}" data-dir="${p.dir}" data-letter="${p.letter}" />`;
+    s += `<text x="${gx}" y="${gy}" class="tree-letter" data-dir="${p.dir}" data-letter="${p.letter}" text-anchor="middle" dominant-baseline="central">${rec.glyph}</text>`;
+  }
+  const d = MOBILE_NODES.Daat;
+  s += `<g class="tree-sefirah" data-dirs="" data-name="Daat">`
+    + `<circle cx="${d.x}" cy="${d.y}" r="${DAAT_RADIUS}" class="tree-circle tree-circle-m tree-circle-daat" />`
+    + `<circle cx="${d.x}" cy="${d.y}" r="${DAAT_RADIUS - 15}" class="tree-circle-ring" />`
+    + `<text x="${d.x}" y="${d.y - 27}" class="tree-sefirah-name" text-anchor="middle">Da’at</text>`
+    + `<text x="${d.x}" y="${d.y + 48}" class="tree-sefirah-heb" text-anchor="middle">דַּעַת</text>`
+    + `</g>`;
+  for (const sf of SEFIROT) {
+    const n = MOBILE_NODES[sf.name];
+    s += `<g class="tree-sefirah" data-dirs="${sefirahDirs(sf.name).join(' ')}" data-name="${sf.name}">`
+      + `<circle cx="${n.x}" cy="${n.y}" r="${RADIUS}" class="tree-circle tree-circle-m" />`
+      + `<circle cx="${n.x}" cy="${n.y}" r="${RADIUS - 18}" class="tree-circle-ring" />`
+      + `<text x="${n.x}" y="${n.y - 27}" class="tree-sefirah-name" text-anchor="middle">${sf.name}</text>`
+      + `<text x="${n.x}" y="${n.y + 48}" class="tree-sefirah-heb" text-anchor="middle">${sf.pointed}</text>`
+      + (sf.divine ? `<text x="${n.x}" y="${n.y + 111}" class="tree-sefirah-divine" text-anchor="middle">${sf.divine.name}</text>` : '')
+      + `</g>`;
+  }
+  s += '</svg>';
+  return s;
+}
 ---
 
 <BaseLayout title="Tree of Life">
@@ -509,7 +587,7 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
 
     <div class="tree-layout">
       <div class="tree-diagram">
-        <svg class="tree-svg" viewBox="0 0 2700 5790" role="img" aria-label="The Tree of Life: ten sefirot joined by twenty-two paths, one for each Hebrew letter">
+        <svg class="tree-svg tree-svg-desktop" viewBox="0 0 2700 5790" role="img" aria-label="The Tree of Life: ten sefirot joined by twenty-two paths, one for each Hebrew letter">
           {/* Soft radial shading for the sefirot — a highlight at the
               top, deeper at the edge — so the circles read as orbs,
               not flat discs. Colours come from the theme tokens. */}
@@ -590,6 +668,9 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
             );
           })}
         </svg>
+        {/* The mobile diagram — the plain Tree laid out for a phone,
+            shown only at narrow widths by the media query below. */}
+        <div class="tree-svg-mobile-wrap" set:html={mobileTreeSvg()}></div>
         <div class="tree-pillars" aria-label="The three pillars">
           <span><strong>Severity</strong> — the left pillar</span>
           <span><strong>Mildness</strong> — the middle pillar</span>
@@ -607,7 +688,11 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
       // Focus: one button sets the diagram's view, and the stylesheet
       // dims everything that does not belong to it — the chosen
       // direction's cards, lines and joined sefirot stay at full
-      // strength. Today is a fifth view in the same system: the
+      // strength. There are two diagrams in the page — the desktop
+      // one with the cards and the mobile one with the plain
+      // letters — and the view is set on both, so whichever the
+      // width shows follows the button. Today is a fifth view in
+      // the same system: the
       // day's two letters, worked out from the date on the device —
       // the day's double and the simple of the sign the day's
       // planet stands in, exactly as the horoscope page works
@@ -622,11 +707,11 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
       // the direction each one flows in. Guarded against double
       // binding (initial load and astro:page-load).
       function bindTreeFocus() {
-        const svg = document.querySelector('.tree-svg');
+        const svgs = Array.from(document.querySelectorAll('.tree-svg'));
         const buttons = document.querySelectorAll('.tree-focus-btn');
         const note = document.getElementById('tree-today-note');
-        if (!svg || !buttons.length || svg.dataset.treeBound) return;
-        svg.dataset.treeBound = '1';
+        if (!svgs.length || !buttons.length || document.documentElement.dataset.treeBound) return;
+        document.documentElement.dataset.treeBound = '1';
         const data = JSON.parse(document.getElementById('tree-today-data').textContent);
         const DIR_WORDS = { horiz: 'horizontal', vert: 'vertical', diag: 'diagonal' };
         function canon(l) { return data.canon[l] || l; }
@@ -703,7 +788,7 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
             + ' · ' + pair.planet.letter + ', ' + pair.planet.name + ', where ' + pair.day.planet + ' stands, flows ' + DIR_WORDS[md];
         }
         function clearTodayDim() {
-          svg.querySelectorAll('.tree-today-dim').forEach((el) => el.classList.remove('tree-today-dim'));
+          svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim').forEach((el) => el.classList.remove('tree-today-dim')));
         }
         function applyToday() {
           const pair = computeToday();
@@ -714,11 +799,13 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
             sefs.add(p.from);
             sefs.add(p.to);
           }
-          svg.querySelectorAll('.tree-card, .tree-letter, .tree-line').forEach((el) => {
-            el.classList.toggle('tree-today-dim', !letters.has(el.dataset.letter));
-          });
-          svg.querySelectorAll('.tree-sefirah').forEach((el) => {
-            el.classList.toggle('tree-today-dim', !sefs.has(el.dataset.name));
+          svgs.forEach((svg) => {
+            svg.querySelectorAll('.tree-card, .tree-letter, .tree-line').forEach((el) => {
+              el.classList.toggle('tree-today-dim', !letters.has(el.dataset.letter));
+            });
+            svg.querySelectorAll('.tree-sefirah').forEach((el) => {
+              el.classList.toggle('tree-today-dim', !sefs.has(el.dataset.name));
+            });
           });
           if (note) {
             note.textContent = todayNoteText(pair);
@@ -727,8 +814,10 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
         }
         function setFocus(dir) {
           clearTodayDim();
-          if (dir === 'all') svg.removeAttribute('data-focus');
-          else svg.setAttribute('data-focus', dir);
+          svgs.forEach((svg) => {
+            if (dir === 'all') svg.removeAttribute('data-focus');
+            else svg.setAttribute('data-focus', dir);
+          });
           if (dir === 'today') applyToday();
           else if (note) note.hidden = true;
           buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.focus === dir)));
@@ -813,7 +902,13 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
   .grad-stop-edge { stop-color: var(--tree-grad-edge); }
 </style>
 
-<style>
+<style is:global>
+  /* Unscoped on purpose: the mobile diagram is injected with
+     set:html, so its elements carry no scoped attribute — a
+     scoped rule would never reach them, and the mobile Tree
+     would render unstyled (black ground, black circles, thin
+     black lines, no dimming). Every rule here is .tree-*
+     prefixed, unique to this page, so nothing leaks. */
   /* The Tree of Life — the diagram is the centrepiece, full width:
      the record lives on the cards now, so there is no panel beside
      it. */
@@ -844,6 +939,9 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
     width: 100%;
     height: auto;
   }
+  /* The mobile diagram's wrapper — hidden on wide screens, where
+     the desktop diagram carries the page. */
+  .tree-svg-mobile-wrap { display: none; }
   .tree-ground { fill: var(--paper); }
   .tree-line { fill: none; stroke-width: 24; stroke-linecap: round; }
   .tree-line-diag { stroke: var(--tree-path-diag); }
@@ -941,6 +1039,10 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
     stroke-width: 5.25;
     filter: drop-shadow(0 12px 21px var(--tree-shadow));
   }
+  /* The mobile diagram's circles take their shading from the
+     mobile diagram's own gradient — a second id, so the two
+     diagrams never share one. */
+  .tree-circle-m { fill: url(#sefirahGradM); }
   .tree-circle-ring {
     fill: none;
     stroke: var(--ink-dim);
@@ -1062,5 +1164,19 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
   @media (max-width: 1023px) {
     .tree-card { display: none; }
     .tree-letter { display: block; }
+    /* The desktop diagram gives way to the mobile one, laid out
+       for a phone — the same Tree, about 1.8× larger on screen. */
+    .tree-svg-desktop { display: none; }
+    .tree-svg-mobile-wrap { display: block; }
+    /* The diagram's own padding tightens on a phone, so more of
+       the narrow width goes to the Tree itself: at 540px the
+       mobile diagram is 418 units wide on screen (was 386). */
+    .tree-diagram { padding: var(--space-2); }
+    /* The divine names grow on the mobile diagram only — 41px in
+       the viewBox, about 10.5px on a 540px phone (was 29 units,
+       about 4px, unreadable). 41 is the largest size that fits:
+       "YHWH Tzvaot" measures 277.1 units against the 283.4-unit
+       chord at its baseline. The desktop diagram keeps 29px. */
+    .tree-sefirah-divine { font-size: 41px; }
   }
 </style>
