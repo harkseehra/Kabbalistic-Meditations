@@ -319,6 +319,24 @@ function gatesNoteText(pair) {
   return text;
 }
 const TODAY_GATES_NOTE = gatesNoteText(TODAY_BUILD);
+
+// ---- All Gates ----
+// A seventh view: any of the 22 letters, picked from a picker
+// under the selector, opens into its gates — the letters of its
+// full name, from the site's own gates data. The picker is
+// server-rendered from GATES, in its order, with the card's
+// display name beside the glyph. The lighting and the note
+// follow the Today's Gates pattern exactly — the chosen
+// letter's gates stay lit with the sefirot they join, the rest
+// dims, and the note names the gates, the sefirot they bring,
+// and the closings the same loop rule finds (one source letter
+// here, not today's pair) — worked out in the focus script,
+// which carries the gates table in the JSON block below.
+const ALL_GATES_LETTERS = Object.keys(GATES).map((l) => ({
+  letter: l,
+  glyph: letterRecord(l).glyph,
+  display: DISPLAY[l],
+}));
 // The client's copy of the tables — one JSON block, read by the
 // focus script. The canon map is the site's own (mothers.js).
 const TODAY_DATA = {
@@ -635,7 +653,7 @@ function mobileTreeSvg() {
   <div class="tree-page">
     <h1>The Tree of Life</h1>
 
-    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples — or Today, for the day's two letters, or Today's Gates, for the gates of the day's two letters.</p>
+    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples — or Today, for the day's two letters, or Today's Gates, for the gates of the day's two letters, or All Gates, to pick any letter and see its gates.</p>
 
     <p>Da’at is drawn dashed: it is not counted among the ten sefirot.</p>
 
@@ -647,11 +665,25 @@ function mobileTreeSvg() {
       <button type="button" class="tree-focus-btn" data-focus="diag" aria-pressed="false">Diagonal</button>
       <button type="button" class="tree-focus-btn" data-focus="today" aria-pressed="false">Today</button>
       <button type="button" class="tree-focus-btn" data-focus="gates" aria-pressed="false">Today's Gates</button>
-      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the day's two letters · Today's Gates — the day's gates</span>
+      <button type="button" class="tree-focus-btn" data-focus="allgates" aria-pressed="false">All Gates</button>
+      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the day's two letters · Today's Gates — the day's gates · All Gates — any letter's gates</span>
     </div>
 
     <p class="tree-today-note" id="tree-today-note">{TODAY_NOTE}</p>
     <p class="tree-today-note tree-gates-note" id="tree-gates-note">{TODAY_GATES_NOTE}</p>
+
+    {/* All Gates — the letter picker, all 22 alphabets, shown only
+        when the All Gates view is chosen. HTML above the diagram,
+        so it works on desktop and mobile alike. */}
+    <div class="tree-allgates-picker" id="tree-allgates-picker" hidden>
+      {ALL_GATES_LETTERS.map((l) => (
+        <button type="button" class="tree-allgates-pick" data-letter={l.letter} aria-pressed="false">
+          <span class="tree-allgates-glyph">{l.glyph}</span>
+          <span class="tree-allgates-name">{l.display}</span>
+        </button>
+      ))}
+    </div>
+    <p class="tree-today-note tree-allgates-note" id="tree-allgates-note" hidden></p>
 
     <div class="tree-layout">
       <div class="tree-diagram">
@@ -780,13 +812,24 @@ function mobileTreeSvg() {
       // they join. Its note names the gates, the sefirot they
       // bring, and the closings: a sefirah reached by exactly one
       // lit path whose Hebrew name holds a letter of the same
-      // letter's gates other than the gate that led there. Guarded
+      // letter's gates other than the gate that led there. All
+      // Gates is a seventh view in the same system: any letter,
+      // picked from the picker under the selector, opens into its
+      // gates — the letters of its full name, from the same gates
+      // table — and only those gates, their paths and the sefirot
+      // they join stay lit. Until a letter is picked, the tree
+      // stays at full strength; the picked letter is remembered,
+      // so returning to All Gates shows it again. Guarded
       // against double binding (initial load and astro:page-load).
       function bindTreeFocus() {
         const svgs = Array.from(document.querySelectorAll('.tree-svg'));
         const buttons = document.querySelectorAll('.tree-focus-btn');
         const todayNote = document.getElementById('tree-today-note');
         const gatesNote = document.getElementById('tree-gates-note');
+        const allGatesNote = document.getElementById('tree-allgates-note');
+        const picker = document.getElementById('tree-allgates-picker');
+        const pickButtons = document.querySelectorAll('.tree-allgates-pick');
+        let allGatesLetter = null;
         if (!svgs.length || !buttons.length || document.documentElement.dataset.treeBound) return;
         document.documentElement.dataset.treeBound = '1';
         const data = JSON.parse(document.getElementById('tree-today-data').textContent);
@@ -873,7 +916,7 @@ function mobileTreeSvg() {
         // letters change daily, so no stylesheet rule can name
         // them. Same 0.15 as a direction focus.
         function clearDayDim() {
-          svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim, .tree-gates-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim')));
+          svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim, .tree-gates-dim, .tree-allgates-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim', 'tree-allgates-dim')));
         }
         function applyToday() {
           const pair = computeToday();
@@ -963,6 +1006,69 @@ function mobileTreeSvg() {
             gatesNote.hidden = false;
           }
         }
+        // All Gates: any letter, picked from the picker, opens
+        // into its gates — the letters of its full name, from the
+        // JSON block's gates table. The lighting and the note
+        // follow Today's Gates: the chosen letter's gates stay
+        // lit with the sefirot they join, the rest dims, and the
+        // note names the gates, the sefirot they bring, and the
+        // closings the same loop rule finds. The note says "The
+        // gates of ..." rather than "...'s gates" — He is a
+        // letter, and "He's gates" would read as a mistake.
+        function gatesOfLetter(src) {
+          const srcGates = data.gates[src];
+          const letters = [];
+          for (const g of srcGates) if (!letters.includes(g)) letters.push(g);
+          const sefirot = [];
+          for (const g of letters) {
+            const p = data.paths[g];
+            for (const s of [p.from, p.to]) if (!sefirot.includes(s)) sefirot.push(s);
+          }
+          const closings = [];
+          for (const g of srcGates) {
+            const p = data.paths[g];
+            for (const s of [p.from, p.to]) {
+              const incoming = letters.filter((l) => {
+                const q = data.paths[l];
+                return q.from === s || q.to === s;
+              });
+              if (incoming.length !== 1) continue;
+              for (const h of srcGates) {
+                if (h === g) continue;
+                if (!data.sefConsonants[s].includes(data.glyphs[h])) continue;
+                const text = s + ' holds ' + plainName(h);
+                if (!closings.includes(text)) closings.push(text);
+              }
+            }
+          }
+          return { gates: srcGates, letters, sefirot, closings };
+        }
+        function allGatesNoteText(src) {
+          const g = gatesOfLetter(src);
+          let text = 'The gates of ' + plainName(src) + ' — ' + g.gates.map(plainName).join(', ')
+            + ' — bringing ' + g.sefirot.join(', ');
+          if (g.closings.length) text += '. ' + g.closings.join('; ') + '.';
+          return text;
+        }
+        function applyAllGates() {
+          if (!allGatesLetter) return;
+          const g = gatesOfLetter(allGatesLetter);
+          const letters = new Set(g.letters);
+          const sefs = new Set(g.sefirot);
+          svgs.forEach((svg) => {
+            svg.querySelectorAll('.tree-card, .tree-letter, .tree-line').forEach((el) => {
+              el.classList.toggle('tree-allgates-dim', !letters.has(el.dataset.letter));
+            });
+            svg.querySelectorAll('.tree-sefirah').forEach((el) => {
+              el.classList.toggle('tree-allgates-dim', !sefs.has(el.dataset.name));
+            });
+          });
+          if (allGatesNote) {
+            allGatesNote.textContent = allGatesNoteText(allGatesLetter);
+            allGatesNote.hidden = false;
+          }
+          pickButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.letter === allGatesLetter)));
+        }
         function setFocus(dir) {
           clearDayDim();
           svgs.forEach((svg) => {
@@ -971,8 +1077,11 @@ function mobileTreeSvg() {
           });
           if (dir === 'today') applyToday();
           else if (dir === 'gates') applyGates();
+          else if (dir === 'allgates') applyAllGates();
           if (todayNote) todayNote.hidden = dir !== 'today';
           if (gatesNote) gatesNote.hidden = dir !== 'gates';
+          if (allGatesNote) allGatesNote.hidden = dir !== 'allgates' || !allGatesLetter;
+          if (picker) picker.hidden = dir !== 'allgates';
           buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.focus === dir)));
         }
         // The notes name the day's letters for the visitor's own
@@ -987,6 +1096,11 @@ function mobileTreeSvg() {
           gatesNote.textContent = gatesNoteText(computeToday());
           gatesNote.hidden = true;
         }
+        if (allGatesNote) allGatesNote.hidden = true;
+        pickButtons.forEach((b) => b.addEventListener('click', () => {
+          allGatesLetter = b.dataset.letter;
+          applyAllGates();
+        }));
         buttons.forEach((b) => b.addEventListener('click', () => setFocus(b.dataset.focus)));
       }
       bindTreeFocus();
@@ -1282,6 +1396,48 @@ function mobileTreeSvg() {
     font-size: var(--t-sm);
     color: var(--ink-dim);
   }
+  /* All Gates — the letter picker. Twenty-two buttons, glyph and
+     name, in the site's own button style; the picked one takes the
+     accent, as the pressed view button does. The glyph is the
+     scribal hand, as on the cards. The picker is hidden until the
+     All Gates view is chosen — the [hidden] rule must be explicit
+     here, because the flex display would otherwise override the
+     browser's own hidden styling. */
+  .tree-allgates-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+  .tree-allgates-picker[hidden] { display: none; }
+  .tree-allgates-pick {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-sans);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    padding: var(--space-1) var(--space-3);
+    cursor: pointer;
+    transition: background var(--ease-out), color var(--ease-out), border-color var(--ease-out);
+  }
+  .tree-allgates-pick:hover {
+    border-color: var(--accent);
+  }
+  .tree-allgates-pick[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .tree-allgates-glyph {
+    font-family: "Stam Ashkenaz CLM", "Frank Ruhl Libre", serif;
+    font-size: 22px;
+    line-height: 1;
+  }
   /* A focused direction stays at full strength; everything else
      dims and steps back. The transition is the site's own ease. */
   .tree-card, .tree-letter, .tree-line, .tree-sefirah {
@@ -1305,7 +1461,7 @@ function mobileTreeSvg() {
      with the direction each one flows in (Today) or the gates
      they open into (Today's Gates). They belong to their views,
      so they are hidden until that view is chosen. */
-  .tree-today-note, .tree-gates-note {
+  .tree-today-note, .tree-gates-note, .tree-allgates-note {
     font-size: var(--t-sm);
     color: var(--ink-dim);
     margin-top: var(--space-2);
@@ -1313,7 +1469,7 @@ function mobileTreeSvg() {
   /* Today and Today's Gates dim by a class the script sets — the
      letters change daily, so no stylesheet rule can name them.
      Same 0.15 as a direction focus, on the same ease. */
-  .tree-svg .tree-today-dim, .tree-svg .tree-gates-dim {
+  .tree-svg .tree-today-dim, .tree-svg .tree-gates-dim, .tree-svg .tree-allgates-dim {
     opacity: 0.15;
   }
   /* Narrow viewports — the simple diagram: the cards give way to
