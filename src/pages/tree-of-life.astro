@@ -4,7 +4,7 @@ import { PRAYER_ROWS } from '../lib/prayer.js';
 import { LETTERS, DOUBLES } from '../lib/transits.js';
 import { letterRecord, shapeSVG, shapeCaption, letterFromGlyph } from '../lib/letters.js';
 import { SHAPES_3D, SHAPE_3D_CAPTION } from '../lib/shapes3d.js';
-import { DISPLAY, GLYPH, motherPills } from '../lib/mothers.js';
+import { DISPLAY, GLYPH, motherPills, motherTint, motherText } from '../lib/mothers.js';
 
 const base = import.meta.env.BASE_URL;
 
@@ -31,56 +31,65 @@ const SEFIROT = PRAYER_ROWS.filter((r) => r.cls.startsWith('Sefirah')).map((r) =
 }));
 
 // Node positions, from the reference diagram (the Tree of Life image
-// used as review material), scaled ×2 into a 1000×2040 viewBox.
-// Da'at sits between Binah/Chakhmah and Gevurah/Chesed, as drawn.
+// used as review material), laid out on an 1800×3860 viewBox so the
+// letter cards have room. Da'at sits where the two shallow diagonals
+// cross — Binah–Chesed and Chakhmah–Gevurah meet at (900, 1175),
+// exactly Da'at's centre, as drawn. The middle pillar runs straight
+// through Keter, Da'at, Tiferet, Yesod and Malkhut.
 const NODES = {
-  Keter: { x: 500, y: 284 },
-  Binah: { x: 148, y: 486 },
-  Chakhmah: { x: 852, y: 486 },
-  Daat: { x: 500, y: 660 },
-  Gevurah: { x: 150, y: 892 },
-  Chesed: { x: 852, y: 892 },
-  Tiferet: { x: 500, y: 1094 },
-  Hod: { x: 150, y: 1296 },
-  Netzach: { x: 850, y: 1298 },
-  Yesod: { x: 500, y: 1500 },
-  Malkhut: { x: 500, y: 1906 },
+  Keter: { x: 900, y: 250 },
+  Binah: { x: 200, y: 650 },
+  Chakhmah: { x: 1600, y: 650 },
+  Daat: { x: 900, y: 1175 },
+  Gevurah: { x: 200, y: 1700 },
+  Chesed: { x: 1600, y: 1700 },
+  Tiferet: { x: 900, y: 2000 },
+  Hod: { x: 200, y: 2600 },
+  Netzach: { x: 1600, y: 2600 },
+  Yesod: { x: 900, y: 3050 },
+  Malkhut: { x: 900, y: 3700 },
 };
 const RADIUS = 120;
 const DAAT_RADIUS = 100;
 
 // The 22 paths, transcribed from the reference diagram — the letter
-// on each path, and the two sefirot it joins. The two shallow
-// diagonals pass through Da'at (Binah–Chesed, Chakhmah–Gevurah);
-// the two steep diagonals join Binah and Chakhmah to Tiferet.
-// `t` is where the letter sits along its path: the letters on the
-// paths through Da'at sit before Da'at, not on it.
+// on each path, and the two sefirot it joins. The topology is the
+// diagram's own; `t` is where the letter's card sits along its path.
+// Most sit at the midpoint; the crowded ones are shifted along their
+// own path until no card touches another card, a circle, or a path
+// that is not its own — checked by script, not by eye:
+// Dalet sits below the shallow diagonals' crossing and above Alef;
+// Kuf and Zayin sit before Da'at; Ayin and Tet sit before the
+// crossing with the shallow diagonals; Gimel and Bet sit low on
+// their verticals, clear of Ayin and Tet; Resh sits between Tiferet
+// and Mem.
 const PATHS = [
-  { letter: 'He', from: 'Keter', to: 'Chakhmah', kind: 'diag' },
-  { letter: 'Vav', from: 'Keter', to: 'Binah', kind: 'diag' },
-  { letter: 'Dalet', from: 'Keter', to: 'Tiferet', kind: 'vert', t: 0.267 },
-  { letter: 'Shin', from: 'Binah', to: 'Chakhmah', kind: 'horiz', t: 0.585 },
-  { letter: 'Gimel', from: 'Binah', to: 'Gevurah', kind: 'vert' },
-  { letter: 'Kuf', from: 'Binah', to: 'Chesed', kind: 'diag', t: 0.3 },
-  { letter: 'Ayin', from: 'Binah', to: 'Tiferet', kind: 'diag', t: 0.3 },
-  { letter: 'Bet', from: 'Chakhmah', to: 'Chesed', kind: 'vert' },
-  { letter: 'Zayin', from: 'Chakhmah', to: 'Gevurah', kind: 'diag', t: 0.3 },
-  { letter: 'Tet', from: 'Chakhmah', to: 'Tiferet', kind: 'diag', t: 0.3 },
-  { letter: 'Alef', from: 'Gevurah', to: 'Chesed', kind: 'horiz' },
-  { letter: 'Tzadi', from: 'Gevurah', to: 'Tiferet', kind: 'diag' },
-  { letter: 'Peh', from: 'Gevurah', to: 'Hod', kind: 'vert' },
-  { letter: 'Chet', from: 'Chesed', to: 'Tiferet', kind: 'diag' },
-  { letter: 'Kaf', from: 'Chesed', to: 'Netzach', kind: 'vert' },
-  { letter: 'Yud', from: 'Tiferet', to: 'Netzach', kind: 'diag' },
-  { letter: 'Samekh', from: 'Tiferet', to: 'Hod', kind: 'diag' },
-  { letter: 'Resh', from: 'Tiferet', to: 'Yesod', kind: 'vert', t: 0.55 },
-  { letter: 'Mem', from: 'Netzach', to: 'Hod', kind: 'horiz', t: 0.37 },
-  { letter: 'Nun', from: 'Netzach', to: 'Yesod', kind: 'diag' },
-  { letter: 'Lamed', from: 'Hod', to: 'Yesod', kind: 'diag' },
-  { letter: 'Tav', from: 'Yesod', to: 'Malkhut', kind: 'vert' },
+  { letter: 'He', from: 'Keter', to: 'Chakhmah', kind: 'diag', t: 0.5 },
+  { letter: 'Vav', from: 'Keter', to: 'Binah', kind: 'diag', t: 0.5 },
+  { letter: 'Dalet', from: 'Keter', to: 'Tiferet', kind: 'vert', t: 0.678 },
+  { letter: 'Shin', from: 'Binah', to: 'Chakhmah', kind: 'horiz', t: 0.5 },
+  { letter: 'Gimel', from: 'Binah', to: 'Gevurah', kind: 'vert', t: 0.75 },
+  { letter: 'Kuf', from: 'Binah', to: 'Chesed', kind: 'diag', t: 0.28 },
+  { letter: 'Ayin', from: 'Binah', to: 'Tiferet', kind: 'diag', t: 0.4 },
+  { letter: 'Bet', from: 'Chakhmah', to: 'Chesed', kind: 'vert', t: 0.75 },
+  { letter: 'Zayin', from: 'Chakhmah', to: 'Gevurah', kind: 'diag', t: 0.28 },
+  { letter: 'Tet', from: 'Chakhmah', to: 'Tiferet', kind: 'diag', t: 0.4 },
+  { letter: 'Alef', from: 'Gevurah', to: 'Chesed', kind: 'horiz', t: 0.5 },
+  { letter: 'Tzadi', from: 'Gevurah', to: 'Tiferet', kind: 'diag', t: 0.5 },
+  { letter: 'Peh', from: 'Gevurah', to: 'Hod', kind: 'vert', t: 0.5 },
+  { letter: 'Chet', from: 'Chesed', to: 'Tiferet', kind: 'diag', t: 0.5 },
+  { letter: 'Kaf', from: 'Chesed', to: 'Netzach', kind: 'vert', t: 0.5 },
+  { letter: 'Yud', from: 'Tiferet', to: 'Netzach', kind: 'diag', t: 0.5 },
+  { letter: 'Samekh', from: 'Tiferet', to: 'Hod', kind: 'diag', t: 0.5 },
+  { letter: 'Resh', from: 'Tiferet', to: 'Yesod', kind: 'vert', t: 0.29 },
+  { letter: 'Mem', from: 'Netzach', to: 'Hod', kind: 'horiz', t: 0.5 },
+  { letter: 'Nun', from: 'Netzach', to: 'Yesod', kind: 'diag', t: 0.5 },
+  { letter: 'Lamed', from: 'Hod', to: 'Yesod', kind: 'diag', t: 0.5 },
+  { letter: 'Tav', from: 'Yesod', to: 'Malkhut', kind: 'vert', t: 0.5 },
 ];
 
-// The prayer row of each letter, for its verse in the panel.
+// The prayer row of each letter, for its verse in the panel and on
+// the doubles' cards.
 const LETTER_ROW = {};
 for (const r of PRAYER_ROWS) {
   const l = letterFromGlyph(r.hebrew);
@@ -181,19 +190,128 @@ const TREE_DATA = {
     pointed: 'דַּעַת',
   },
 };
+
+// ---- The letter cards, drawn on the diagram itself ----
+// A card is 320×230 — wide, like the boxes in the author's sketch,
+// so a fact fits on one line. Every fact line is measured against
+// the real fonts: the value column is 190 units wide in Baskervville
+// 14.5, which holds 28 characters; only one value on the whole tree
+// runs longer ("Twelfth month — Marcheshwan", 29), and it wraps.
+// The verse is set full-width in italic and fits on one line.
+const RECT_W = 320;
+const RECT_H = 230;
+const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth'];
+
+// The signs each mother holds, wrapped by hand — the lists are
+// fixed, and the wraps are checked against the value column.
+const SIGNS_LINES = {
+  Alef: ['Aries, Gemini, Libra, Pisces'],
+  Mem: ['Cancer, Virgo, Libra,', 'Scorpio, Sagittarius,', 'Capricorn'],
+  Shin: ['Gemini, Cancer, Leo,', 'Scorpio, Capricorn'],
+};
+
+function wrapText(text, maxChars) {
+  const words = text.split(' ');
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    const t = cur ? cur + ' ' + w : w;
+    if (t.length <= maxChars) cur = t;
+    else {
+      if (cur) lines.push(cur);
+      cur = w;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+// The card's fact lines, as the sketch has them: a simple carries
+// its parent, its organ and sense, its sign with the English dates,
+// and its month — Hebrew month, with the ordinal, the English dates
+// beside it on the sign line. A double carries its planet, its day,
+// its face gate, and its prayer verse. A mother carries its element,
+// its place, and the signs it holds. Every line is labelled, so the
+// category is never guessed at. The block is centred between the
+// rule under the header and the foot of the card.
+function rectLines(letter) {
+  const rec = letterRecord(letter);
+  const rows = [];
+  if (rec.group === 'simple') {
+    const idx = LETTERS.findIndex((l) => l.name === letter);
+    rows.push({ label: 'PARENT', value: rec.planet + '’s child' });
+    rows.push({ label: 'ORGAN · SENSE', value: rec.organ + ' · ' + rec.sense });
+    rows.push({ label: 'SIGN', value: rec.sign + ' — ' + rec.dates });
+    rows.push({ label: 'MONTH', value: ORDINALS[idx] + ' month — ' + rec.month });
+  } else if (rec.group === 'double') {
+    rows.push({ label: 'PLANET', value: rec.planet });
+    rows.push({ label: 'DAY', value: rec.day });
+    rows.push({ label: 'FACE GATE', value: rec.gate });
+    const row = LETTER_ROW[letter];
+    if (row) rows.push({ verse: wrapText(row.act, 44) });
+  } else {
+    rows.push({ label: 'ELEMENT', value: rec.element });
+    rows.push({ label: 'PLACE', value: rec.place });
+    rows.push({ label: 'SIGNS', value: SIGNS_LINES[letter] });
+  }
+  const flat = [];
+  for (const r of rows) {
+    if (r.verse) {
+      for (const v of r.verse) flat.push({ verse: v });
+    } else if (Array.isArray(r.value)) {
+      r.value.forEach((v, i) => flat.push(i === 0 ? { label: r.label, value: v } : { value: v, cont: true }));
+    } else if (r.value.length > 28) {
+      wrapText(r.value, 27).forEach((v, i) => flat.push(i === 0 ? { label: r.label, value: v } : { value: v, cont: true }));
+    } else {
+      flat.push({ label: r.label, value: r.value });
+    }
+  }
+  const n = flat.length;
+  const top = 96 + (128 - ((n - 1) * 24 + 15)) / 2 + 11;
+  flat.forEach((ln, i) => {
+    ln.y = Math.round(top + i * 24);
+  });
+  return flat;
+}
+
+function rectGeom(p) {
+  const a = NODES[p.from];
+  const b = NODES[p.to];
+  const t = p.t ?? 0.5;
+  const cx = a.x + (b.x - a.x) * t;
+  const cy = a.y + (b.y - a.y) * t;
+  return { cx, cy, x: cx - RECT_W / 2, y: cy - RECT_H / 2 };
+}
+
+const TREE_CARDS = PATHS.map((p) => {
+  const rec = letterRecord(p.letter);
+  const g = rectGeom(p);
+  return {
+    letter: p.letter,
+    ...g,
+    tint: motherTint(p.letter),
+    glyph: rec.glyph,
+    display: DISPLAY[p.letter],
+    pointed: rec.pointed,
+    gematria: rec.gematria,
+    mother: motherText(p.letter),
+    lines: rectLines(p.letter),
+  };
+});
+const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
 ---
 
 <BaseLayout title="Tree of Life">
   <div class="tree-page">
     <h1>The Tree of Life</h1>
 
-    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. Choose a letter on a path, or a sefirah, and its record opens beside the tree: its mother, its planet and day, its sign and month, its sense and organ, its face gate, and its gates.</p>
+    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. Every letter carries its major record on its own card, on the diagram itself: its mother, its planet and day, its sign and month, its sense and organ, its face gate. Choose a letter on a path, or a sefirah, and the full record opens beside the tree.</p>
 
     <p>Da’at is drawn dashed: it is not counted among the ten sefirot.</p>
 
     <div class="tree-layout">
       <div class="tree-diagram">
-        <svg class="tree-svg" viewBox="0 0 1000 2040" role="img" aria-label="The Tree of Life: ten sefirot joined by twenty-two paths, one for each Hebrew letter">
+        <svg class="tree-svg" viewBox="0 0 1800 3860" role="img" aria-label="The Tree of Life: ten sefirot joined by twenty-two paths, one for each Hebrew letter">
           {/* Soft radial shading for the sefirot — a highlight at the
               top, deeper at the edge — so the circles read as orbs,
               not flat discs. Colours come from the theme tokens. */}
@@ -203,34 +321,56 @@ const TREE_DATA = {
               <stop offset="55%" class="grad-stop-mid" />
               <stop offset="100%" class="grad-stop-edge" />
             </radialGradient>
+            {/* Paper grain for the parchment ground — a whisper of
+                noise, so the page reads as old paper, not flat colour. */}
+            <filter id="paperGrain" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch" />
+              <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0" />
+            </filter>
           </defs>
-          {/* The three pillars, behind the paths — Severity left, Mildness middle, Mercy right. */}
-          <g aria-hidden="true">
-            <rect x="28" y="150" width="240" height="1890" rx="8" class="pillar pillar-severity" />
-            <rect x="380" y="150" width="240" height="1890" rx="8" class="pillar pillar-mildness" />
-            <rect x="732" y="150" width="240" height="1890" rx="8" class="pillar pillar-mercy" />
-          </g>
-          {/* The 22 paths, each with its letter. The lines run centre to
-              centre; the circles drawn after them cover the ends. */}
+          {/* Parchment ground, with its grain. */}
+          <rect x="0" y="0" width="1800" height="3860" class="tree-ground" />
+          <rect x="0" y="0" width="1800" height="3860" filter="url(#paperGrain)" class="tree-grain" aria-hidden="true" />
+          {/* The 22 paths, each with its letter's card. The lines run
+              centre to centre; the circles and cards drawn after them
+              cover the ends, so each line reads as joining the two
+              things it joins. */}
           {PATHS.map((p) => {
             const a = NODES[p.from];
             const b = NODES[p.to];
-            const t = p.t ?? 0.5;
-            const mx = a.x + (b.x - a.x) * t;
-            const my = a.y + (b.y - a.y) * t;
+            const c = CARD_BY_LETTER[p.letter];
             return (
               <g
                 class="tree-path"
                 data-key={'letter:' + p.letter}
                 tabindex="0"
                 role="button"
-                aria-label={DISPLAY[p.letter] + ' — ' + p.from + ' to ' + p.to}
+                aria-label={c.display + ' — ' + p.from + ' to ' + p.to + '; ' + c.mother}
               >
                 <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class={'tree-line tree-line-' + p.kind} />
                 <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="tree-hit" />
-                <text x={mx} y={my} class="tree-letter" text-anchor="middle" dominant-baseline="central">
-                  {GLYPH[p.letter]}
-                </text>
+                <g class="tree-card">
+                  <rect x={c.x} y={c.y} width={RECT_W} height={RECT_H} rx="10" class="tree-card-box" />
+                  <rect x={c.x + 2} y={c.y + 2} width={RECT_W - 4} height="8" rx="6" class={'tree-card-bar tree-tint-' + c.tint} />
+                  <text x={c.x + 22} y={c.y + 66} class="tree-card-glyph">{c.glyph}</text>
+                  <text x={c.x + 70} y={c.y + 50} class="tree-card-name">{c.display}</text>
+                  <text x={c.x + 70} y={c.y + 74} class="tree-card-pointed">{c.pointed}</text>
+                  <circle cx={c.x + 282} cy={c.y + 52} r="23" class="tree-card-seal" />
+                  <text x={c.x + 282} y={c.y + 59} class="tree-card-seal-num" text-anchor="middle">{c.gematria}</text>
+                  <line x1={c.x + 16} y1={c.y + 92} x2={c.x + 304} y2={c.y + 92} class="tree-card-rule" />
+                  {c.lines.map((ln) =>
+                    ln.verse ? (
+                      <text x={c.x + 16} y={c.y + ln.y} class="tree-card-verse">“{ln.verse}”</text>
+                    ) : ln.label ? (
+                      <text x={c.x + 16} y={c.y + ln.y} class="tree-card-fact">
+                        <tspan class="tree-card-label" x={c.x + 104} text-anchor="end">{ln.label}</tspan>
+                        <tspan x={c.x + 114}>{ln.value}</tspan>
+                      </text>
+                    ) : (
+                      <text x={c.x + 114} y={c.y + ln.y} class="tree-card-fact">{ln.value}</text>
+                    ),
+                  )}
+                </g>
               </g>
             );
           })}
@@ -239,7 +379,7 @@ const TREE_DATA = {
             <circle cx={NODES.Daat.x} cy={NODES.Daat.y} r={DAAT_RADIUS} class="tree-circle tree-circle-daat" />
             <circle cx={NODES.Daat.x} cy={NODES.Daat.y} r={DAAT_RADIUS - 10} class="tree-circle-ring" />
             <text x={NODES.Daat.x} y={NODES.Daat.y - 18} class="tree-sefirah-name" text-anchor="middle">Da’at</text>
-            <text x={NODES.Daat.x} y={NODES.Daat.y + 44} class="tree-sefirah-heb" text-anchor="middle">דַּעַת</text>
+            <text x={NODES.Daat.x} y={NODES.Daat.y + 32} class="tree-sefirah-heb" text-anchor="middle">דַּעַת</text>
           </g>
           {/* The ten sefirot. */}
           {SEFIROT.map((s) => {
@@ -255,7 +395,10 @@ const TREE_DATA = {
                 <circle cx={n.x} cy={n.y} r={RADIUS} class="tree-circle" />
                 <circle cx={n.x} cy={n.y} r={RADIUS - 12} class="tree-circle-ring" />
                 <text x={n.x} y={n.y - 18} class="tree-sefirah-name" text-anchor="middle">{s.name}</text>
-                <text x={n.x} y={n.y + 44} class="tree-sefirah-heb" text-anchor="middle">{s.pointed}</text>
+                <text x={n.x} y={n.y + 32} class="tree-sefirah-heb" text-anchor="middle">{s.pointed}</text>
+                {s.divine ? (
+                  <text x={n.x} y={n.y + 74} class="tree-sefirah-divine" text-anchor="middle">{s.divine.name}</text>
+                ) : null}
               </g>
             );
           })}
@@ -265,7 +408,7 @@ const TREE_DATA = {
           <span><strong>Mildness</strong> — the middle pillar</span>
           <span><strong>Mercy</strong> — the right pillar</span>
         </div>
-        <p class="tree-legend">The paths are coloured as drawn: green the diagonals, red the horizontals, blue the verticals.</p>
+        <p class="tree-legend">The paths are coloured as drawn: green the diagonals, red the horizontals, blue the verticals. The bar at the top of each card is the letter’s mother — red Shin, green Alef, blue Mem, bronze its own dimension.</p>
       </div>
 
       <aside class="tree-panel" id="tree-panel" aria-live="polite">
@@ -275,7 +418,7 @@ const TREE_DATA = {
       </aside>
     </div>
 
-    <p class="note"><strong>Sources.</strong> The path letters follow the Tree of Life diagram as drawn — which letter joins which two sefirot is read off the diagram itself. Letters and their correspondences follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. Mothers: chapter 3. Doubles, their planets, days, face gates and foundations: chapter 4, the week beginning on Sunday. Simples, their signs, senses and organs: chapter 5. The Hebrew months are the ones stated on the codex. The gates are drawn from the letters' full names as pointed on the prayer page. The locked letters — Vav, Mem and Nun, each its own dimension — are this page's own statement. The divine names of the sefirot follow the researched day→sefirah→name map (Sha'arei Orah); Keter, Chakhmah and Binah carry none there, and none is given here. The mothers are the author's own definitions, set out on the Three Mothers page.</p>
+    <p class="note"><strong>Sources.</strong> The path letters follow the Tree of Life diagram as drawn — which letter joins which two sefirot is read off the diagram itself. Letters and their correspondences follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. Mothers: chapter 3. Doubles, their planets, days, face gates and foundations: chapter 4, the week beginning on Sunday. Simples, their signs, senses and organs: chapter 5. The Hebrew months are the ones stated on the codex. The gates are drawn from the letters' full names as pointed on the prayer page. The locked letters — Vav, Mem and Nun, each its own dimension — are this page's own statement. The divine names of the sefirot follow the researched day→sefirah→name map (Sha'arei Orah); Keter, Chakhmah and Binah carry none there, and none is given here. The mothers are the author's own definitions, set out on the Three Mothers page. The Hebrew on this page is set in the Torah's scribal hand — Stam Ashkenaz CLM for the letters, Taamey Frank CLM for the pointed names (Culmus, GPL v2 with the font-embedding exception).</p>
 
     <script type="application/json" id="tree-data" set:html={JSON.stringify(TREE_DATA)} />
 
@@ -385,31 +528,84 @@ const TREE_DATA = {
 </BaseLayout>
 
 <style is:global>
+  /* Torah-script Hebrew, for this page only — Culmus, GPL v2 with
+     the font-embedding exception. Stam Ashkenaz CLM is the Ashkenazi
+     scribal hand (Ktav Stam) for the single unpointed glyphs; Taamey
+     Frank CLM is the pointed Tanakh face for the pointed names. Both
+     are subset to the Hebrew block and embedded here, following the
+     Redaction 10 precedent in tokens.css. A true Stam face carries
+     no vowel points — the Torah scroll has none — so the pointed
+     names take Taamey Frank, the closest free face that keeps the
+     nikkud. */
+  @font-face {
+    font-family: "Stam Ashkenaz CLM";
+    src: url(data:font/woff2;base64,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) format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+05D0-05EA;
+  }
+  @font-face {
+    font-family: "Taamey Frank CLM";
+    src: url(data:font/woff2;base64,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) format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0020, U+0590-05FF;
+  }
   /* The Tree is the centrepiece, wider than the standard page
      column — the rule only matches while this page is in main, so
      no other page is widened. */
   main:has(> .tree-page) {
-    max-width: 1440px;
+    max-width: 1680px;
   }
-  /* Tree-only theme tokens: path colours, the sefirah shading and
-     the circle shadow — a little more contrast in both themes. */
+  /* This page's Hebrew is the Torah's hand, not the site default. */
+  .tree-page {
+    --font-hebrew: "Taamey Frank CLM", "Frank Ruhl Libre", "Noto Serif Hebrew", "David Libre", serif;
+  }
+  /* Tree-only theme tokens: a vintage page, not a flat diagram.
+     Day is old paper and bronze, with deep jewel colours for the
+     paths and the mothers; night is royal ink and gold. Nothing
+     pastel anywhere — the look never costs the reading. */
   :root {
-    --tree-path-diag: #4e8a3f;
-    --tree-path-horiz: #c05a5a;
-    --tree-path-vert: #5a7cc0;
-    --tree-grad-hi: #ffffff;
-    --tree-grad-mid: #f4efe4;
-    --tree-grad-edge: #ddd5c2;
-    --tree-shadow: rgba(28, 30, 38, 0.22);
+    --tree-path-diag: #2f5d33;
+    --tree-path-horiz: #8c2f2f;
+    --tree-path-vert: #2e3a6e;
+    --tree-grad-hi: #fffdf4;
+    --tree-grad-mid: #f3ead2;
+    --tree-grad-edge: #e0d3b4;
+    --tree-shadow: rgba(42, 32, 21, 0.25);
+    --tree-ground: #f6eeda;
+    --tree-card: #fcf6e6;
+    --tree-card-border: #8a6d3b;
+    --tree-card-ink: #2a2015;
+    --tree-glyph: #8c2f2f;
+    --tree-gold: #8a6d3b;
+    --tree-tint-shin: #8c2f2f;
+    --tree-tint-alef: #2f5d33;
+    --tree-tint-mem: #2e3a6e;
+    --tree-tint-own: #8a6d3b;
+    --tree-panel-bg: #fbf4e2;
   }
   [data-theme="night"] {
-    --tree-path-diag: #9ed48a;
-    --tree-path-horiz: #f0a8a8;
-    --tree-path-vert: #a9c2f5;
-    --tree-grad-hi: #2c3766;
-    --tree-grad-mid: #1d2547;
-    --tree-grad-edge: #121838;
+    --tree-path-diag: #7fbf7a;
+    --tree-path-horiz: #e08a8a;
+    --tree-path-vert: #93a8e8;
+    --tree-grad-hi: #2e3a66;
+    --tree-grad-mid: #1e2748;
+    --tree-grad-edge: #131a36;
     --tree-shadow: rgba(0, 0, 0, 0.55);
+    --tree-ground: #101736;
+    --tree-card: #1b2342;
+    --tree-card-border: #c9a227;
+    --tree-card-ink: #f2ead8;
+    --tree-glyph: #d9b84a;
+    --tree-gold: #c9a227;
+    --tree-tint-shin: #d96a6a;
+    --tree-tint-alef: #7fbf7a;
+    --tree-tint-mem: #93a8e8;
+    --tree-tint-own: #c9a227;
+    --tree-panel-bg: #171e42;
   }
   /* The sefirah shading — a soft radial highlight, not flat grey. */
   .grad-stop-hi { stop-color: var(--tree-grad-hi); }
@@ -430,15 +626,19 @@ const TREE_DATA = {
   @media (max-width: 1023px) {
     .tree-layout { grid-template-columns: 1fr; }
   }
+  .tree-diagram {
+    background: var(--tree-ground);
+    border: 1px solid var(--tree-card-border);
+    border-radius: var(--radius-card);
+    padding: var(--space-4);
+  }
   .tree-svg {
     display: block;
     width: 100%;
     height: auto;
   }
-  .pillar { fill: var(--rule); }
-  .pillar-severity { opacity: 0.35; }
-  .pillar-mildness { opacity: 0.22; }
-  .pillar-mercy { opacity: 0.35; }
+  .tree-ground { fill: var(--tree-ground); }
+  .tree-grain { pointer-events: none; }
   .tree-line { fill: none; stroke-width: 16; stroke-linecap: round; }
   .tree-line-diag { stroke: var(--tree-path-diag); }
   .tree-line-horiz { stroke: var(--tree-path-horiz); }
@@ -451,24 +651,86 @@ const TREE_DATA = {
   }
   .tree-path, .tree-node { cursor: pointer; outline: none; }
   .tree-path:hover .tree-line, .tree-path:focus-visible .tree-line { stroke-width: 20; }
-  .tree-letter {
+  /* The letter card: aged paper, a bronze frame, and the mother's
+     colour as the bar along the top — red Shin, green Alef, blue
+     Mem, bronze its own dimension. The letter itself is rubricated,
+     in the scribal hand, as an illuminated initial. */
+  .tree-card-box {
+    fill: var(--tree-card);
+    stroke: var(--tree-card-border);
+    stroke-width: 2;
+  }
+  .tree-path:hover .tree-card-box, .tree-path:focus-visible .tree-card-box {
+    stroke-width: 3.5;
+  }
+  .tree-path:focus-visible .tree-card-box { stroke: var(--accent); }
+  .tree-card-bar { }
+  .tree-tint-shin { fill: var(--tree-tint-shin); }
+  .tree-tint-alef { fill: var(--tree-tint-alef); }
+  .tree-tint-mem { fill: var(--tree-tint-mem); }
+  .tree-tint-own { fill: var(--tree-tint-own); }
+  .tree-card-glyph {
+    font-family: "Stam Ashkenaz CLM", "Frank Ruhl Libre", serif;
+    font-size: 54px;
+    fill: var(--tree-glyph);
+  }
+  .tree-card-name {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 700;
+    fill: var(--tree-card-ink);
+  }
+  .tree-card-pointed {
     font-family: var(--font-hebrew);
-    font-size: 84px;
-    fill: var(--hebrew-color);
-    stroke: var(--paper);
-    stroke-width: 12px;
-    paint-order: stroke;
-    letter-spacing: 0;
+    font-size: 17px;
+    fill: var(--tree-card-ink);
+  }
+  .tree-card-seal {
+    fill: var(--tree-ground);
+    stroke: var(--tree-card-border);
+    stroke-width: 1.5;
+  }
+  .tree-card-seal-num {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 700;
+    fill: var(--tree-card-ink);
+  }
+  .tree-card-rule {
+    stroke: var(--tree-card-border);
+    stroke-width: 1;
+    opacity: 0.6;
+  }
+  /* Every fact carries its label, in the rubricated colour — the
+     category is unmistakable from the value at a glance, and no
+     bare value stands without its label. */
+  .tree-card-label {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    fill: var(--tree-glyph);
+  }
+  .tree-card-value {
+    font-family: var(--font-serif);
+    font-size: 14.5px;
+    fill: var(--tree-card-ink);
+  }
+  .tree-card-verse {
+    font-family: var(--font-serif);
+    font-size: 14px;
+    font-style: italic;
+    fill: var(--tree-card-ink);
   }
   .tree-circle {
     fill: url(#sefirahGrad);
-    stroke: var(--ink);
+    stroke: var(--tree-card-border);
     stroke-width: 3.5;
     filter: drop-shadow(0 8px 14px var(--tree-shadow));
   }
   .tree-circle-ring {
     fill: none;
-    stroke: var(--rule);
+    stroke: var(--tree-card-border);
     stroke-width: 1.5;
     opacity: 0.7;
   }
@@ -480,13 +742,18 @@ const TREE_DATA = {
     font-family: var(--font-serif);
     font-size: 40px;
     font-weight: 600;
-    fill: var(--ink);
+    fill: var(--tree-card-ink);
   }
   .tree-sefirah-heb {
     font-family: var(--font-hebrew);
-    font-size: 54px;
+    font-size: 48px;
     fill: var(--hebrew-color);
     letter-spacing: 0;
+  }
+  .tree-sefirah-divine {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    fill: var(--tree-gold);
   }
   .tree-pillars {
     display: flex;
@@ -507,9 +774,9 @@ const TREE_DATA = {
     top: 96px;
     max-height: calc(100vh - 120px);
     overflow-y: auto;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--tree-card-border);
     border-radius: var(--radius-card);
-    background: var(--paper-raised);
+    background: var(--tree-panel-bg);
     padding: var(--space-4);
   }
   @media (max-width: 1023px) {
