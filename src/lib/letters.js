@@ -126,8 +126,8 @@ export function letterFromGlyph(glyph) {
 // Foundations of the seven doubles, Sefer Yetzirah chapter 4,
 // as stated on the codex.
 export const FOUNDATIONS = {
-  Bet: 'Life', Gimel: 'Peace', Dalet: 'Wisdom', Kaf: 'Grace',
-  Peh: 'Beauty', Resh: 'Fertility', Tav: 'Sovereignty',
+  Bet: 'Life', Gimel: 'Peace', Dalet: 'Wisdom', Kaf: 'Wealth',
+  Peh: 'Beauty', Resh: 'Fertility', Tav: 'Dominion',
 };
 
 // Hebrew months of the twelve signs, as stated on the codex.

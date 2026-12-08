@@ -9,13 +9,13 @@ export const LETTERS = [
   { glyph: 'ז', name: 'Zayin', pointed: 'זַיִן', translit: 'ZAH-yin', sign: 'Gemini', start: [5, 21], end: [6, 20], organ: 'right leg', sense: 'smelling', note: 'What you catch on the air before you see it.', element: 'air', mother: 'Alef', planet: 'Mercury' },
   { glyph: 'ח', name: 'Chet', pointed: 'חֵית', translit: 'KHET', sign: 'Cancer', start: [6, 21], end: [7, 22], organ: 'left leg', sense: 'talking', note: 'What you say, and what it makes real.', element: 'water', mother: 'Mem', planet: 'Moon' },
   { glyph: 'ט', name: 'Tet', pointed: 'טֵית', translit: 'TET', sign: 'Leo', start: [7, 23], end: [8, 22], organ: 'right kidney', sense: 'eating', note: 'What you take in, and what it becomes in you.', element: 'fire', mother: 'Shin', planet: 'Sun' },
-  { glyph: 'י', name: 'Yud', pointed: 'יוֹד', translit: 'YOD', sign: 'Virgo', start: [8, 23], end: [9, 22], organ: 'left kidney', sense: 'sex', note: 'What joins two, and what it makes.', element: 'earth', mother: 'Mem', planet: 'Mercury' },
+  { glyph: 'י', name: 'Yud', pointed: 'יוּד', translit: 'YOD', sign: 'Virgo', start: [8, 23], end: [9, 22], organ: 'left kidney', sense: 'sex', note: 'What joins two, and what it makes.', element: 'earth', mother: 'Mem', planet: 'Mercury' },
   { glyph: 'ל', name: 'Lamed', pointed: 'לָמֶד', translit: 'LAH-med', sign: 'Libra', start: [9, 23], end: [10, 22], organ: 'liver', sense: 'work', note: 'What you do with your hands, and what it builds.', element: 'air', mother: 'Alef', planet: 'Venus' },
   { glyph: 'נ', name: 'Nun', pointed: 'נוּן', translit: 'NOON', sign: 'Scorpio', start: [10, 23], end: [11, 21], organ: 'spleen', sense: 'movement', note: 'Where you actually go, not where you plan to go.', element: 'water', mother: 'Mem', planet: 'Mars' },
   { glyph: 'ס', name: 'Samekh', pointed: 'סָמֶךְ', translit: 'SAH-mekh', sign: 'Sagittarius', start: [11, 22], end: [12, 21], organ: 'bile', sense: 'excitement', note: 'The stirring, and what it moves in you.', element: 'fire', mother: 'Shin', planet: 'Jupiter' },
   { glyph: 'ע', name: 'Ayin', pointed: 'עַיִן', translit: 'AH-yin', sign: 'Capricorn', start: [12, 22], end: [1, 19], organ: 'first stomach', sense: 'play', note: 'The lightness that comes when the weight lifts.', element: 'earth', mother: 'Mem', planet: 'Saturn' },
   { glyph: 'צ', name: 'Tzadi', pointed: 'צָדִי', translit: 'TSAH-dee', sign: 'Aquarius', start: [1, 20], end: [2, 18], organ: 'stomach', sense: 'contemplation', note: 'The quiet thinking underneath everything else.', element: 'air', mother: 'Alef', planet: 'Saturn' },
-  { glyph: 'ק', name: 'Kuf', pointed: 'קוֹף', translit: 'KOF', sign: 'Pisces', start: [2, 19], end: [3, 20], organ: 'gizzard', sense: 'sleep', note: 'Rest, and what restores you.', element: 'water', mother: 'Mem', planet: 'Jupiter' },
+  { glyph: 'ק', name: 'Kuf', pointed: 'קוּף', translit: 'KOF', sign: 'Pisces', start: [2, 19], end: [3, 20], organ: 'gizzard', sense: 'sleep', note: 'Rest, and what restores you.', element: 'water', mother: 'Mem', planet: 'Jupiter' },
 ];
 
 // The three mother letters, in order, per Sefer Yetzirah chapter 3
