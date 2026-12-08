@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PRAYER_ROWS } from '../lib/prayer.js';
 import { LETTERS } from '../lib/transits.js';
-import { letterRecord, letterFromGlyph, MONTHS } from '../lib/letters.js';
+import { letterRecord, letterFromGlyph } from '../lib/letters.js';
 import { DISPLAY, canonicalName } from '../lib/mothers.js';
 
 // The ten sefirot, from the prayer rows themselves — name, pointed
@@ -115,15 +115,19 @@ function sefirahDirs(name) {
 }
 
 // ---- Today's two letters ----
-// The day's double (its planet) and the month's simple (its sign),
-// as the horoscope page works them out: the day letter follows the
-// weekday, Sunday first (chapter 4); the month's letter is the
-// simple of the sign the Sun stands in — the Sun drives the month.
-// The tables are the horoscope's own, copied verbatim, so the Tree
-// and the horoscope never disagree about today. The client
-// recomputes from the visitor's date; the frontmatter works the
-// same pair out for the build date (Toronto time) so the note is
-// right on first paint.
+// The day's double (its planet) and the simple of the sign the
+// day's planet stands in — exactly as the horoscope page works its
+// "Today's letters" out (current-horoscope.astro): the day letter
+// follows the weekday, Sunday first (chapter 4); the second letter
+// is the letter of the sign where the day's planet stands today.
+// The Sun's sign is NOT used here — the Sun only enters when the
+// day's planet is the Sun itself (Wednesday). The tables are the
+// horoscope's own, copied verbatim, and the positions come from
+// the horoscope's own low-precision ephemeris (Schlyter), copied
+// verbatim too, so the Tree and the horoscope never disagree about
+// today. The client recomputes from the visitor's date; the
+// frontmatter works the same pair out for the build date (Toronto
+// time) so the note is right on first paint.
 const TODAY_DAYS = [
   { weekday: 'Sunday', letter: 'Bet', planet: 'Saturn' },
   { weekday: 'Monday', letter: 'Gimel', planet: 'Jupiter' },
@@ -147,18 +151,79 @@ const TODAY_SIGNS = [
   { name: 'Aquarius', letter: 'Tzadi' },
   { name: 'Pisces', letter: 'Qof' },
 ];
-// The Sun's sign from the English date — the horoscope's cusp
-// table, copied verbatim. Index 9 is Capricorn, before January 20.
-const TODAY_CUSPS = [
-  [1, 20, 10], [2, 19, 11], [3, 21, 0], [4, 20, 1], [5, 21, 2], [6, 21, 3],
-  [7, 23, 4], [8, 23, 5], [9, 23, 6], [10, 23, 7], [11, 22, 8], [12, 22, 9],
-];
-function todaySunSignIndex(month, day) {
-  let idx = 9;
-  for (const [m, d, s] of TODAY_CUSPS) {
-    if (month > m || (month === m && day >= d)) idx = s;
+// The ephemeris — the horoscope's own, copied verbatim from
+// current-horoscope.astro. ORBIT rides to the browser in the JSON
+// block below; the functions live here in the frontmatter and
+// again in the focus script, so the build date's pair and the
+// visitor's pair are worked out by the same code.
+var ORBIT = {
+  Mercury: { a: [0.38709927, 0.00000037], e: [0.20563593, 0.00001906], i: [-7.00497902, -0.00594749], L: [252.25032350, 149472.67411175], lp: [77.45779628, 0.16047689], om: [48.33076593, -0.12534081] },
+  Venus:   { a: [0.72333566, 0.00000390], e: [0.00677672, -0.00004107], i: [3.39467605, -0.00078890], L: [181.97909950, 58517.81538729], lp: [131.60246718, 0.00268329], om: [76.67984255, -0.27769418] },
+  Earth:   { a: [1.00000261, 0.00000562], e: [0.01671123, -0.00004392], i: [-0.00001531, -0.01294668], L: [100.46457166, 35999.37244981], lp: [102.93768193, 0.32327364], om: [0.0, 0.0] },
+  Mars:    { a: [1.52371034, 0.00001847], e: [0.09339410, 0.00007882], i: [1.84969142, -0.00813131], L: [-4.55343205, 19140.30268499], lp: [-23.94362959, 0.44441088], om: [49.55953891, -0.29257343] },
+  Jupiter: { a: [5.20288700, -0.00011607], e: [0.04838624, -0.00013253], i: [1.30439695, -0.00183714], L: [34.39644051, 3034.74612775], lp: [14.72847983, 0.21252668], om: [100.47390909, 0.20469106] },
+  Saturn:  { a: [9.53667594, -0.00125060], e: [0.05386179, -0.00050991], i: [2.48599187, 0.00193609], L: [49.95424423, 1222.49362201], lp: [92.59887831, -0.41897216], om: [113.66242448, -0.28867794] }
+};
+var RAD = Math.PI / 180, DEG = 180 / Math.PI;
+function norm360(x) { return ((x % 360) + 360) % 360; }
+function helio(el, T) {
+  var a = el.a[0] + el.a[1] * T, e = el.e[0] + el.e[1] * T, i = (el.i[0] + el.i[1] * T) * RAD;
+  var L = norm360(el.L[0] + el.L[1] * T), lp = norm360(el.lp[0] + el.lp[1] * T), om = norm360(el.om[0] + el.om[1] * T);
+  var w = (lp - om) * RAD, M = norm360(L - lp), Mr = M * RAD;
+  var E = M + DEG * e * Math.sin(Mr) * (1 + e * Math.cos(Mr));
+  for (var k = 0; k < 10; k++) {
+    var Er = E * RAD;
+    E = E - (E - DEG * e * Math.sin(Er) - M) / (1 - e * Math.cos(Er));
   }
-  return idx;
+  var Er2 = E * RAD;
+  var xv = a * (Math.cos(Er2) - e), yv = a * Math.sqrt(1 - e * e) * Math.sin(Er2);
+  var cw = Math.cos(w), sw = Math.sin(w), co = Math.cos(om * RAD), so = Math.sin(om * RAD), ci = Math.cos(i), si = Math.sin(i);
+  var xh = (cw * co - sw * so * ci) * xv + (-sw * co - cw * so * ci) * yv;
+  var yh = (cw * so + sw * co * ci) * xv + (-sw * so + cw * co * ci) * yv;
+  var zh = (sw * si) * xv + (cw * si) * yv;
+  return { x: xh, y: yh, z: zh, lon: norm360(Math.atan2(yh, xh) * DEG) };
+}
+function geoLon(planet, T, earth) {
+  var h = helio(ORBIT[planet], T);
+  return norm360(Math.atan2(h.y - earth.y, h.x - earth.x) * DEG);
+}
+/* Days since J2000.0 (2000 Jan 1.5), the epoch the orbital
+   elements below are given for. The textbook form ends in
+   - 730530, which counts from 2000 Jan 0.0 — a day and a half
+   earlier — and that would push every planet about 1.5 days
+   along its orbit (the Sun ~1.5° too far). The extra -1.5
+   puts the count on J2000.0. */
+function dayNumber(y, m, d, ut) {
+  return 367 * y - Math.floor(7 * (y + Math.floor((m + 9) / 12)) / 4) + Math.floor(275 * m / 9) + d - 730531.5 + ut / 24;
+}
+function moonLon(now) {
+  var d = now.getTime() / 86400000 - 10957.5; // days since J2000.0
+  var rad = Math.PI / 180;
+  var L = 218.3165 + 13.17639648 * d;
+  var M = 134.9634 + 13.06499295 * d;
+  var F = 93.2721 + 13.22935024 * d;
+  var D = 297.8502 + 12.19074912 * d;
+  var Ms = 357.5291 + 0.98560028 * d;
+  var lon = L
+    + 6.2888 * Math.sin(M * rad)
+    + 1.2740 * Math.sin((2 * D - M) * rad)
+    + 0.6580 * Math.sin(2 * D * rad)
+    + 0.2136 * Math.sin(2 * M * rad)
+    - 0.1855 * Math.sin(Ms * rad)
+    - 0.1143 * Math.sin(2 * F * rad);
+  return ((lon % 360) + 360) % 360;
+}
+// Where the day's planet stands, from the date: its geocentric
+// longitude — the Sun's is the Earth's heliocentric longitude plus
+// 180°, the Moon's comes from its own formula, the rest from the
+// ephemeris — and the sign it falls in.
+function todayPlanetLon(planet, now) {
+  const d = dayNumber(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate(), now.getUTCHours() + now.getUTCMinutes() / 60);
+  const T = d / 36525;
+  const earth = helio(ORBIT.Earth, T);
+  if (planet === 'Sun') return norm360(earth.lon + 180);
+  if (planet === 'Moon') return moonLon(now);
+  return geoLon(planet, T, earth);
 }
 // The horoscope's letter names are the plain ones (Pe, Qof, Yod);
 // the Tree's paths use the canonical ones (Peh, Kuf, Yud).
@@ -167,28 +232,28 @@ const TODAY_PATHS = Object.fromEntries(
   PATHS.map((p) => [p.letter, { dir: p.dir, from: p.from, to: p.to }]),
 );
 const DIR_WORDS = { horiz: 'horizontal', vert: 'vertical', diag: 'diagonal' };
-function todayPair(weekdayIdx, month, day) {
+function todayPair(weekdayIdx, now) {
   const d = TODAY_DAYS[weekdayIdx];
-  const s = TODAY_SIGNS[todaySunSignIndex(month, day)];
+  const s = TODAY_SIGNS[Math.floor(todayPlanetLon(d.planet, now) / 30) % 12];
   return {
     day: { ...d, tree: canonicalName(d.letter) },
-    month: { ...s, month: MONTHS[s.name], tree: canonicalName(s.letter) },
+    planet: { ...s, tree: canonicalName(s.letter) },
   };
 }
 function todayNoteText(pair) {
   const dd = TODAY_PATHS[pair.day.tree].dir;
-  const md = TODAY_PATHS[pair.month.tree].dir;
-  return `Today — ${pair.day.letter}, ${pair.day.planet}, ${pair.day.weekday}, flows ${DIR_WORDS[dd]} · ${pair.month.letter}, ${pair.month.month}, ${pair.month.name}, flows ${DIR_WORDS[md]}`;
+  const md = TODAY_PATHS[pair.planet.tree].dir;
+  return `Today — ${pair.day.letter}, ${pair.day.planet}, ${pair.day.weekday}, flows ${DIR_WORDS[dd]} · ${pair.planet.letter}, ${pair.planet.name}, where ${pair.day.planet} stands, flows ${DIR_WORDS[md]}`;
 }
 // The build date in Toronto time — the client recomputes from the
 // visitor's own date and corrects the note on load, so a build near
 // midnight can never leave yesterday's letters standing.
-const _toronto = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Toronto', weekday: 'long', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
+const _buildNow = new Date();
+const _toronto = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Toronto', weekday: 'long' }).formatToParts(_buildNow);
 const _tp = Object.fromEntries(_toronto.map((p) => [p.type, p.value]));
 const TODAY_BUILD = todayPair(
   ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].indexOf(_tp.weekday),
-  parseInt(_tp.month, 10),
-  parseInt(_tp.day, 10),
+  _buildNow,
 );
 const TODAY_NOTE = todayNoteText(TODAY_BUILD);
 // The client's copy of the tables — one JSON block, read by the
@@ -196,8 +261,7 @@ const TODAY_NOTE = todayNoteText(TODAY_BUILD);
 const TODAY_DATA = {
   days: TODAY_DAYS,
   signs: TODAY_SIGNS,
-  cusps: TODAY_CUSPS,
-  months: MONTHS,
+  orbit: ORBIT,
   paths: TODAY_PATHS,
   canon: { Pe: 'Peh', Qof: 'Kuf', Yod: 'Yud' },
 };
@@ -545,9 +609,13 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
       // direction's cards, lines and joined sefirot stay at full
       // strength. Today is a fifth view in the same system: the
       // day's two letters, worked out from the date on the device —
-      // the day's double and the simple of the sign the Sun stands
-      // in, the month's letter, exactly as the horoscope page works
-      // them out. Only those two paths stay lit; the rest dims, the
+      // the day's double and the simple of the sign the day's
+      // planet stands in, exactly as the horoscope page works
+      // them out (the Sun's sign is not used — the Sun only
+      // enters when the day's planet is the Sun itself). The
+      // positions come from the horoscope's own ephemeris, in the
+      // JSON block below. Only those two paths stay lit; the rest
+      // dims, the
       // same 0.15 as a direction focus. The two letters change
       // daily, so Today dims by a class the script sets, not by a
       // stylesheet rule — and the note names the two letters, with
@@ -562,34 +630,84 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
         const data = JSON.parse(document.getElementById('tree-today-data').textContent);
         const DIR_WORDS = { horiz: 'horizontal', vert: 'vertical', diag: 'diagonal' };
         function canon(l) { return data.canon[l] || l; }
-        function sunSignIndex(month, day) {
-          let idx = 9;
-          for (const [m, d, s] of data.cusps) {
-            if (month > m || (month === m && day >= d)) idx = s;
-          }
-          return idx;
+        var RAD = Math.PI / 180, DEG = 180 / Math.PI;
+        function norm360(x) { return ((x % 360) + 360) % 360; }
+        function helio(el, T) {
+                  var a = el.a[0] + el.a[1] * T, e = el.e[0] + el.e[1] * T, i = (el.i[0] + el.i[1] * T) * RAD;
+                  var L = norm360(el.L[0] + el.L[1] * T), lp = norm360(el.lp[0] + el.lp[1] * T), om = norm360(el.om[0] + el.om[1] * T);
+                  var w = (lp - om) * RAD, M = norm360(L - lp), Mr = M * RAD;
+                  var E = M + DEG * e * Math.sin(Mr) * (1 + e * Math.cos(Mr));
+                  for (var k = 0; k < 10; k++) {
+                    var Er = E * RAD;
+                    E = E - (E - DEG * e * Math.sin(Er) - M) / (1 - e * Math.cos(Er));
+                  }
+                  var Er2 = E * RAD;
+                  var xv = a * (Math.cos(Er2) - e), yv = a * Math.sqrt(1 - e * e) * Math.sin(Er2);
+                  var cw = Math.cos(w), sw = Math.sin(w), co = Math.cos(om * RAD), so = Math.sin(om * RAD), ci = Math.cos(i), si = Math.sin(i);
+                  var xh = (cw * co - sw * so * ci) * xv + (-sw * co - cw * so * ci) * yv;
+                  var yh = (cw * so + sw * co * ci) * xv + (-sw * so + cw * co * ci) * yv;
+                  var zh = (sw * si) * xv + (cw * si) * yv;
+                  return { x: xh, y: yh, z: zh, lon: norm360(Math.atan2(yh, xh) * DEG) };
+                }
+        function geoLon(planet, T, earth) {
+                  var h = helio(data.orbit[planet], T);
+                  return norm360(Math.atan2(h.y - earth.y, h.x - earth.x) * DEG);
+                }
+        /* Days since J2000.0 (2000 Jan 1.5), the epoch the orbital
+                   elements below are given for. The textbook form ends in
+                   - 730530, which counts from 2000 Jan 0.0 — a day and a half
+                   earlier — and that would push every planet about 1.5 days
+                   along its orbit (the Sun ~1.5° too far). The extra -1.5
+                   puts the count on J2000.0. */
+                function dayNumber(y, m, d, ut) {
+                  return 367 * y - Math.floor(7 * (y + Math.floor((m + 9) / 12)) / 4) + Math.floor(275 * m / 9) + d - 730531.5 + ut / 24;
+                }
+        function moonLon(now) {
+                  var d = now.getTime() / 86400000 - 10957.5; // days since J2000.0
+                  var rad = Math.PI / 180;
+                  var L = 218.3165 + 13.17639648 * d;
+                  var M = 134.9634 + 13.06499295 * d;
+                  var F = 93.2721 + 13.22935024 * d;
+                  var D = 297.8502 + 12.19074912 * d;
+                  var Ms = 357.5291 + 0.98560028 * d;
+                  var lon = L
+                    + 6.2888 * Math.sin(M * rad)
+                    + 1.2740 * Math.sin((2 * D - M) * rad)
+                    + 0.6580 * Math.sin(2 * D * rad)
+                    + 0.2136 * Math.sin(2 * M * rad)
+                    - 0.1855 * Math.sin(Ms * rad)
+                    - 0.1143 * Math.sin(2 * F * rad);
+                  return ((lon % 360) + 360) % 360;
+                }
+        function todayPlanetLon(planet, now) {
+          const d = dayNumber(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate(), now.getUTCHours() + now.getUTCMinutes() / 60);
+          const T = d / 36525;
+          const earth = helio(data.orbit.Earth, T);
+          if (planet === 'Sun') return norm360(earth.lon + 180);
+          if (planet === 'Moon') return moonLon(now);
+          return geoLon(planet, T, earth);
         }
         function computeToday() {
           const now = new Date();
           const d = data.days[now.getDay()];
-          const s = data.signs[sunSignIndex(now.getMonth() + 1, now.getDate())];
+          const s = data.signs[Math.floor(todayPlanetLon(d.planet, now) / 30) % 12];
           return {
             day: { letter: d.letter, planet: d.planet, weekday: d.weekday },
-            month: { letter: s.letter, name: s.name, month: data.months[s.name] },
+            planet: { letter: s.letter, name: s.name },
           };
         }
         function todayNoteText(pair) {
           const dd = data.paths[canon(pair.day.letter)].dir;
-          const md = data.paths[canon(pair.month.letter)].dir;
+          const md = data.paths[canon(pair.planet.letter)].dir;
           return 'Today — ' + pair.day.letter + ', ' + pair.day.planet + ', ' + pair.day.weekday + ', flows ' + DIR_WORDS[dd]
-            + ' · ' + pair.month.letter + ', ' + pair.month.month + ', ' + pair.month.name + ', flows ' + DIR_WORDS[md];
+            + ' · ' + pair.planet.letter + ', ' + pair.planet.name + ', where ' + pair.day.planet + ' stands, flows ' + DIR_WORDS[md];
         }
         function clearTodayDim() {
           svg.querySelectorAll('.tree-today-dim').forEach((el) => el.classList.remove('tree-today-dim'));
         }
         function applyToday() {
           const pair = computeToday();
-          const letters = new Set([canon(pair.day.letter), canon(pair.month.letter)]);
+          const letters = new Set([canon(pair.day.letter), canon(pair.planet.letter)]);
           const sefs = new Set();
           for (const l of letters) {
             const p = data.paths[l];
