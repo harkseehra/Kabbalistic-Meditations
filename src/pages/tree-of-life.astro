@@ -339,7 +339,7 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
   <div class="tree-page">
     <h1>The Tree of Life</h1>
 
-    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. Every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples.</p>
+    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples.</p>
 
     <p>Da’at is drawn dashed: it is not counted among the ten sefirot.</p>
 
@@ -399,6 +399,14 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
                     ),
                   )}
                 </g>
+                {/* The simple diagram's letter: the glyph itself on
+                    its path, at the card's centre — shown on narrow
+                    screens, where the cards give way to the plain
+                    Tree. The glyph sits on its own line with a paper
+                    halo, so it reads over the colour; the lines
+                    through other letters' glyphs (the middle pillar
+                    through Shin, Alef and Mem) read the same way. */}
+                <text x={c.cx} y={c.cy} class="tree-letter" data-dir={p.dir} text-anchor="middle" dominant-baseline="central">{c.glyph}</text>
               </g>
             );
           })}
@@ -629,6 +637,26 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
     font-style: italic;
     fill: var(--ink);
   }
+  /* The simple diagram's letters: the Torah's hand, large, with a
+     paper halo so the glyph reads over its own coloured line.
+     Hidden on wide screens, where the cards carry the letters.
+     Size by measurement: 220 units — the earlier build's 84px
+     glyphs at a 1000-wide viewBox, scaled to this 2700-wide one
+     (227), rounded down. The tightest pair of glyph centres is
+     395 units apart (Dalet–Alef) with the widest ink about 150
+     across, and the nearest glyph centre stands 214 units from a
+     circle's edge, so 220 leaves room on every side. At a 540px
+     phone the glyphs read at about 31px. */
+  .tree-letter {
+    display: none;
+    font-family: "Stam Ashkenaz CLM", "Frank Ruhl Libre", serif;
+    font-size: 220px;
+    fill: var(--accent);
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 32;
+    stroke-linejoin: round;
+  }
   .tree-circle {
     fill: url(#sefirahGrad);
     stroke: var(--ink-dim);
@@ -718,18 +746,29 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
   }
   /* A focused direction stays at full strength; everything else
      dims and steps back. The transition is the site's own ease. */
-  .tree-card, .tree-line, .tree-sefirah {
+  .tree-card, .tree-letter, .tree-line, .tree-sefirah {
     transition: opacity 300ms var(--ease-out);
   }
   .tree-svg[data-focus="horiz"] .tree-card:not([data-dir="horiz"]),
+  .tree-svg[data-focus="horiz"] .tree-letter:not([data-dir="horiz"]),
   .tree-svg[data-focus="horiz"] .tree-line:not([data-dir="horiz"]),
   .tree-svg[data-focus="horiz"] .tree-sefirah:not([data-dirs~="horiz"]),
   .tree-svg[data-focus="vert"] .tree-card:not([data-dir="vert"]),
+  .tree-svg[data-focus="vert"] .tree-letter:not([data-dir="vert"]),
   .tree-svg[data-focus="vert"] .tree-line:not([data-dir="vert"]),
   .tree-svg[data-focus="vert"] .tree-sefirah:not([data-dirs~="vert"]),
   .tree-svg[data-focus="diag"] .tree-card:not([data-dir="diag"]),
+  .tree-svg[data-focus="diag"] .tree-letter:not([data-dir="diag"]),
   .tree-svg[data-focus="diag"] .tree-line:not([data-dir="diag"]),
   .tree-svg[data-focus="diag"] .tree-sefirah:not([data-dirs~="diag"]) {
     opacity: 0.15;
+  }
+  /* Narrow viewports — the simple diagram: the cards give way to
+     the letters themselves on their paths. The selector above the
+     diagram and the focus behaviour are unchanged — the same
+     buttons, the same dimming, on the plain Tree. */
+  @media (max-width: 1023px) {
+    .tree-card { display: none; }
+    .tree-letter { display: block; }
   }
 </style>
