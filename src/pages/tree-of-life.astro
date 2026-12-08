@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PRAYER_ROWS } from '../lib/prayer.js';
 import { LETTERS } from '../lib/transits.js';
-import { letterRecord, letterFromGlyph } from '../lib/letters.js';
+import { letterRecord, letterFromGlyph, gatesOf, GATES } from '../lib/letters.js';
 import { DISPLAY, canonicalName } from '../lib/mothers.js';
 
 // The ten sefirot, from the prayer rows themselves — name, pointed
@@ -256,6 +256,69 @@ const TODAY_BUILD = todayPair(
   _buildNow,
 );
 const TODAY_NOTE = todayNoteText(TODAY_BUILD);
+
+// ---- Today's gates ----
+// Each of today's two letters opens into its gates — the letters
+// of its full name, from the site's own gates data (letters.js
+// GATES, via gatesOf — nothing is hardcoded here). The view lights
+// the union of both letters' gates, their paths, and the sefirot
+// they join. The note names the gates, the sefirot they bring, and
+// the closings: a sefirah reached by exactly one lit path, whose
+// Hebrew name holds a letter of the same letter's gates other than
+// the gate that led there — the loop the author called the magic
+// (Malkhut holds Lamed; Binah holds Yod). The display names are
+// the horoscope's plain ones (Dalet, Yod), as in the Today note.
+// The client's copy of the tables rides in the JSON block below,
+// so the visitor's date is worked out by the same code.
+const PLAIN_NAME = { Peh: 'Pe', Kuf: 'Qof', Yud: 'Yod' };
+function plainName(c) { return PLAIN_NAME[c] || c; }
+const STRIP_NIKKUD = /[\u0591-\u05C7]/g;
+const SEF_CONSONANTS = {
+  ...Object.fromEntries(SEFIROT.map((s) => [s.name, s.pointed.replace(STRIP_NIKKUD, '')])),
+  Daat: 'דעת',
+};
+const GLYPH_BY_LETTER = Object.fromEntries(PATHS.map((p) => [p.letter, letterRecord(p.letter).glyph]));
+function gatesOfPair(pair) {
+  const dayGates = gatesOf(pair.day.tree);
+  const planetGates = gatesOf(pair.planet.tree);
+  const letters = [];
+  for (const g of [...dayGates, ...planetGates]) if (!letters.includes(g)) letters.push(g);
+  const sefirot = [];
+  for (const g of letters) {
+    const p = TODAY_PATHS[g];
+    for (const s of [p.from, p.to]) if (!sefirot.includes(s)) sefirot.push(s);
+  }
+  const closings = [];
+  for (const src of [pair.day.tree, pair.planet.tree]) {
+    const srcGates = gatesOf(src);
+    for (const g of srcGates) {
+      const p = TODAY_PATHS[g];
+      for (const s of [p.from, p.to]) {
+        const incoming = letters.filter((l) => {
+          const q = TODAY_PATHS[l];
+          return q.from === s || q.to === s;
+        });
+        if (incoming.length !== 1) continue;
+        for (const h of srcGates) {
+          if (h === g) continue;
+          if (!SEF_CONSONANTS[s].includes(GLYPH_BY_LETTER[h])) continue;
+          const text = `${s} holds ${plainName(h)}`;
+          if (!closings.includes(text)) closings.push(text);
+        }
+      }
+    }
+  }
+  return { dayGates, planetGates, letters, sefirot, closings };
+}
+function gatesNoteText(pair) {
+  const g = gatesOfPair(pair);
+  const dayList = g.dayGates.map(plainName).join(', ');
+  const planetList = g.planetGates.map(plainName).join(', ');
+  let text = `Today's gates — ${plainName(pair.day.tree)}: ${dayList} · ${plainName(pair.planet.tree)}: ${planetList} — bringing ${g.sefirot.join(', ')}`;
+  if (g.closings.length) text += '. ' + g.closings.join('; ') + '.';
+  return text;
+}
+const TODAY_GATES_NOTE = gatesNoteText(TODAY_BUILD);
 // The client's copy of the tables — one JSON block, read by the
 // focus script. The canon map is the site's own (mothers.js).
 const TODAY_DATA = {
@@ -264,6 +327,9 @@ const TODAY_DATA = {
   orbit: ORBIT,
   paths: TODAY_PATHS,
   canon: { Pe: 'Peh', Qof: 'Kuf', Yod: 'Yud' },
+  gates: GATES,
+  glyphs: GLYPH_BY_LETTER,
+  sefConsonants: SEF_CONSONANTS,
 };
 
 // The prayer row of each letter, for the verse on the doubles' cards.
@@ -569,7 +635,7 @@ function mobileTreeSvg() {
   <div class="tree-page">
     <h1>The Tree of Life</h1>
 
-    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples — or Today, for the day's two letters.</p>
+    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples — or Today, for the day's two letters, or Today's Gates, for the gates of the day's two letters.</p>
 
     <p>Da’at is drawn dashed: it is not counted among the ten sefirot.</p>
 
@@ -580,10 +646,12 @@ function mobileTreeSvg() {
       <button type="button" class="tree-focus-btn" data-focus="vert" aria-pressed="false">Vertical</button>
       <button type="button" class="tree-focus-btn" data-focus="diag" aria-pressed="false">Diagonal</button>
       <button type="button" class="tree-focus-btn" data-focus="today" aria-pressed="false">Today</button>
-      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the day's two letters</span>
+      <button type="button" class="tree-focus-btn" data-focus="gates" aria-pressed="false">Today's Gates</button>
+      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the day's two letters · Today's Gates — the day's gates</span>
     </div>
 
     <p class="tree-today-note" id="tree-today-note">{TODAY_NOTE}</p>
+    <p class="tree-today-note tree-gates-note" id="tree-gates-note">{TODAY_GATES_NOTE}</p>
 
     <div class="tree-layout">
       <div class="tree-diagram">
@@ -704,17 +772,31 @@ function mobileTreeSvg() {
       // same 0.15 as a direction focus. The two letters change
       // daily, so Today dims by a class the script sets, not by a
       // stylesheet rule — and the note names the two letters, with
-      // the direction each one flows in. Guarded against double
-      // binding (initial load and astro:page-load).
+      // the direction each one flows in. Today's Gates is a sixth
+      // view in the same system: each of the day's two letters
+      // opens into its gates — the letters of its full name, from
+      // the site's own gates data in the JSON block — and the
+      // union of both letters' gates stays lit, with the sefirot
+      // they join. Its note names the gates, the sefirot they
+      // bring, and the closings: a sefirah reached by exactly one
+      // lit path whose Hebrew name holds a letter of the same
+      // letter's gates other than the gate that led there. Guarded
+      // against double binding (initial load and astro:page-load).
       function bindTreeFocus() {
         const svgs = Array.from(document.querySelectorAll('.tree-svg'));
         const buttons = document.querySelectorAll('.tree-focus-btn');
-        const note = document.getElementById('tree-today-note');
+        const todayNote = document.getElementById('tree-today-note');
+        const gatesNote = document.getElementById('tree-gates-note');
         if (!svgs.length || !buttons.length || document.documentElement.dataset.treeBound) return;
         document.documentElement.dataset.treeBound = '1';
         const data = JSON.parse(document.getElementById('tree-today-data').textContent);
         const DIR_WORDS = { horiz: 'horizontal', vert: 'vertical', diag: 'diagonal' };
         function canon(l) { return data.canon[l] || l; }
+        // The gates data uses the canonical names (Yud, Peh, Kuf);
+        // the notes use the horoscope's plain ones (Yod, Pe, Qof),
+        // as the Today note does — the canon map, inverted.
+        const PLAIN = Object.fromEntries(Object.entries(data.canon).map(([k, v]) => [v, k]));
+        function plainName(c) { return PLAIN[c] || c; }
         var RAD = Math.PI / 180, DEG = 180 / Math.PI;
         function norm360(x) { return ((x % 360) + 360) % 360; }
         function helio(el, T) {
@@ -787,8 +869,11 @@ function mobileTreeSvg() {
           return 'Today — ' + pair.day.letter + ', ' + pair.day.planet + ', ' + pair.day.weekday + ', flows ' + DIR_WORDS[dd]
             + ' · ' + pair.planet.letter + ', ' + pair.planet.name + ', where ' + pair.day.planet + ' stands, flows ' + DIR_WORDS[md];
         }
-        function clearTodayDim() {
-          svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim').forEach((el) => el.classList.remove('tree-today-dim')));
+        // Both day views dim by a class the script sets — the
+        // letters change daily, so no stylesheet rule can name
+        // them. Same 0.15 as a direction focus.
+        function clearDayDim() {
+          svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim, .tree-gates-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim')));
         }
         function applyToday() {
           const pair = computeToday();
@@ -807,27 +892,100 @@ function mobileTreeSvg() {
               el.classList.toggle('tree-today-dim', !sefs.has(el.dataset.name));
             });
           });
-          if (note) {
-            note.textContent = todayNoteText(pair);
-            note.hidden = false;
+          if (todayNote) {
+            todayNote.textContent = todayNoteText(pair);
+            todayNote.hidden = false;
+          }
+        }
+        // Today's gates: each of the day's two letters opens into
+        // its gates (the letters of its full name, from the JSON
+        // block's gates table — the site's own gates data). The
+        // union of both letters' gates stays lit, with the
+        // sefirot they join; the note names the gates, the
+        // sefirot they bring, and the closings.
+        function gatesOfPair(pair) {
+          const dayGates = data.gates[canon(pair.day.letter)];
+          const planetGates = data.gates[canon(pair.planet.letter)];
+          const letters = [];
+          for (const g of [...dayGates, ...planetGates]) if (!letters.includes(g)) letters.push(g);
+          const sefirot = [];
+          for (const g of letters) {
+            const p = data.paths[g];
+            for (const s of [p.from, p.to]) if (!sefirot.includes(s)) sefirot.push(s);
+          }
+          const closings = [];
+          for (const src of [canon(pair.day.letter), canon(pair.planet.letter)]) {
+            const srcGates = data.gates[src];
+            for (const g of srcGates) {
+              const p = data.paths[g];
+              for (const s of [p.from, p.to]) {
+                const incoming = letters.filter((l) => {
+                  const q = data.paths[l];
+                  return q.from === s || q.to === s;
+                });
+                if (incoming.length !== 1) continue;
+                for (const h of srcGates) {
+                  if (h === g) continue;
+                  if (!data.sefConsonants[s].includes(data.glyphs[h])) continue;
+                  const text = s + ' holds ' + plainName(h);
+                  if (!closings.includes(text)) closings.push(text);
+                }
+              }
+            }
+          }
+          return { dayGates, planetGates, letters, sefirot, closings };
+        }
+        function gatesNoteText(pair) {
+          const g = gatesOfPair(pair);
+          const dayList = g.dayGates.map(plainName).join(', ');
+          const planetList = g.planetGates.map(plainName).join(', ');
+          let text = "Today's gates — " + plainName(canon(pair.day.letter)) + ': ' + dayList
+            + ' · ' + plainName(canon(pair.planet.letter)) + ': ' + planetList
+            + ' — bringing ' + g.sefirot.join(', ');
+          if (g.closings.length) text += '. ' + g.closings.join('; ') + '.';
+          return text;
+        }
+        function applyGates() {
+          const pair = computeToday();
+          const g = gatesOfPair(pair);
+          const letters = new Set(g.letters);
+          const sefs = new Set(g.sefirot);
+          svgs.forEach((svg) => {
+            svg.querySelectorAll('.tree-card, .tree-letter, .tree-line').forEach((el) => {
+              el.classList.toggle('tree-gates-dim', !letters.has(el.dataset.letter));
+            });
+            svg.querySelectorAll('.tree-sefirah').forEach((el) => {
+              el.classList.toggle('tree-gates-dim', !sefs.has(el.dataset.name));
+            });
+          });
+          if (gatesNote) {
+            gatesNote.textContent = gatesNoteText(pair);
+            gatesNote.hidden = false;
           }
         }
         function setFocus(dir) {
-          clearTodayDim();
+          clearDayDim();
           svgs.forEach((svg) => {
             if (dir === 'all') svg.removeAttribute('data-focus');
             else svg.setAttribute('data-focus', dir);
           });
           if (dir === 'today') applyToday();
-          else if (note) note.hidden = true;
+          else if (dir === 'gates') applyGates();
+          if (todayNote) todayNote.hidden = dir !== 'today';
+          if (gatesNote) gatesNote.hidden = dir !== 'gates';
           buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.focus === dir)));
         }
-        // The note names the day's letters for the visitor's own
-        // date — the build date's note is only the first paint. It
-        // stays hidden until Today is chosen; the default view is All.
-        if (note) {
-          note.textContent = todayNoteText(computeToday());
-          note.hidden = true;
+        // The notes name the day's letters for the visitor's own
+        // date — the build date's notes are only the first paint.
+        // They stay hidden until their view is chosen; the default
+        // view is All.
+        if (todayNote) {
+          todayNote.textContent = todayNoteText(computeToday());
+          todayNote.hidden = true;
+        }
+        if (gatesNote) {
+          gatesNote.textContent = gatesNoteText(computeToday());
+          gatesNote.hidden = true;
         }
         buttons.forEach((b) => b.addEventListener('click', () => setFocus(b.dataset.focus)));
       }
@@ -1143,18 +1301,19 @@ function mobileTreeSvg() {
   .tree-svg[data-focus="diag"] .tree-sefirah:not([data-dirs~="diag"]) {
     opacity: 0.15;
   }
-  /* The Today view names the day's two letters, with the direction
-     each one flows in. It belongs to the Today view, so it is hidden
-     until Today is chosen. */
-  .tree-today-note {
+  /* The Today and Today's Gates views name the day's letters,
+     with the direction each one flows in (Today) or the gates
+     they open into (Today's Gates). They belong to their views,
+     so they are hidden until that view is chosen. */
+  .tree-today-note, .tree-gates-note {
     font-size: var(--t-sm);
     color: var(--ink-dim);
     margin-top: var(--space-2);
   }
-  /* Today dims by a class the script sets — the two letters change
-     daily, so no stylesheet rule can name them. Same 0.15 as a
-     direction focus, on the same ease. */
-  .tree-svg .tree-today-dim {
+  /* Today and Today's Gates dim by a class the script sets — the
+     letters change daily, so no stylesheet rule can name them.
+     Same 0.15 as a direction focus, on the same ease. */
+  .tree-svg .tree-today-dim, .tree-svg .tree-gates-dim {
     opacity: 0.15;
   }
   /* Narrow viewports — the simple diagram: the cards give way to
