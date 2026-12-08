@@ -203,10 +203,12 @@ const RECT_H = 230;
 const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth'];
 
 // The signs each mother holds, wrapped by hand — the lists are
-// fixed, and the wraps are checked against the value column.
+// fixed, and the wraps are checked against the value column. The
+// lines are balanced, so no sign is left alone on a line — Mem's
+// third line used to read "Capricorn" on its own.
 const SIGNS_LINES = {
   Alef: ['Aries, Gemini, Libra, Pisces'],
-  Mem: ['Cancer, Virgo, Libra,', 'Scorpio, Sagittarius,', 'Capricorn'],
+  Mem: ['Cancer, Virgo,', 'Libra, Scorpio,', 'Sagittarius, Capricorn'],
   Shin: ['Gemini, Cancer, Leo,', 'Scorpio, Capricorn'],
 };
 
@@ -241,7 +243,10 @@ function rectLines(letter) {
     const idx = LETTERS.findIndex((l) => l.name === letter);
     rows.push({ label: 'PARENT', value: rec.planet + '’s child' });
     rows.push({ label: 'ORGAN · SENSE', value: rec.organ + ' · ' + rec.sense });
-    rows.push({ label: 'SIGN', value: rec.sign + ' — ' + rec.dates });
+    // The date range is joined with an unspaced en-dash, so it stays
+    // unbroken on one line — Sagittarius's "Nov 22 – Dec 21" runs 29
+    // characters with the spaced dash and wraps, leaving "21" alone.
+    rows.push({ label: 'SIGN', value: rec.sign + ' — ' + rec.dates.replace(' – ', '–') });
     rows.push({ label: 'MONTH', value: ORDINALS[idx] + ' month — ' + rec.month });
   } else if (rec.group === 'double') {
     rows.push({ label: 'PLANET', value: rec.planet });
@@ -625,6 +630,11 @@ const CARD_BY_LETTER = Object.fromEntries(TREE_CARDS.map((c) => [c.letter, c]));
   }
   @media (max-width: 1023px) {
     .tree-layout { grid-template-columns: 1fr; }
+    /* Clearance for the floating day/night toggle: it sits fixed at
+       the viewport's right edge, vertically centred, and at narrow
+       widths the full-width diagram runs under it. The extra right
+       padding keeps the diagram itself clear of the toggle. */
+    .tree-diagram { padding-right: var(--space-7); }
   }
   .tree-diagram {
     background: var(--tree-ground);
