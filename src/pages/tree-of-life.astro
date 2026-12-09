@@ -325,13 +325,16 @@ const TODAY_GATES_NOTE = gatesNoteText(TODAY_BUILD);
 // under the selector, opens into its gates — the letters of its
 // full name, from the site's own gates data. The picker is
 // server-rendered from GATES, in its order, with the card's
-// display name beside the glyph. The lighting and the note
-// follow the Today's Gates pattern exactly — the chosen
-// letter's gates stay lit with the sefirot they join, the rest
-// dims, and the note names the gates, the sefirot they bring,
-// and the closings the same loop rule finds (one source letter
-// here, not today's pair) — worked out in the focus script,
-// which carries the gates table in the JSON block below.
+// display name beside the glyph. One letter, or two at once:
+// with two picked, the union of both letters' gates stays lit
+// with the sefirot they join, the rest dims, and the note names
+// both letters' gates, the sefirot they bring, and the closings
+// the same loop rule finds — worked out in the focus script,
+// which carries the gates table in the JSON block below. The
+// cap is two, and it is the author's own order: a third pick
+// while two are picked does nothing — nothing is replaced, and
+// nothing is pushed out. To change the pair, deselect one
+// first, then add another.
 const ALL_GATES_LETTERS = Object.keys(GATES).map((l) => ({
   letter: l,
   glyph: letterRecord(l).glyph,
@@ -653,7 +656,7 @@ function mobileTreeSvg() {
   <div class="tree-page">
     <h1>The Tree of Life</h1>
 
-    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples — or Today, for the day's two letters, or Today's Gates, for the gates of the day's two letters, or All Gates, to pick any letter and see its gates.</p>
+    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples — or Today, for the day's two letters, or Today's Gates, for the gates of the day's two letters, or All Gates, to pick one or two letters and see their gates.</p>
 
     <p>Da’at is drawn dashed: it is not counted among the ten sefirot.</p>
 
@@ -666,7 +669,7 @@ function mobileTreeSvg() {
       <button type="button" class="tree-focus-btn" data-focus="today" aria-pressed="false">Today</button>
       <button type="button" class="tree-focus-btn" data-focus="gates" aria-pressed="false">Today's Gates</button>
       <button type="button" class="tree-focus-btn" data-focus="allgates" aria-pressed="false">All Gates</button>
-      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the day's two letters · Today's Gates — the day's gates · All Gates — any letter's gates</span>
+      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the day's two letters · Today's Gates — the day's gates · All Gates — one or two letters' gates</span>
     </div>
 
     <p class="tree-today-note" id="tree-today-note">{TODAY_NOTE}</p>
@@ -813,13 +816,14 @@ function mobileTreeSvg() {
       // bring, and the closings: a sefirah reached by exactly one
       // lit path whose Hebrew name holds a letter of the same
       // letter's gates other than the gate that led there. All
-      // Gates is a seventh view in the same system: any letter,
-      // picked from the picker under the selector, opens into its
-      // gates — the letters of its full name, from the same gates
-      // table — and only those gates, their paths and the sefirot
-      // they join stay lit. Until a letter is picked, the tree
-      // stays at full strength; the picked letter is remembered,
-      // so returning to All Gates shows it again. Guarded
+      // Gates is a seventh view in the same system: any one or
+      // two letters, picked from the picker under the selector,
+      // open into their gates — the letters of their full names,
+      // from the same gates table — and only those gates, their
+      // paths and the sefirot they join stay lit. Until a letter
+      // is picked, the tree stays at full strength; the picked
+      // letters are remembered, so returning to All Gates shows
+      // them again. Guarded
       // against double binding (initial load and astro:page-load).
       function bindTreeFocus() {
         const svgs = Array.from(document.querySelectorAll('.tree-svg'));
@@ -829,7 +833,7 @@ function mobileTreeSvg() {
         const allGatesNote = document.getElementById('tree-allgates-note');
         const picker = document.getElementById('tree-allgates-picker');
         const pickButtons = document.querySelectorAll('.tree-allgates-pick');
-        let allGatesLetter = null;
+        let allGatesLetters = [];
         if (!svgs.length || !buttons.length || document.documentElement.dataset.treeBound) return;
         document.documentElement.dataset.treeBound = '1';
         const data = JSON.parse(document.getElementById('tree-today-data').textContent);
@@ -1006,53 +1010,63 @@ function mobileTreeSvg() {
             gatesNote.hidden = false;
           }
         }
-        // All Gates: any letter, picked from the picker, opens
-        // into its gates — the letters of its full name, from the
-        // JSON block's gates table. The lighting and the note
-        // follow Today's Gates: the chosen letter's gates stay
-        // lit with the sefirot they join, the rest dims, and the
-        // note names the gates, the sefirot they bring, and the
-        // closings the same loop rule finds. The note says "The
-        // gates of ..." rather than "...'s gates" — He is a
-        // letter, and "He's gates" would read as a mistake.
-        function gatesOfLetter(src) {
-          const srcGates = data.gates[src];
+        // All Gates: one letter, or two at once, picked from the
+        // picker, opens into its gates — the letters of its full
+        // name, from the JSON block's gates table. The lighting
+        // and the note follow Today's Gates: the picked letters'
+        // gates stay lit with the sefirot they join, the rest
+        // dims, and the note names the gates, the sefirot they
+        // bring, and the closings the same loop rule finds. The
+        // note says "The gates of ..." rather than "...'s gates"
+        // — He is a letter, and "He's gates" would read as a
+        // mistake. A single letter's note is unchanged from
+        // before: "The gates of Alef — Alef, Lamed, Pe —
+        // bringing Gevurah, Chesed, Hod, Yesod".
+        function gatesOfLetters(srcs) {
           const letters = [];
-          for (const g of srcGates) if (!letters.includes(g)) letters.push(g);
+          for (const src of srcs) for (const g of data.gates[src]) if (!letters.includes(g)) letters.push(g);
           const sefirot = [];
           for (const g of letters) {
             const p = data.paths[g];
             for (const s of [p.from, p.to]) if (!sefirot.includes(s)) sefirot.push(s);
           }
           const closings = [];
-          for (const g of srcGates) {
-            const p = data.paths[g];
-            for (const s of [p.from, p.to]) {
-              const incoming = letters.filter((l) => {
-                const q = data.paths[l];
-                return q.from === s || q.to === s;
-              });
-              if (incoming.length !== 1) continue;
-              for (const h of srcGates) {
-                if (h === g) continue;
-                if (!data.sefConsonants[s].includes(data.glyphs[h])) continue;
-                const text = s + ' holds ' + plainName(h);
-                if (!closings.includes(text)) closings.push(text);
+          for (const src of srcs) {
+            const srcGates = data.gates[src];
+            for (const g of srcGates) {
+              const p = data.paths[g];
+              for (const s of [p.from, p.to]) {
+                const incoming = letters.filter((l) => {
+                  const q = data.paths[l];
+                  return q.from === s || q.to === s;
+                });
+                if (incoming.length !== 1) continue;
+                for (const h of srcGates) {
+                  if (h === g) continue;
+                  if (!data.sefConsonants[s].includes(data.glyphs[h])) continue;
+                  const text = s + ' holds ' + plainName(h);
+                  if (!closings.includes(text)) closings.push(text);
+                }
               }
             }
           }
-          return { gates: srcGates, letters, sefirot, closings };
+          return { letters, sefirot, closings };
         }
-        function allGatesNoteText(src) {
-          const g = gatesOfLetter(src);
-          let text = 'The gates of ' + plainName(src) + ' — ' + g.gates.map(plainName).join(', ')
+        function allGatesNoteText(srcs) {
+          const g = gatesOfLetters(srcs);
+          let text = srcs.map((src) => 'The gates of ' + plainName(src) + ' — ' + data.gates[src].map(plainName).join(', ')).join(' · ')
             + ' — bringing ' + g.sefirot.join(', ');
           if (g.closings.length) text += '. ' + g.closings.join('; ') + '.';
           return text;
         }
         function applyAllGates() {
-          if (!allGatesLetter) return;
-          const g = gatesOfLetter(allGatesLetter);
+          if (!allGatesLetters.length) {
+            svgs.forEach((svg) => svg.querySelectorAll('.tree-allgates-dim').forEach((el) => el.classList.remove('tree-allgates-dim')));
+            if (allGatesNote) allGatesNote.hidden = true;
+            pickButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+            return;
+          }
+          const g = gatesOfLetters(allGatesLetters);
           const letters = new Set(g.letters);
           const sefs = new Set(g.sefirot);
           svgs.forEach((svg) => {
@@ -1064,10 +1078,10 @@ function mobileTreeSvg() {
             });
           });
           if (allGatesNote) {
-            allGatesNote.textContent = allGatesNoteText(allGatesLetter);
+            allGatesNote.textContent = allGatesNoteText(allGatesLetters);
             allGatesNote.hidden = false;
           }
-          pickButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.letter === allGatesLetter)));
+          pickButtons.forEach((b) => b.setAttribute('aria-pressed', String(allGatesLetters.includes(b.dataset.letter))));
         }
         function setFocus(dir) {
           clearDayDim();
@@ -1080,7 +1094,7 @@ function mobileTreeSvg() {
           else if (dir === 'allgates') applyAllGates();
           if (todayNote) todayNote.hidden = dir !== 'today';
           if (gatesNote) gatesNote.hidden = dir !== 'gates';
-          if (allGatesNote) allGatesNote.hidden = dir !== 'allgates' || !allGatesLetter;
+          if (allGatesNote) allGatesNote.hidden = dir !== 'allgates' || !allGatesLetters.length;
           if (picker) picker.hidden = dir !== 'allgates';
           buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.focus === dir)));
         }
@@ -1097,8 +1111,17 @@ function mobileTreeSvg() {
           gatesNote.hidden = true;
         }
         if (allGatesNote) allGatesNote.hidden = true;
+        // The picker toggles: tap a letter to pick it, tap it
+        // again to take it off. Two at most — and that is the
+        // author's own order: while two are picked, tapping a
+        // third does nothing. It replaces nothing and pushes
+        // nothing out; to change the pair, deselect one first,
+        // then add another.
         pickButtons.forEach((b) => b.addEventListener('click', () => {
-          allGatesLetter = b.dataset.letter;
+          const l = b.dataset.letter;
+          const i = allGatesLetters.indexOf(l);
+          if (i >= 0) allGatesLetters.splice(i, 1);
+          else if (allGatesLetters.length < 2) allGatesLetters.push(l);
           applyAllGates();
         }));
         buttons.forEach((b) => b.addEventListener('click', () => setFocus(b.dataset.focus)));
