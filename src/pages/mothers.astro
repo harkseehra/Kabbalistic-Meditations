@@ -74,12 +74,12 @@ const SEASONS = {
             <p class="name">{DISPLAY[m.name]} — {m.pointed}</p>
             <p class="meta">{ELEMENT_LINE[m.name]}</p>
             <p class="meta">{SEASONS[m.name]}</p>
-          <p><strong>First parent of</strong> {kids.first.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}><span class="heb">{GLYPH[c]}</span> {DISPLAY[c]}</a></>))}.</p>
+          <p><strong>First parent of</strong> {kids.first.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}><span class="heb">{GLYPH[c]}</span> {DISPLAY[c]} <span class="heb">{pointedOf(c)}</span></a></>))}.</p>
           {kids.second.length > 0 && (
-            <p><strong>Second parent of</strong> {kids.second.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}><span class="heb">{GLYPH[c]}</span> {DISPLAY[c]}</a></>))}.</p>
+            <p><strong>Second parent of</strong> {kids.second.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}><span class="heb">{GLYPH[c]}</span> {DISPLAY[c]} <span class="heb">{pointedOf(c)}</span></a></>))}.</p>
           )}
           {kids.secondary.length > 0 && (
-            <p><strong>Secondary parent of</strong> {kids.secondary.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}><span class="heb">{GLYPH[c]}</span> {DISPLAY[c]}</a></>))}.</p>
+            <p><strong>Secondary parent of</strong> {kids.secondary.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}><span class="heb">{GLYPH[c]}</span> {DISPLAY[c]} <span class="heb">{pointedOf(c)}</span></a></>))}.</p>
           )}
           </div>
         </article>
@@ -100,9 +100,9 @@ const SEASONS = {
   <p class="mothers-label">Mother</p>
   <div class="chip-row" role="group" aria-label="Filter by mother">
     <button type="button" class="chip is-active" data-mother-filter="all" aria-pressed="true">All</button>
-    <button type="button" class="chip" data-mother-filter="alef" aria-pressed="false"><span class="heb">א</span> Alef</button>
-    <button type="button" class="chip" data-mother-filter="mem" aria-pressed="false"><span class="heb">מ</span> Mem</button>
-    <button type="button" class="chip" data-mother-filter="shin" aria-pressed="false"><span class="heb">ש</span> Shin</button>
+    <button type="button" class="chip" data-mother-filter="alef" aria-pressed="false"><span class="heb">א</span> Alef <span class="heb">{pointedOf('Alef')}</span></button>
+    <button type="button" class="chip" data-mother-filter="mem" aria-pressed="false"><span class="heb">מ</span> Mem <span class="heb">{pointedOf('Mem')}</span></button>
+    <button type="button" class="chip" data-mother-filter="shin" aria-pressed="false"><span class="heb">ש</span> Shin <span class="heb">{pointedOf('Shin')}</span></button>
     <button type="button" class="chip" data-mother-filter="own" aria-pressed="false">Own dimension</button>
     <button type="button" class="chip" data-mother-filter="mother" aria-pressed="false">Mothers</button>
   </div>
