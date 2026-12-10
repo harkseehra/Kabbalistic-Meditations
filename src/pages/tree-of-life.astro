@@ -329,9 +329,8 @@ const TODAY_GATES_NOTE = gatesNoteText(TODAY_BUILD);
 // connecting its gates through the diagram's lines, with sefirot
 // and line-crossings as nodes. The chains are the author's own,
 // worked out letter by letter and carried in the focus script's
-// ALLGATES_CHAINS table (canonical names); nineteen are given so
-// far, the rest fall back to their gates until he gives them. One
-// letter, or two at once: with two picked, the union of both
+// ALLGATES_CHAINS table (canonical names); all 22 are given now,
+// Tav with two routes. One letter, or two at once: with two picked, the union of both
 // chains stays lit — the gates at full strength, the bridges
 // faded — the rest dims, and the note names each chain in order,
 // the bridges faded with an uneven underline. The cap is two, and
@@ -1135,7 +1134,7 @@ function mobileTreeSvg() {
         // letters change daily, so no stylesheet rule can name
         // them. Same 0.15 as a direction focus.
         function clearDayDim() {
-          svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim, .tree-gates-dim, .tree-allgates-dim, .tree-allgates-fade, .tree-birth-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim', 'tree-allgates-dim', 'tree-allgates-fade', 'tree-birth-dim')));
+          svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim, .tree-gates-dim, .tree-allgates-dim, .tree-allgates-fade, .tree-allgates-line, .tree-birth-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim', 'tree-allgates-dim', 'tree-allgates-fade', 'tree-allgates-line', 'tree-birth-dim')));
         }
         function applyToday() {
           const pair = computeToday();
@@ -1240,12 +1239,12 @@ function mobileTreeSvg() {
         // The marking is per chain, not per letter: a letter can
         // be a gate in one chain and a bridge in another.
         // `extra` holds sefirot a gate letter joins that the
-        // route itself does not pass through — Alef's Chesed, and
-        // Shin's Binah and Chakhmah on the Resh and Shin chains —
-        // lit at full strength on the diagram, not named in the
-        // note. Three letters (Tav, Mem, Vav) have no chain yet;
-        // picking one falls back to its gates, as before, until
-        // the author gives its chain.
+        // route itself does not pass through — Alef's Chesed,
+        // Shin's Binah and Chakhmah on the Resh and Shin chains,
+        // Tav's Malkhut, Mem's Netzach and Hod, Vav's Keter and
+        // Binah — lit at full strength on the diagram, not named
+        // in the note. All 22 letters have a chain now: Tav
+        // carries two routes (`routes`), the rest one (`seq`).
         const ALLGATES_CHAINS = {
           Alef: { seq: ['Alef', 'S:Tiferet', 'Resh', 'Mem', 'S:Yesod', 'Lamed', 'S:Hod', 'Peh', 'S:Gevurah', 'Alef'], faded: ['S:Tiferet', 'Resh', 'Mem'], extra: ['S:Chesed'] },
           Bet: { seq: ['Bet', 'Chet', 'S:Tiferet', 'Yud', 'S:Netzach', 'Nun', 'S:Yesod', 'Tav'], faded: ['Chet', 'Nun'] },
@@ -1266,6 +1265,16 @@ function mobileTreeSvg() {
           Kuf: { seq: ['Kuf', 'S:Binah', 'Vav', 'S:Keter', 'He', 'S:Chakhmah', 'Zayin', 'S:Gevurah', 'Peh', 'S:Hod'], faded: ['He', 'S:Chakhmah', 'Zayin'] },
           Resh: { seq: ['Resh', 'S:Yesod', 'Nun', 'S:Netzach', 'Yud', 'S:Tiferet', 'Alef', 'Dalet', 'S:Daat', 'Shin'], faded: ['Nun', 'Dalet', 'Alef', 'S:Daat'], extra: ['S:Binah', 'S:Chakhmah'] },
           Shin: { seq: ['Shin', 'S:Daat', 'Dalet', 'Alef', 'S:Tiferet', 'Yud', 'S:Netzach', 'Nun', 'S:Yesod'], faded: ['Dalet', 'Alef', 'S:Daat'], extra: ['S:Binah', 'S:Chakhmah'] },
+          // Tav has two routes to Vav, and both are shown: the
+          // straight one up the middle pillar, and the left side.
+          // Together they make a closed loop — the new shape.
+          Tav: { routes: [['Tav', 'S:Yesod', 'Mem', 'Resh', 'S:Tiferet', 'Alef', 'Dalet', 'S:Daat', 'Shin', 'S:Keter', 'Vav'], ['Tav', 'S:Yesod', 'Lamed', 'S:Hod', 'Peh', 'S:Gevurah', 'Gimel', 'S:Binah', 'Vav', 'S:Keter']], faded: ['Resh', 'Dalet', 'Mem', 'Alef', 'Shin', 'Lamed', 'Peh', 'Gimel', 'S:Daat', 'S:Tiferet', 'S:Hod', 'S:Gevurah'], extra: ['S:Malkhut'] },
+          // Mem and Vav are their own dimension: each full
+          // spelling repeats itself, so there is no other gate to
+          // connect to and no route to trace — the chain is the
+          // letter alone, its path and its two sefirot.
+          Mem: { seq: ['Mem'], faded: [], extra: ['S:Netzach', 'S:Hod'] },
+          Vav: { seq: ['Vav'], faded: [], extra: ['S:Keter', 'S:Binah'] },
         };
         // The union of the picked letters' chains: full-strength
         // elements (the gates) and faded ones (the bridges).
@@ -1276,9 +1285,12 @@ function mobileTreeSvg() {
             const ch = ALLGATES_CHAINS[src];
             if (ch) {
               const faded = new Set(ch.faded);
-              for (const el of ch.seq) {
-                if (el.startsWith('S:')) (faded.has(el) ? fadedSefs : fullSefs).add(el.slice(2));
-                else (faded.has(el) ? fadedLetters : fullLetters).add(el);
+              const seqs = ch.routes || [ch.seq];
+              for (const seq of seqs) {
+                for (const el of seq) {
+                  if (el.startsWith('S:')) (faded.has(el) ? fadedSefs : fullSefs).add(el.slice(2));
+                  else (faded.has(el) ? fadedLetters : fullLetters).add(el);
+                }
               }
               for (const el of (ch.extra || [])) {
                 if (el.startsWith('S:')) fullSefs.add(el.slice(2));
@@ -1314,7 +1326,15 @@ function mobileTreeSvg() {
             const ch = ALLGATES_CHAINS[src];
             if (!ch) return 'The gates of ' + pointedName(src) + ' — ' + data.gates[src].map(pointedName).join(', ');
             const faded = new Set(ch.faded);
-            return 'The chain of ' + pointedName(src) + ' — ' + ch.seq.map((el) => chainElHtml(el, faded)).join(' → ');
+            const routeHtml = (seq) => seq.map((el) => chainElHtml(el, faded)).join(' → ');
+            if (ch.routes) {
+              // Tav: both routes are shown — the straight one up
+              // the middle pillar, and the left side. Together
+              // they make a closed loop.
+              return 'The chain of ' + pointedName(src) + ' — straight: ' + routeHtml(ch.routes[0])
+                + ' · left side: ' + routeHtml(ch.routes[1]);
+            }
+            return 'The chain of ' + pointedName(src) + ' — ' + routeHtml(ch.seq);
           }).join(' · ');
         }
         // All Gates: one letter, or two at once, picked from the
@@ -1323,24 +1343,35 @@ function mobileTreeSvg() {
         // paths and sefirot stay lit: the gates at full strength,
         // the bridges faded; the rest dims, and the note names
         // the chain in order, the bridges faded with an uneven
-        // underline. Until a letter is picked, the tree stays at
+        // underline. The line is strong and the letter is faded:
+        // every path line on the chain's route — a gate's or a
+        // bridge's — reads at full opacity with a heavier stroke,
+        // so the route shows as one connected line, while a
+        // bridge letter's glyph stays faded, as its name does in
+        // the note. Until a letter is picked, the tree stays at
         // full strength; the picked letters are remembered, so
         // returning to All Gates shows them again. The cap is
         // two, and it is the author's own order: a third pick
         // while two are picked does nothing.
         function applyAllGates() {
           if (!allGatesLetters.length) {
-            svgs.forEach((svg) => svg.querySelectorAll('.tree-allgates-dim, .tree-allgates-fade').forEach((el) => el.classList.remove('tree-allgates-dim', 'tree-allgates-fade')));
+            svgs.forEach((svg) => svg.querySelectorAll('.tree-allgates-dim, .tree-allgates-fade, .tree-allgates-line').forEach((el) => el.classList.remove('tree-allgates-dim', 'tree-allgates-fade', 'tree-allgates-line')));
             if (allGatesNote) allGatesNote.hidden = true;
             pickButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
             return;
           }
           const c = chainOfLetters(allGatesLetters);
           svgs.forEach((svg) => {
-            svg.querySelectorAll('.tree-card, .tree-letter, .tree-line').forEach((el) => {
+            svg.querySelectorAll('.tree-card, .tree-letter').forEach((el) => {
               const l = el.dataset.letter;
               el.classList.toggle('tree-allgates-dim', !c.fullLetters.has(l) && !c.fadedLetters.has(l));
               el.classList.toggle('tree-allgates-fade', c.fadedLetters.has(l));
+            });
+            svg.querySelectorAll('.tree-line').forEach((el) => {
+              const l = el.dataset.letter;
+              const inChain = c.fullLetters.has(l) || c.fadedLetters.has(l);
+              el.classList.toggle('tree-allgates-dim', !inChain);
+              el.classList.toggle('tree-allgates-line', inChain);
             });
             svg.querySelectorAll('.tree-sefirah').forEach((el) => {
               const s = el.dataset.name;
@@ -2069,6 +2100,15 @@ function mobileTreeSvg() {
      chain note, faded with an uneven (wavy) underline. */
   .tree-svg .tree-allgates-fade {
     opacity: 0.5;
+  }
+  /* The chain's line is strong: every path line on the route —
+     a gate's or a bridge's — reads at full opacity with a
+     heavier stroke (30 against the ordinary 24), so the route
+     shows as one connected line. The bridge letter's glyph stays
+     faded above; only its line is strong. */
+  .tree-svg .tree-line.tree-allgates-line {
+    opacity: 1;
+    stroke-width: 30;
   }
   .tree-chain-fade {
     opacity: 0.6;
