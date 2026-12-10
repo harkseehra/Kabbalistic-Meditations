@@ -243,7 +243,9 @@ function todayPair(weekdayIdx, now) {
 function todayNoteText(pair) {
   const dd = TODAY_PATHS[pair.day.tree].dir;
   const md = TODAY_PATHS[pair.planet.tree].dir;
-  return `Today — ${pair.day.letter}, ${pair.day.planet}, ${pair.day.weekday}, flows ${DIR_WORDS[dd]} · ${pair.planet.letter}, ${pair.planet.name}, where ${pair.day.planet} stands, flows ${DIR_WORDS[md]}`;
+  const dp = letterRecord(canonicalName(pair.day.letter)).pointed;
+  const pp = letterRecord(canonicalName(pair.planet.letter)).pointed;
+  return `Today — ${pair.day.letter} ${dp}, ${pair.day.planet}, ${pair.day.weekday}, flows ${DIR_WORDS[dd]} · ${pair.planet.letter} ${pp}, ${pair.planet.name}, where ${pair.day.planet} stands, flows ${DIR_WORDS[md]}`;
 }
 // The build date in Toronto time — the client recomputes from the
 // visitor's own date and corrects the note on load, so a build near
@@ -272,6 +274,7 @@ const TODAY_NOTE = todayNoteText(TODAY_BUILD);
 // so the visitor's date is worked out by the same code.
 const PLAIN_NAME = { Peh: 'Pe', Kuf: 'Qof', Yud: 'Yod' };
 function plainName(c) { return PLAIN_NAME[c] || c; }
+function pointedName(c) { return plainName(c) + ' ' + letterRecord(c).pointed; }
 const STRIP_NIKKUD = /[\u0591-\u05C7]/g;
 const SEF_CONSONANTS = {
   ...Object.fromEntries(SEFIROT.map((s) => [s.name, s.pointed.replace(STRIP_NIKKUD, '')])),
@@ -302,7 +305,7 @@ function gatesOfPair(pair) {
         for (const h of srcGates) {
           if (h === g) continue;
           if (!SEF_CONSONANTS[s].includes(GLYPH_BY_LETTER[h])) continue;
-          const text = `${s} holds ${plainName(h)}`;
+          const text = `${s} holds ${pointedName(h)}`;
           if (!closings.includes(text)) closings.push(text);
         }
       }
@@ -312,9 +315,9 @@ function gatesOfPair(pair) {
 }
 function gatesNoteText(pair) {
   const g = gatesOfPair(pair);
-  const dayList = g.dayGates.map(plainName).join(', ');
-  const planetList = g.planetGates.map(plainName).join(', ');
-  let text = `Today's gates — ${plainName(pair.day.tree)}: ${dayList} · ${plainName(pair.planet.tree)}: ${planetList} — bringing ${g.sefirot.join(', ')}`;
+  const dayList = g.dayGates.map(pointedName).join(', ');
+  const planetList = g.planetGates.map(pointedName).join(', ');
+  let text = `Today's gates — ${pointedName(pair.day.tree)}: ${dayList} · ${pointedName(pair.planet.tree)}: ${planetList} — bringing ${g.sefirot.join(', ')}`;
   if (g.closings.length) text += '. ' + g.closings.join('; ') + '.';
   return text;
 }
@@ -339,6 +342,7 @@ const ALL_GATES_LETTERS = Object.keys(GATES).map((l) => ({
   letter: l,
   glyph: letterRecord(l).glyph,
   display: DISPLAY[l],
+  pointed: letterRecord(l).pointed,
 }));
 // ---- Birth Chart ----
 // An eighth view: the visitor's own birth chart on the Tree —
@@ -800,6 +804,7 @@ function mobileTreeSvg() {
       + `<text x="${n.x}" y="${n.y - 27}" class="tree-sefirah-name" text-anchor="middle">${sf.name}</text>`
       + `<text x="${n.x}" y="${n.y + 48}" class="tree-sefirah-heb" text-anchor="middle">${sf.pointed}</text>`
       + (sf.divine ? `<text x="${n.x}" y="${n.y + 111}" class="tree-sefirah-divine" text-anchor="middle">${sf.divine.name}</text>` : '')
+      + (sf.divine ? `<text x="${n.x}" y="${n.y + 144}" class="tree-sefirah-divine-heb" text-anchor="middle">${sf.divine.pointed}</text>` : '')
       + `</g>`;
   }
   s += '</svg>';
@@ -839,6 +844,7 @@ function mobileTreeSvg() {
         <button type="button" class="tree-allgates-pick" data-letter={l.letter} aria-pressed="false">
           <span class="tree-allgates-glyph">{l.glyph}</span>
           <span class="tree-allgates-name">{l.display}</span>
+          <span class="tree-allgates-pointed">{l.pointed}</span>
         </button>
       ))}
     </div>
@@ -958,6 +964,9 @@ function mobileTreeSvg() {
                 {s.divine ? (
                   <text x={n.x} y={n.y + 111} class="tree-sefirah-divine" text-anchor="middle">{s.divine.name}</text>
                 ) : null}
+                {s.divine ? (
+                  <text x={n.x} y={n.y + 144} class="tree-sefirah-divine-heb" text-anchor="middle">{s.divine.pointed}</text>
+                ) : null}
               </g>
             );
           })}
@@ -1045,6 +1054,7 @@ function mobileTreeSvg() {
         // as the Today note does — the canon map, inverted.
         const PLAIN = Object.fromEntries(Object.entries(data.canon).map(([k, v]) => [v, k]));
         function plainName(c) { return PLAIN[c] || c; }
+        function pointedName(c) { return plainName(c) + ' ' + data.pointed[c]; }
         var RAD = Math.PI / 180, DEG = 180 / Math.PI;
         function norm360(x) { return ((x % 360) + 360) % 360; }
         function helio(el, T) {
@@ -1114,8 +1124,8 @@ function mobileTreeSvg() {
         function todayNoteText(pair) {
           const dd = data.paths[canon(pair.day.letter)].dir;
           const md = data.paths[canon(pair.planet.letter)].dir;
-          return 'Today — ' + pair.day.letter + ', ' + pair.day.planet + ', ' + pair.day.weekday + ', flows ' + DIR_WORDS[dd]
-            + ' · ' + pair.planet.letter + ', ' + pair.planet.name + ', where ' + pair.day.planet + ' stands, flows ' + DIR_WORDS[md];
+          return 'Today — ' + pair.day.letter + ' ' + data.pointed[canon(pair.day.letter)] + ', ' + pair.day.planet + ', ' + pair.day.weekday + ', flows ' + DIR_WORDS[dd]
+            + ' · ' + pair.planet.letter + ' ' + data.pointed[canon(pair.planet.letter)] + ', ' + pair.planet.name + ', where ' + pair.day.planet + ' stands, flows ' + DIR_WORDS[md];
         }
         // Both day views dim by a class the script sets — the
         // letters change daily, so no stylesheet rule can name
@@ -1175,7 +1185,7 @@ function mobileTreeSvg() {
                 for (const h of srcGates) {
                   if (h === g) continue;
                   if (!data.sefConsonants[s].includes(data.glyphs[h])) continue;
-                  const text = s + ' holds ' + plainName(h);
+                  const text = s + ' holds ' + pointedName(h);
                   if (!closings.includes(text)) closings.push(text);
                 }
               }
@@ -1185,10 +1195,10 @@ function mobileTreeSvg() {
         }
         function gatesNoteText(pair) {
           const g = gatesOfPair(pair);
-          const dayList = g.dayGates.map(plainName).join(', ');
-          const planetList = g.planetGates.map(plainName).join(', ');
-          let text = "Today's gates — " + plainName(canon(pair.day.letter)) + ': ' + dayList
-            + ' · ' + plainName(canon(pair.planet.letter)) + ': ' + planetList
+          const dayList = g.dayGates.map(pointedName).join(', ');
+          const planetList = g.planetGates.map(pointedName).join(', ');
+          let text = "Today's gates — " + pointedName(canon(pair.day.letter)) + ': ' + dayList
+            + ' · ' + pointedName(canon(pair.planet.letter)) + ': ' + planetList
             + ' — bringing ' + g.sefirot.join(', ');
           if (g.closings.length) text += '. ' + g.closings.join('; ') + '.';
           return text;
@@ -1245,7 +1255,7 @@ function mobileTreeSvg() {
                 for (const h of srcGates) {
                   if (h === g) continue;
                   if (!data.sefConsonants[s].includes(data.glyphs[h])) continue;
-                  const text = s + ' holds ' + plainName(h);
+                  const text = s + ' holds ' + pointedName(h);
                   if (!closings.includes(text)) closings.push(text);
                 }
               }
@@ -1255,7 +1265,7 @@ function mobileTreeSvg() {
         }
         function allGatesNoteText(srcs) {
           const g = gatesOfLetters(srcs);
-          let text = srcs.map((src) => 'The gates of ' + plainName(src) + ' — ' + data.gates[src].map(plainName).join(', ')).join(' · ')
+          let text = srcs.map((src) => 'The gates of ' + pointedName(src) + ' — ' + data.gates[src].map(pointedName).join(', ')).join(' · ')
             + ' — bringing ' + g.sefirot.join(', ');
           if (g.closings.length) text += '. ' + g.closings.join('; ') + '.';
           return text;
@@ -1776,6 +1786,11 @@ function mobileTreeSvg() {
     font-size: 29px;
     fill: var(--accent);
   }
+  .tree-sefirah-divine-heb {
+    font-family: var(--font-hebrew);
+    font-size: 22px;
+    fill: var(--hebrew-color);
+  }
   .tree-pillars {
     display: flex;
     justify-content: space-between;
@@ -2006,7 +2021,11 @@ function mobileTreeSvg() {
        the viewBox, about 10.5px on a 540px phone (was 29 units,
        about 4px, unreadable). 41 is the largest size that fits:
        "YHWH Tzvaot" measures 277.1 units against the 283.4-unit
-       chord at its baseline. The desktop diagram keeps 29px. */
+       chord at its baseline. The desktop diagram keeps 29px. The
+       pointed Hebrew under each divine name is smaller — 30px on
+       the mobile diagram, 22px on desktop — so the longest names
+       still fit inside the circle at their baseline. */
     .tree-sefirah-divine { font-size: 41px; }
+    .tree-sefirah-divine-heb { font-size: 30px; }
   }
 </style>
