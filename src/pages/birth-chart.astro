@@ -1,6 +1,6 @@
 ---
 import { GEMATRIA, pointedOf } from '../lib/letters.js';
-import { DISPLAY, motherHtmlMap, motherPillMap, motherTextMap } from '../lib/mothers.js';
+import { DISPLAY, motherHtmlMap, motherPillMap, motherTextMap, motherTintMap, filterKeysMap } from '../lib/mothers.js';
 
 // The mothers, as the author's own definitions, for the client
 // scripts: the mother line as HTML, as plain text, and the British
@@ -11,6 +11,8 @@ const MOTHER_DATA = {
   text: motherTextMap(),
   pill: motherPillMap(),
   pillSm: motherPillMap({ size: 'sm' }),
+  tint: motherTintMap(),
+  keys: filterKeysMap(),
   display: { ...DISPLAY, Yod: 'Yod', Pe: 'Pe', Qof: 'Qoph' },
 };
 ---
@@ -552,18 +554,18 @@ const MOTHER_DATA = {
       (function () {
         /* ---- Data: Sefer Yetzirah on Sefaria, Warsaw 1884 ---- */
         var SIGNS = [
-          { name: 'Aries',       letter: 'He',     heb: 'ה', dates: 'Mar 21 – Apr 19', organ: 'Right hand',    sense: 'Seeing',        element: 'fire',  motherKeys: 'alef',     motherTint: 'alef' },
-          { name: 'Taurus',      letter: 'Vav',    heb: 'ו', dates: 'Apr 20 – May 20', organ: 'Left hand',     sense: 'Hearing',       element: 'earth', motherKeys: 'own alef', motherTint: 'own' },
-          { name: 'Gemini',      letter: 'Zayin',  heb: 'ז', dates: 'May 21 – Jun 20', organ: 'Right leg',     sense: 'Smelling',      element: 'air',   motherKeys: 'shin',     motherTint: 'shin' },
-          { name: 'Cancer',      letter: 'Chet',   heb: 'ח', dates: 'Jun 21 – Jul 22', organ: 'Left leg',      sense: 'Talking',       element: 'water', motherKeys: 'shin',     motherTint: 'shin' },
-          { name: 'Leo',         letter: 'Tet',    heb: 'ט', dates: 'Jul 23 – Aug 22', organ: 'Right kidney',  sense: 'Eating',        element: 'fire',  motherKeys: 'shin',     motherTint: 'shin' },
-          { name: 'Virgo',       letter: 'Yod',    heb: 'י', dates: 'Aug 23 – Sep 22', organ: 'Left kidney',   sense: 'Sex',           element: 'earth', motherKeys: 'own',      motherTint: 'own' },
-          { name: 'Libra',       letter: 'Lamed',  heb: 'ל', dates: 'Sep 23 – Oct 22', organ: 'Liver',         sense: 'Work',          element: 'air',   motherKeys: 'alef mem', motherTint: 'alef' },
-          { name: 'Scorpio',     letter: 'Nun',    heb: 'נ', dates: 'Oct 23 – Nov 21', organ: 'Spleen',        sense: 'Movement',      element: 'water', motherKeys: 'shin',     motherTint: 'shin' },
-          { name: 'Sagittarius', letter: 'Samekh', heb: 'ס', dates: 'Nov 22 – Dec 21', organ: 'Bile',          sense: 'Excitement',    element: 'fire',  motherKeys: 'mem',      motherTint: 'mem' },
-          { name: 'Capricorn',   letter: 'Ayin',   heb: 'ע', dates: 'Dec 22 – Jan 19', organ: 'First stomach', sense: 'Play',          element: 'earth', motherKeys: 'shin',     motherTint: 'shin' },
-          { name: 'Aquarius',    letter: 'Tzadi',  heb: 'צ', dates: 'Jan 20 – Feb 18', organ: 'Stomach',       sense: 'Contemplation', element: 'air',   motherKeys: 'own alef', motherTint: 'own' },
-          { name: 'Pisces',      letter: 'Qof',    heb: 'ק', dates: 'Feb 19 – Mar 20', organ: 'Gizzard',       sense: 'Sleep',         element: 'water', motherKeys: 'alef',     motherTint: 'alef' }
+          { name: 'Aries',       letter: 'He',     heb: 'ה', dates: 'Mar 21 – Apr 19', organ: 'Right hand',    sense: 'Seeing',        element: 'fire' },
+          { name: 'Taurus',      letter: 'Vav',    heb: 'ו', dates: 'Apr 20 – May 20', organ: 'Left hand',     sense: 'Hearing',       element: 'earth' },
+          { name: 'Gemini',      letter: 'Zayin',  heb: 'ז', dates: 'May 21 – Jun 20', organ: 'Right leg',     sense: 'Smelling',      element: 'air' },
+          { name: 'Cancer',      letter: 'Chet',   heb: 'ח', dates: 'Jun 21 – Jul 22', organ: 'Left leg',      sense: 'Talking',       element: 'water' },
+          { name: 'Leo',         letter: 'Tet',    heb: 'ט', dates: 'Jul 23 – Aug 22', organ: 'Right kidney',  sense: 'Eating',        element: 'fire' },
+          { name: 'Virgo',       letter: 'Yod',    heb: 'י', dates: 'Aug 23 – Sep 22', organ: 'Left kidney',   sense: 'Sex',           element: 'earth' },
+          { name: 'Libra',       letter: 'Lamed',  heb: 'ל', dates: 'Sep 23 – Oct 22', organ: 'Liver',         sense: 'Work',          element: 'air' },
+          { name: 'Scorpio',     letter: 'Nun',    heb: 'נ', dates: 'Oct 23 – Nov 21', organ: 'Spleen',        sense: 'Movement',      element: 'water' },
+          { name: 'Sagittarius', letter: 'Samekh', heb: 'ס', dates: 'Nov 22 – Dec 21', organ: 'Bile',          sense: 'Excitement',    element: 'fire' },
+          { name: 'Capricorn',   letter: 'Ayin',   heb: 'ע', dates: 'Dec 22 – Jan 19', organ: 'First stomach', sense: 'Play',          element: 'earth' },
+          { name: 'Aquarius',    letter: 'Tzadi',  heb: 'צ', dates: 'Jan 20 – Feb 18', organ: 'Stomach',       sense: 'Contemplation', element: 'air' },
+          { name: 'Pisces',      letter: 'Qof',    heb: 'ק', dates: 'Feb 19 – Mar 20', organ: 'Gizzard',       sense: 'Sleep',         element: 'water' }
         ];
         // Index by Date.getDay(): 0 = Sunday ... 6 = Saturday (Sefer Yetzirah, Sunday first)
         var DAYS = [
@@ -784,8 +786,8 @@ const MOTHER_DATA = {
           /* The seven cards, Sunday first */
           var html = '<div class="cards">';
           planets.forEach(function (p) {
-            var motherKey = p.sign.motherKeys;
-            var motherTint = p.sign.motherTint;
+            var motherKey = MOTHERS.keys[p.sign.letter];
+            var motherTint = MOTHERS.tint[p.sign.letter];
             var atHome = RULED_SIGNS[p.planet].indexOf(p.sign.name) !== -1;
             var cusp = (p.deg < 1 || p.deg > 29) ? ' <span class="cusp-note">near the cusp</span>' : '';
             html += '<article class="planet-card card planet-card--h mother-' + motherTint + '" data-mother="' + motherKey + '">';
