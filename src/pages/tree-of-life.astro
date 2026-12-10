@@ -340,6 +340,156 @@ const ALL_GATES_LETTERS = Object.keys(GATES).map((l) => ({
   glyph: letterRecord(l).glyph,
   display: DISPLAY[l],
 }));
+// ---- Birth Chart ----
+// An eighth view: the visitor's own birth chart on the Tree —
+// the seven planets in their signs as they stood at the birth
+// moment, each with its double and its sign's letter, plus the
+// day's letter. The form below is the birth chart page's own
+// (birth date, time, birthplace, timezone); the positions come
+// from the same ephemeris the Today view uses — todayPlanetLon,
+// which takes a UTC moment — and the timezone turns the local
+// wall time into that UTC moment, exactly as the birth chart
+// page does it (tzOffsetMs / localToUTC, copied verbatim).
+// The form is pre-filled with the author's own birth moment —
+// Monday 9 February 1998, 6 PM IST, India — so the view opens
+// on his chart; any other moment can be entered and calculated.
+// The note and the options below are server-rendered for that
+// default chart, as the Today note is for the build date; the
+// client recomputes from the form whenever it is submitted.
+// The note names the letters with their pointed Hebrew beside
+// the English names, as the hard rule requires.
+const BIRTH_DEFAULT = { y: 1998, m: 2, d: 9, hh: 18, mm: 0, tz: 'Asia/Kolkata', place: 'India' };
+const BIRTH_PLANETS = ['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus', 'Mercury', 'Moon'];
+const PLANET_DOUBLE = { Saturn: 'Bet', Jupiter: 'Gimel', Mars: 'Dalet', Sun: 'Kaf', Venus: 'Peh', Mercury: 'Resh', Moon: 'Tav' };
+const BIRTH_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const BIRTH_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function tzOffsetMs(date, tz) {
+  const dtf = new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  const parts = dtf.formatToParts(date);
+  const get = (t) => parts.find((p) => p.type === t).value;
+  const asUTC = Date.UTC(+get('year'), +get('month') - 1, +get('day'), +get('hour'), +get('minute'), +get('second'));
+  return asUTC - date.getTime();
+}
+function localToUTC(y, m, d, hh, mm, tz) {
+  const guess = Date.UTC(y, m - 1, d, hh, mm);
+  const off1 = tzOffsetMs(new Date(guess), tz);
+  const utc = guess - off1;
+  const off2 = tzOffsetMs(new Date(utc), tz);
+  return off2 !== off1 ? guess - off2 : utc;
+}
+function tzAbbr(tz, utcDate) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'short' }).formatToParts(utcDate);
+    const p = parts.find((x) => x.type === 'timeZoneName');
+    return p ? p.value : tz;
+  } catch {
+    return tz;
+  }
+}
+function fmtBirthTime(hh, mm) {
+  const ap = hh >= 12 ? 'PM' : 'AM';
+  const h12 = hh % 12 === 0 ? 12 : hh % 12;
+  return `${h12}:${String(mm).padStart(2, '0')} ${ap}`;
+}
+function birthChartAt(y, m, d, hh, mm, tz, place) {
+  const utc = new Date(localToUTC(y, m, d, hh, mm, tz));
+  const weekday = BIRTH_WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  const planets = BIRTH_PLANETS.map((planet) => {
+    const lon = todayPlanetLon(planet, utc);
+    const sign = TODAY_SIGNS[Math.floor(lon / 30) % 12];
+    return { planet, lon, deg: lon % 30, double: PLANET_DOUBLE[planet], signName: sign.name, signLetter: canonicalName(sign.letter) };
+  });
+  const dayEntry = TODAY_DAYS.find((x) => x.weekday === weekday);
+  return {
+    utc, weekday, place,
+    dateStr: `${d} ${BIRTH_MONTHS[m - 1]} ${y}`,
+    timeStr: `${fmtBirthTime(hh, mm)} ${tzAbbr(tz, utc)}`,
+    dayLetter: canonicalName(dayEntry.letter),
+    dayPlanet: dayEntry.planet,
+    planets,
+  };
+}
+const BIRTH_HEB = (c) => `<span class="tree-birth-heb">${letterRecord(c).pointed}</span>`;
+function birthSefirot(letters) {
+  const sefs = [];
+  for (const l of letters) {
+    const p = TODAY_PATHS[l];
+    for (const s of [p.from, p.to]) if (!sefs.includes(s)) sefs.push(s);
+  }
+  return sefs;
+}
+function birthChartLetters(chart) {
+  const letters = [];
+  for (const p of chart.planets) {
+    for (const l of [p.double, p.signLetter]) if (!letters.includes(l)) letters.push(l);
+  }
+  if (!letters.includes(chart.dayLetter)) letters.push(chart.dayLetter);
+  return letters;
+}
+function birthMissingSignLetters(chart) {
+  const present = new Set(chart.planets.map((p) => p.signLetter));
+  return TODAY_SIGNS.map((s) => canonicalName(s.letter)).filter((l) => !present.has(l));
+}
+function birthSummaryNote(chart) {
+  const parts = chart.planets.map((p) =>
+    `${p.planet} in ${p.signName} — ${DISPLAY[p.double]} ${BIRTH_HEB(p.double)}, ${DISPLAY[p.signLetter]} ${BIRTH_HEB(p.signLetter)}`);
+  return `Birth chart — ${chart.weekday} ${chart.dateStr}, ${chart.timeStr}, ${chart.place}: ${parts.join(' · ')} — Day letter ${DISPLAY[chart.dayLetter]} ${BIRTH_HEB(chart.dayLetter)}, ${chart.weekday}.`;
+}
+function birthPlanetNote(chart, planet) {
+  const p = chart.planets.find((x) => x.planet === planet);
+  const sefs = birthSefirot([p.double, p.signLetter]);
+  return `${p.planet} in ${p.signName} — ${DISPLAY[p.double]} ${BIRTH_HEB(p.double)}, ${DISPLAY[p.signLetter]} ${BIRTH_HEB(p.signLetter)} — bringing ${sefs.join(', ')}.`;
+}
+function birthDayNote(chart) {
+  const sefs = birthSefirot([chart.dayLetter]);
+  return `Day letter — ${DISPLAY[chart.dayLetter]} ${BIRTH_HEB(chart.dayLetter)}, ${chart.weekday} — bringing ${sefs.join(', ')}.`;
+}
+function birthAllNote(chart) {
+  const letters = birthChartLetters(chart);
+  const sefs = birthSefirot(letters);
+  const named = letters.map((l) => `${DISPLAY[l]} ${BIRTH_HEB(l)}`).join(', ');
+  let text = `Birth chart — all letters: ${named} — bringing ${sefs.join(', ')}.`;
+  const missing = birthMissingSignLetters(chart);
+  if (missing.length) {
+    const miss = missing.map((l) => `${DISPLAY[l]} ${BIRTH_HEB(l)}`).join(', ');
+    text += ` Sign letters not in this chart: ${miss}.`;
+  }
+  return text;
+}
+const BIRTH_BUILD = birthChartAt(BIRTH_DEFAULT.y, BIRTH_DEFAULT.m, BIRTH_DEFAULT.d, BIRTH_DEFAULT.hh, BIRTH_DEFAULT.mm, BIRTH_DEFAULT.tz, BIRTH_DEFAULT.place);
+const BIRTH_NOTE = birthSummaryNote(BIRTH_BUILD);
+// The options, server-rendered for the default chart — one
+// button per planet in its sign, the day letter, and Show all.
+// The client re-renders the same buttons from the form whenever
+// the chart is calculated; the structure is identical.
+function birthOptionsHtml(chart) {
+  let h = '';
+  for (const p of chart.planets) {
+    h += `<button type="button" class="tree-birth-opt" data-kind="planet" data-planet="${p.planet}" aria-pressed="false">`
+      + `<span class="tree-birth-opt-main">${p.planet} in ${p.signName}</span>`
+      + `<span class="tree-birth-opt-letters">${DISPLAY[p.double]} ${BIRTH_HEB(p.double)} · ${DISPLAY[p.signLetter]} ${BIRTH_HEB(p.signLetter)}</span></button>`;
+  }
+  h += `<button type="button" class="tree-birth-opt" data-kind="day" aria-pressed="false">`
+    + `<span class="tree-birth-opt-main">Day letter — ${chart.weekday}</span>`
+    + `<span class="tree-birth-opt-letters">${DISPLAY[chart.dayLetter]} ${BIRTH_HEB(chart.dayLetter)}</span></button>`;
+  h += `<button type="button" class="tree-birth-opt" data-kind="all" aria-pressed="false">`
+    + `<span class="tree-birth-opt-main">Show all</span>`
+    + `<span class="tree-birth-opt-letters">every letter the chart holds</span></button>`;
+  return h;
+}
+// Timezones for the birth form — the birth chart page's own
+// fallback list; the client upgrades it to the browser's full
+// list where it has one, keeping the selection.
+const BIRTH_TZ_FALLBACK = [
+  'UTC', 'America/Toronto', 'America/Vancouver', 'America/Winnipeg', 'America/Edmonton', 'America/Halifax',
+  'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'America/Mexico_City',
+  'America/Sao_Paulo', 'Atlantic/Reykjavik', 'Europe/London', 'Europe/Dublin', 'Europe/Paris', 'Europe/Berlin',
+  'Europe/Madrid', 'Europe/Rome', 'Europe/Athens', 'Europe/Moscow', 'Africa/Cairo', 'Africa/Lagos',
+  'Asia/Jerusalem', 'Asia/Dubai', 'Asia/Karachi', 'Asia/Kolkata', 'Asia/Dhaka', 'Asia/Bangkok',
+  'Asia/Singapore', 'Asia/Shanghai', 'Asia/Tokyo', 'Asia/Seoul', 'Australia/Sydney', 'Australia/Melbourne',
+  'Australia/Perth', 'Pacific/Auckland',
+];
+
 // The client's copy of the tables — one JSON block, read by the
 // focus script. The canon map is the site's own (mothers.js).
 const TODAY_DATA = {
@@ -351,6 +501,11 @@ const TODAY_DATA = {
   gates: GATES,
   glyphs: GLYPH_BY_LETTER,
   sefConsonants: SEF_CONSONANTS,
+  pointed: Object.fromEntries(PATHS.map((p) => [p.letter, letterRecord(p.letter).pointed])),
+  display: DISPLAY,
+  planets: BIRTH_PLANETS,
+  planetDouble: PLANET_DOUBLE,
+  birthDefault: BIRTH_DEFAULT,
 };
 
 // The prayer row of each letter, for the verse on the doubles' cards.
@@ -656,7 +811,7 @@ function mobileTreeSvg() {
   <div class="tree-page">
     <h1>The Tree of Life</h1>
 
-    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples — or Today, for the day's two letters, or Today's Gates, for the gates of the day's two letters, or All Gates, to pick one or two letters and see their gates.</p>
+    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples — or Today, for the day's two letters, or Today's Gates, for the gates of the day's two letters, or All Gates, to pick one or two letters and see their gates — or Birth Chart, for your own birth chart on the Tree.</p>
 
     <p>Da’at is drawn dashed: it is not counted among the ten sefirot.</p>
 
@@ -669,7 +824,8 @@ function mobileTreeSvg() {
       <button type="button" class="tree-focus-btn" data-focus="today" aria-pressed="false">Today</button>
       <button type="button" class="tree-focus-btn" data-focus="gates" aria-pressed="false">Today's Gates</button>
       <button type="button" class="tree-focus-btn" data-focus="allgates" aria-pressed="false">All Gates</button>
-      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the day's two letters · Today's Gates — the day's gates · All Gates — one or two letters' gates</span>
+      <button type="button" class="tree-focus-btn" data-focus="birthchart" aria-pressed="false">Birth Chart</button>
+      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the day's two letters · Today's Gates — the day's gates · All Gates — one or two letters' gates · Birth Chart — your chart's letters</span>
     </div>
 
     <p class="tree-today-note" id="tree-today-note">{TODAY_NOTE}</p>
@@ -687,6 +843,41 @@ function mobileTreeSvg() {
       ))}
     </div>
     <p class="tree-today-note tree-allgates-note" id="tree-allgates-note" hidden></p>
+    {/* Birth Chart — the birth-details form, the planet options
+        and the note, shown only when the Birth Chart view is
+        chosen. HTML above the diagram, so it works on desktop
+        and mobile alike. The form is the birth chart page's
+        own, pre-filled with the author's birth moment. */}
+    <div class="tree-birth-panel" id="tree-birth-panel" hidden>
+      <form class="tree-birth-form" id="tree-birth-form">
+        <div class="tree-birth-grid">
+          <label class="tree-birth-field">
+            <span>Birth date</span>
+            <input type="date" id="tree-birth-date" value="1998-02-09" required />
+          </label>
+          <label class="tree-birth-field">
+            <span>Birth time</span>
+            <input type="time" id="tree-birth-time" value="18:00" />
+          </label>
+          <label class="tree-birth-field">
+            <span>Birthplace</span>
+            <input type="text" id="tree-birth-place" value="India" autocomplete="off" />
+          </label>
+          <label class="tree-birth-field">
+            <span>Timezone</span>
+            <select id="tree-birth-tz">
+              {BIRTH_TZ_FALLBACK.map((z) => (
+                <option value={z} selected={z === BIRTH_DEFAULT.tz}>{z}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <button class="tree-birth-btn" type="submit">Show the chart</button>
+        <span class="tree-birth-hint">If the time is not known, leave it blank — noon is used.</span>
+      </form>
+      <div class="tree-birth-options" id="tree-birth-options" role="group" aria-label="Choose a planet in its sign, the day letter, or show all" set:html={birthOptionsHtml(BIRTH_BUILD)}></div>
+      <p class="tree-today-note tree-birth-note" id="tree-birth-note" set:html={BIRTH_NOTE}></p>
+    </div>
 
     <div class="tree-layout">
       <div class="tree-diagram">
@@ -834,6 +1025,16 @@ function mobileTreeSvg() {
         const picker = document.getElementById('tree-allgates-picker');
         const pickButtons = document.querySelectorAll('.tree-allgates-pick');
         let allGatesLetters = [];
+        const birthPanel = document.getElementById('tree-birth-panel');
+        const birthForm = document.getElementById('tree-birth-form');
+        const birthDate = document.getElementById('tree-birth-date');
+        const birthTime = document.getElementById('tree-birth-time');
+        const birthPlace = document.getElementById('tree-birth-place');
+        const birthTz = document.getElementById('tree-birth-tz');
+        const birthOptions = document.getElementById('tree-birth-options');
+        const birthNote = document.getElementById('tree-birth-note');
+        let birthChart = null;
+        let birthSelection = null;
         if (!svgs.length || !buttons.length || document.documentElement.dataset.treeBound) return;
         document.documentElement.dataset.treeBound = '1';
         const data = JSON.parse(document.getElementById('tree-today-data').textContent);
@@ -920,7 +1121,7 @@ function mobileTreeSvg() {
         // letters change daily, so no stylesheet rule can name
         // them. Same 0.15 as a direction focus.
         function clearDayDim() {
-          svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim, .tree-gates-dim, .tree-allgates-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim', 'tree-allgates-dim')));
+          svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim, .tree-gates-dim, .tree-allgates-dim, .tree-birth-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim', 'tree-allgates-dim', 'tree-birth-dim')));
         }
         function applyToday() {
           const pair = computeToday();
@@ -1083,6 +1284,184 @@ function mobileTreeSvg() {
           }
           pickButtons.forEach((b) => b.setAttribute('aria-pressed', String(allGatesLetters.includes(b.dataset.letter))));
         }
+        // Birth Chart: the visitor's own birth chart on the Tree.
+        // The form is the birth chart page's own — date, time,
+        // birthplace, timezone — pre-filled with the author's
+        // birth moment, so the view opens on his chart. The
+        // positions come from the same ephemeris the Today view
+        // uses, and the timezone turns the local wall time into
+        // the UTC moment, exactly as the birth chart page does
+        // it. One option lights its two letters — the planet's
+        // double and its sign's letter — with the sefirot they
+        // join; the day letter lights that day's double; Show
+        // all lights every letter the chart holds, so the sign
+        // letters not present stay dim and the gaps show. Until
+        // an option is picked, the tree stays at full strength;
+        // the chart and the pick are remembered, so returning to
+        // Birth Chart shows them again.
+        const BIRTH_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        function tzOffsetMs(date, tz) {
+          var dtf = new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+          var parts = dtf.formatToParts(date);
+          function get(t) { for (var i = 0; i < parts.length; i++) if (parts[i].type === t) return parts[i].value; }
+          var asUTC = Date.UTC(+get('year'), +get('month') - 1, +get('day'), +get('hour'), +get('minute'), +get('second'));
+          return asUTC - date.getTime();
+        }
+        function localToUTC(y, m, d, hh, mm, tz) {
+          var guess = Date.UTC(y, m - 1, d, hh, mm);
+          var off1 = tzOffsetMs(new Date(guess), tz);
+          var utc = guess - off1;
+          var off2 = tzOffsetMs(new Date(utc), tz);
+          if (off2 !== off1) utc = guess - off2;
+          return utc;
+        }
+        function tzAbbr(tz, utcDate) {
+          try {
+            var parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'short' }).formatToParts(utcDate);
+            for (var i = 0; i < parts.length; i++) if (parts[i].type === 'timeZoneName') return parts[i].value;
+          } catch (e) { /* fall through */ }
+          return tz;
+        }
+        function fmtBirthTime(hh, mm) {
+          var ap = hh >= 12 ? 'PM' : 'AM';
+          var h12 = hh % 12; if (h12 === 0) h12 = 12;
+          return h12 + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ap;
+        }
+        function computeBirthChart() {
+          const v = birthDate.value;
+          const y = +v.slice(0, 4), m = +v.slice(5, 7), d = +v.slice(8, 10);
+          const t = birthTime.value || '12:00';
+          const hh = +t.slice(0, 2), mm = +t.slice(3, 5);
+          const tz = birthTz.value || 'UTC';
+          const place = birthPlace.value.trim();
+          const utc = new Date(localToUTC(y, m, d, hh, mm, tz));
+          const weekday = data.days[new Date(Date.UTC(y, m - 1, d)).getUTCDay()].weekday;
+          const planets = data.planets.map((planet) => {
+            const lon = todayPlanetLon(planet, utc);
+            const sign = data.signs[Math.floor(lon / 30) % 12];
+            return { planet, lon, deg: lon % 30, double: data.planetDouble[planet], signName: sign.name, signLetter: canon(sign.letter) };
+          });
+          const dayEntry = data.days.find((x) => x.weekday === weekday);
+          return {
+            utc, weekday, place,
+            dateStr: d + ' ' + BIRTH_MONTHS[m - 1] + ' ' + y,
+            timeStr: fmtBirthTime(hh, mm) + ' ' + tzAbbr(tz, utc),
+            dayLetter: canon(dayEntry.letter),
+            dayPlanet: dayEntry.planet,
+            planets,
+          };
+        }
+        function birthHeb(c) { return '<span class="tree-birth-heb">' + data.pointed[c] + '</span>'; }
+        function birthSefirot(letters) {
+          const sefs = [];
+          for (const l of letters) {
+            const p = data.paths[l];
+            for (const s of [p.from, p.to]) if (!sefs.includes(s)) sefs.push(s);
+          }
+          return sefs;
+        }
+        function birthChartLetters(chart) {
+          const letters = [];
+          for (const p of chart.planets) {
+            for (const l of [p.double, p.signLetter]) if (!letters.includes(l)) letters.push(l);
+          }
+          if (!letters.includes(chart.dayLetter)) letters.push(chart.dayLetter);
+          return letters;
+        }
+        function birthMissingSignLetters(chart) {
+          const present = new Set(chart.planets.map((p) => p.signLetter));
+          return data.signs.map((s) => canon(s.letter)).filter((l) => !present.has(l));
+        }
+        function birthSummaryNote(chart) {
+          const parts = chart.planets.map((p) =>
+            p.planet + ' in ' + p.signName + ' — ' + data.display[p.double] + ' ' + birthHeb(p.double) + ', ' + data.display[p.signLetter] + ' ' + birthHeb(p.signLetter));
+          return 'Birth chart — ' + chart.weekday + ' ' + chart.dateStr + ', ' + chart.timeStr + (chart.place ? ', ' + chart.place : '') + ': ' + parts.join(' · ')
+            + ' — Day letter ' + data.display[chart.dayLetter] + ' ' + birthHeb(chart.dayLetter) + ', ' + chart.weekday + '.';
+        }
+        function birthPlanetNote(chart, planet) {
+          const p = chart.planets.find((x) => x.planet === planet);
+          const sefs = birthSefirot([p.double, p.signLetter]);
+          return p.planet + ' in ' + p.signName + ' — ' + data.display[p.double] + ' ' + birthHeb(p.double) + ', ' + data.display[p.signLetter] + ' ' + birthHeb(p.signLetter) + ' — bringing ' + sefs.join(', ') + '.';
+        }
+        function birthDayNote(chart) {
+          const sefs = birthSefirot([chart.dayLetter]);
+          return 'Day letter — ' + data.display[chart.dayLetter] + ' ' + birthHeb(chart.dayLetter) + ', ' + chart.weekday + ' — bringing ' + sefs.join(', ') + '.';
+        }
+        function birthAllNote(chart) {
+          const letters = birthChartLetters(chart);
+          const sefs = birthSefirot(letters);
+          const named = letters.map((l) => data.display[l] + ' ' + birthHeb(l)).join(', ');
+          let text = 'Birth chart — all letters: ' + named + ' — bringing ' + sefs.join(', ') + '.';
+          const missing = birthMissingSignLetters(chart);
+          if (missing.length) {
+            const miss = missing.map((l) => data.display[l] + ' ' + birthHeb(l)).join(', ');
+            text += ' Sign letters not in this chart: ' + miss + '.';
+          }
+          return text;
+        }
+        function birthNoteHtml(chart, sel) {
+          if (!sel) return birthSummaryNote(chart);
+          if (sel.kind === 'planet') return birthPlanetNote(chart, sel.planet);
+          if (sel.kind === 'day') return birthDayNote(chart);
+          return birthAllNote(chart);
+        }
+        function bindBirthOptions() {
+          birthOptions.querySelectorAll('.tree-birth-opt').forEach((b) => b.addEventListener('click', () => {
+            const kind = b.dataset.kind;
+            birthSelection = kind === 'planet' ? { kind: 'planet', planet: b.dataset.planet } : { kind };
+            applyBirth();
+          }));
+        }
+        function renderBirthOptions(chart) {
+          let html = '';
+          for (const p of chart.planets) {
+            html += '<button type="button" class="tree-birth-opt" data-kind="planet" data-planet="' + p.planet + '" aria-pressed="false">'
+              + '<span class="tree-birth-opt-main">' + p.planet + ' in ' + p.signName + '</span>'
+              + '<span class="tree-birth-opt-letters">' + data.display[p.double] + ' ' + birthHeb(p.double) + ' · ' + data.display[p.signLetter] + ' ' + birthHeb(p.signLetter) + '</span></button>';
+          }
+          html += '<button type="button" class="tree-birth-opt" data-kind="day" aria-pressed="false">'
+            + '<span class="tree-birth-opt-main">Day letter — ' + chart.weekday + '</span>'
+            + '<span class="tree-birth-opt-letters">' + data.display[chart.dayLetter] + ' ' + birthHeb(chart.dayLetter) + '</span></button>';
+          html += '<button type="button" class="tree-birth-opt" data-kind="all" aria-pressed="false">'
+            + '<span class="tree-birth-opt-main">Show all</span>'
+            + '<span class="tree-birth-opt-letters">every letter the chart holds</span></button>';
+          birthOptions.innerHTML = html;
+          bindBirthOptions();
+        }
+        function applyBirth() {
+          if (!birthChart) {
+            if (!birthDate.value) return;
+            birthChart = computeBirthChart();
+          }
+          let letters = null;
+          if (birthSelection) {
+            if (birthSelection.kind === 'planet') {
+              const p = birthChart.planets.find((x) => x.planet === birthSelection.planet);
+              letters = [p.double, p.signLetter];
+            } else if (birthSelection.kind === 'day') {
+              letters = [birthChart.dayLetter];
+            } else {
+              letters = birthChartLetters(birthChart);
+            }
+          }
+          const sefs = letters ? new Set(birthSefirot(letters)) : null;
+          const letterSet = letters ? new Set(letters) : null;
+          svgs.forEach((svg) => {
+            svg.querySelectorAll('.tree-card, .tree-letter, .tree-line').forEach((el) => {
+              el.classList.toggle('tree-birth-dim', !!letterSet && !letterSet.has(el.dataset.letter));
+            });
+            svg.querySelectorAll('.tree-sefirah').forEach((el) => {
+              el.classList.toggle('tree-birth-dim', !!sefs && !sefs.has(el.dataset.name));
+            });
+          });
+          if (birthNote) birthNote.innerHTML = birthNoteHtml(birthChart, birthSelection);
+          birthOptions.querySelectorAll('.tree-birth-opt').forEach((b) => {
+            const on = !!birthSelection && (birthSelection.kind === b.dataset.kind)
+              && (b.dataset.kind !== 'planet' || birthSelection.planet === b.dataset.planet);
+            b.setAttribute('aria-pressed', String(on));
+          });
+        }
+
         function setFocus(dir) {
           clearDayDim();
           svgs.forEach((svg) => {
@@ -1092,10 +1471,12 @@ function mobileTreeSvg() {
           if (dir === 'today') applyToday();
           else if (dir === 'gates') applyGates();
           else if (dir === 'allgates') applyAllGates();
+          else if (dir === 'birthchart') applyBirth();
           if (todayNote) todayNote.hidden = dir !== 'today';
           if (gatesNote) gatesNote.hidden = dir !== 'gates';
           if (allGatesNote) allGatesNote.hidden = dir !== 'allgates' || !allGatesLetters.length;
           if (picker) picker.hidden = dir !== 'allgates';
+          if (birthPanel) birthPanel.hidden = dir !== 'birthchart';
           buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.focus === dir)));
         }
         // The notes name the day's letters for the visitor's own
@@ -1111,6 +1492,37 @@ function mobileTreeSvg() {
           gatesNote.hidden = true;
         }
         if (allGatesNote) allGatesNote.hidden = true;
+        // The birth form: the timezone list upgrades to the
+        // browser's full list where it has one, keeping the
+        // selection; the server-rendered fallback list stands
+        // where it does not. The options are the server's until
+        // the chart is calculated; the pick is remembered.
+        if (birthTz) {
+          try {
+            if (Intl.supportedValuesOf) {
+              const all = Intl.supportedValuesOf('timeZone');
+              if (all && all.length) {
+                const cur = birthTz.value;
+                birthTz.innerHTML = '';
+                if (!all.includes(cur)) { const o = document.createElement('option'); o.value = cur; o.textContent = cur; birthTz.appendChild(o); }
+                all.forEach((z) => { const o = document.createElement('option'); o.value = z; o.textContent = z; if (z === cur) o.selected = true; birthTz.appendChild(o); });
+                if (!all.includes('Asia/Kolkata')) { const o = document.createElement('option'); o.value = 'Asia/Kolkata'; o.textContent = 'Asia/Kolkata'; birthTz.appendChild(o); }
+              }
+            }
+          } catch (e) { /* the server-rendered list stands */ }
+        }
+        bindBirthOptions();
+        if (birthForm) birthForm.addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          if (!birthDate.value) {
+            if (birthNote) birthNote.textContent = 'Please enter a birth date.';
+            return;
+          }
+          birthChart = computeBirthChart();
+          birthSelection = null;
+          renderBirthOptions(birthChart);
+          applyBirth();
+        });
         // The picker toggles: tap a letter to pick it, tap it
         // again to take it off. Two at most — and that is the
         // author's own order: while two are picked, tapping a
@@ -1461,6 +1873,85 @@ function mobileTreeSvg() {
     font-size: 22px;
     line-height: 1;
   }
+
+  /* Birth Chart — the birth-details form and the planet
+     options. The form is the birth chart page's own, in this
+     page's tokens; the options are the All Gates picker's
+     buttons, carrying the planet in its sign and the two
+     letters it lights. The panel is hidden until the Birth
+     Chart view is chosen — the [hidden] rule must be explicit
+     here, because the block display would otherwise override
+     the browser's own hidden styling. */
+  .tree-birth-panel { margin-top: var(--space-3); }
+  .tree-birth-panel[hidden] { display: none; }
+  .tree-birth-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+  .tree-birth-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); flex: 1 1 100%; }
+  .tree-birth-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+  .tree-birth-field > span {
+    font-family: var(--font-sans);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  .tree-birth-field input, .tree-birth-field select {
+    font-family: var(--font-serif);
+    font-size: var(--t-sm);
+    color: var(--ink);
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    padding: var(--space-2) var(--space-2);
+    width: 100%;
+  }
+  .tree-birth-field input:focus-visible, .tree-birth-field select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tree-birth-btn {
+    font-family: var(--font-sans);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--accent-ink);
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: var(--space-2) var(--space-3);
+    cursor: pointer;
+  }
+  .tree-birth-btn:hover { filter: brightness(1.15); }
+  .tree-birth-hint { font-size: var(--t-sm); color: var(--ink-dim); }
+  .tree-birth-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+  .tree-birth-opt {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    font-family: var(--font-sans);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    padding: var(--space-2) var(--space-3);
+    cursor: pointer;
+    transition: background var(--ease-out), color var(--ease-out), border-color var(--ease-out);
+  }
+  .tree-birth-opt:hover { border-color: var(--accent); }
+  .tree-birth-opt[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .tree-birth-opt-letters { font-weight: 400; opacity: 0.85; }
+  .tree-birth-heb { font-family: var(--font-hebrew); }
+  @media (max-width: 1023px) {
+    .tree-birth-grid { grid-template-columns: 1fr 1fr; }
+  }
   /* A focused direction stays at full strength; everything else
      dims and steps back. The transition is the site's own ease. */
   .tree-card, .tree-letter, .tree-line, .tree-sefirah {
@@ -1489,10 +1980,11 @@ function mobileTreeSvg() {
     color: var(--ink-dim);
     margin-top: var(--space-2);
   }
-  /* Today and Today's Gates dim by a class the script sets — the
-     letters change daily, so no stylesheet rule can name them.
+  /* Today, Today's Gates, All Gates and Birth Chart dim by a
+     class the script sets — the letters change daily, or by the
+     visitor's chart, so no stylesheet rule can name them.
      Same 0.15 as a direction focus, on the same ease. */
-  .tree-svg .tree-today-dim, .tree-svg .tree-gates-dim, .tree-svg .tree-allgates-dim {
+  .tree-svg .tree-today-dim, .tree-svg .tree-gates-dim, .tree-svg .tree-allgates-dim, .tree-svg .tree-birth-dim {
     opacity: 0.15;
   }
   /* Narrow viewports — the simple diagram: the cards give way to
