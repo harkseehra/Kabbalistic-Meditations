@@ -325,19 +325,19 @@ const TODAY_GATES_NOTE = gatesNoteText(TODAY_BUILD);
 
 // ---- All Gates ----
 // A seventh view: any of the 22 letters, picked from a picker
-// under the selector, opens into its gates — the letters of its
-// full name, from the site's own gates data. The picker is
-// server-rendered from GATES, in its order, with the card's
-// display name beside the glyph. One letter, or two at once:
-// with two picked, the union of both letters' gates stays lit
-// with the sefirot they join, the rest dims, and the note names
-// both letters' gates, the sefirot they bring, and the closings
-// the same loop rule finds — worked out in the focus script,
-// which carries the gates table in the JSON block below. The
-// cap is two, and it is the author's own order: a third pick
-// while two are picked does nothing — nothing is replaced, and
-// nothing is pushed out. To change the pair, deselect one
-// first, then add another.
+// under the selector, opens into its chain — the ordered route
+// connecting its gates through the diagram's lines, with sefirot
+// and line-crossings as nodes. The chains are the author's own,
+// worked out letter by letter and carried in the focus script's
+// ALLGATES_CHAINS table (canonical names); nineteen are given so
+// far, the rest fall back to their gates until he gives them. One
+// letter, or two at once: with two picked, the union of both
+// chains stays lit — the gates at full strength, the bridges
+// faded — the rest dims, and the note names each chain in order,
+// the bridges faded with an uneven underline. The cap is two, and
+// it is the author's own order: a third pick while two are picked
+// does nothing — nothing is replaced, and nothing is pushed out.
+// To change the pair, deselect one first, then add another.
 const ALL_GATES_LETTERS = Object.keys(GATES).map((l) => ({
   letter: l,
   glyph: letterRecord(l).glyph,
@@ -506,6 +506,10 @@ const TODAY_DATA = {
   glyphs: GLYPH_BY_LETTER,
   sefConsonants: SEF_CONSONANTS,
   pointed: Object.fromEntries(PATHS.map((p) => [p.letter, letterRecord(p.letter).pointed])),
+  // Pointed Hebrew for the sefirot, for the All Gates chain notes.
+  // Da'at is not among the prayer-row sefirot (it is the dashed
+  // eleventh), so the client names it specially: Da’at דַּעַת.
+  sefPointed: Object.fromEntries(SEFIROT.map((s) => [s.name, s.pointed])),
   display: DISPLAY,
   planets: BIRTH_PLANETS,
   planetDouble: PLANET_DOUBLE,
@@ -816,7 +820,7 @@ function mobileTreeSvg() {
   <div class="tree-page">
     <h1>The Tree of Life</h1>
 
-    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples — or Today, for the day's two letters, or Today's Gates, for the gates of the day's two letters, or All Gates, to pick one or two letters and see their gates — or Birth Chart, for your own birth chart on the Tree.</p>
+    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples — or Today, for the day's two letters, or Today's Gates, for the gates of the day's two letters, or All Gates, to pick one or two letters and follow their chains — or Birth Chart, for your own birth chart on the Tree.</p>
 
     <p>Da’at is drawn dashed: it is not counted among the ten sefirot.</p>
 
@@ -830,7 +834,7 @@ function mobileTreeSvg() {
       <button type="button" class="tree-focus-btn" data-focus="gates" aria-pressed="false">Today's Gates</button>
       <button type="button" class="tree-focus-btn" data-focus="allgates" aria-pressed="false">All Gates</button>
       <button type="button" class="tree-focus-btn" data-focus="birthchart" aria-pressed="false">Birth Chart</button>
-      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the day's two letters · Today's Gates — the day's gates · All Gates — one or two letters' gates · Birth Chart — your chart's letters</span>
+      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the day's two letters · Today's Gates — the day's gates · All Gates — one or two letters' chains · Birth Chart — your chart's letters</span>
     </div>
 
     <p class="tree-today-note" id="tree-today-note">{TODAY_NOTE}</p>
@@ -1131,7 +1135,7 @@ function mobileTreeSvg() {
         // letters change daily, so no stylesheet rule can name
         // them. Same 0.15 as a direction focus.
         function clearDayDim() {
-          svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim, .tree-gates-dim, .tree-allgates-dim, .tree-birth-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim', 'tree-allgates-dim', 'tree-birth-dim')));
+          svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim, .tree-gates-dim, .tree-allgates-dim, .tree-allgates-fade, .tree-birth-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim', 'tree-allgates-dim', 'tree-allgates-fade', 'tree-birth-dim')));
         }
         function applyToday() {
           const pair = computeToday();
@@ -1221,75 +1225,131 @@ function mobileTreeSvg() {
             gatesNote.hidden = false;
           }
         }
-        // All Gates: one letter, or two at once, picked from the
-        // picker, opens into its gates — the letters of its full
-        // name, from the JSON block's gates table. The lighting
-        // and the note follow Today's Gates: the picked letters'
-        // gates stay lit with the sefirot they join, the rest
-        // dims, and the note names the gates, the sefirot they
-        // bring, and the closings the same loop rule finds. The
-        // note says "The gates of ..." rather than "...'s gates"
-        // — He is a letter, and "He's gates" would read as a
-        // mistake. A single letter's note is unchanged from
-        // before: "The gates of Alef — Alef, Lamed, Pe —
-        // bringing Gevurah, Chesed, Hod, Yesod".
-        function gatesOfLetters(srcs) {
-          const letters = [];
-          for (const src of srcs) for (const g of data.gates[src]) if (!letters.includes(g)) letters.push(g);
-          const sefirot = [];
-          for (const g of letters) {
-            const p = data.paths[g];
-            for (const s of [p.from, p.to]) if (!sefirot.includes(s)) sefirot.push(s);
-          }
-          const closings = [];
+        // All Gates chains — the author's own chains, worked out
+        // letter by letter on the diagram and verified against
+        // its lines. Each chain is the ordered route connecting a
+        // letter's gates, with sefirot and line-crossings as
+        // nodes; 'S:' marks a sefirah, anything else is a letter
+        // path (canonical name). `faded` is the set of chain
+        // elements that are only the connecting route — paths in
+        // the way, cross paths, or sefirot touched only by them,
+        // not the picked letter's own gates — shown faded on the
+        // diagram and, where named in the note, faded with an
+        // uneven (wavy) underline. Everything else in the chain
+        // is the letter's own gates and shows at full strength.
+        // The marking is per chain, not per letter: a letter can
+        // be a gate in one chain and a bridge in another.
+        // `extra` holds sefirot a gate letter joins that the
+        // route itself does not pass through — Alef's Chesed, and
+        // Shin's Binah and Chakhmah on the Resh and Shin chains —
+        // lit at full strength on the diagram, not named in the
+        // note. Three letters (Tav, Mem, Vav) have no chain yet;
+        // picking one falls back to its gates, as before, until
+        // the author gives its chain.
+        const ALLGATES_CHAINS = {
+          Alef: { seq: ['Alef', 'S:Tiferet', 'Resh', 'Mem', 'S:Yesod', 'Lamed', 'S:Hod', 'Peh', 'S:Gevurah', 'Alef'], faded: ['S:Tiferet', 'Resh', 'Mem'], extra: ['S:Chesed'] },
+          Bet: { seq: ['Bet', 'Chet', 'S:Tiferet', 'Yud', 'S:Netzach', 'Nun', 'S:Yesod', 'Tav'], faded: ['Chet', 'Nun'] },
+          Gimel: { seq: ['Gimel', 'Tzadi', 'S:Tiferet', 'Yud', 'S:Netzach', 'Mem', 'S:Hod', 'Lamed', 'S:Yesod'], faded: ['Tzadi'] },
+          Dalet: { seq: ['Dalet', 'S:Tiferet', 'Samekh', 'S:Hod', 'Lamed', 'S:Yesod', 'Tav'], faded: ['Samekh'] },
+          He: { seq: ['He', 'Bet', 'S:Chesed', 'Alef'], faded: ['Bet'] },
+          Zayin: { seq: ['Zayin', 'Tzadi', 'S:Tiferet', 'Yud', 'S:Netzach', 'Nun', 'S:Yesod'], faded: ['Tzadi'] },
+          Chet: { seq: ['Chet', 'S:Tiferet', 'Yud', 'S:Netzach', 'Nun', 'S:Yesod', 'Tav'], faded: ['Nun'] },
+          Tet: { seq: ['Tet', 'S:Tiferet', 'Yud', 'S:Netzach', 'Nun', 'S:Yesod', 'Tav'], faded: ['Nun'] },
+          Yud: { seq: ['Yud', 'Mem', 'S:Hod', 'Peh', 'S:Gevurah', 'Gimel', 'S:Binah', 'Vav', 'S:Keter', 'Dalet', 'S:Tiferet', 'Yud'], faded: ['Mem', 'S:Hod', 'Peh', 'S:Gevurah', 'Gimel'] },
+          Kaf: { seq: ['Kaf', 'Alef', 'S:Gevurah', 'Peh'], faded: ['Alef'] },
+          Lamed: { seq: ['Lamed', 'S:Hod', 'Mem', 'S:Netzach', 'Yud', 'S:Tiferet', 'Dalet'], faded: ['Yud'] },
+          Nun: { seq: ['Nun', 'Lamed', 'S:Hod', 'Peh', 'S:Gevurah', 'Gimel', 'S:Binah', 'Vav', 'S:Keter', 'He', 'S:Chakhmah', 'Bet', 'S:Chesed', 'Kaf', 'S:Netzach', 'Nun'], faded: ['Lamed', 'S:Hod', 'Peh', 'S:Gevurah', 'Gimel', 'He', 'S:Chakhmah', 'Bet', 'S:Chesed', 'Kaf'] },
+          Samekh: { seq: ['Samekh', 'S:Hod', 'Mem', 'S:Netzach', 'Kaf'], faded: [] },
+          Ayin: { seq: ['Ayin', 'S:Tiferet', 'Yud', 'S:Netzach', 'Nun', 'S:Yesod'], faded: [] },
+          Peh: { seq: ['Peh', 'S:Gevurah', 'Alef'], faded: [] },
+          Tzadi: { seq: ['Tzadi', 'S:Tiferet', 'Dalet', 'S:Keter', 'He', 'S:Chakhmah', 'Bet', 'S:Chesed', 'Kaf', 'S:Netzach', 'Yud'], faded: ['He', 'S:Chakhmah', 'Bet', 'S:Chesed', 'Kaf'] },
+          Kuf: { seq: ['Kuf', 'S:Binah', 'Vav', 'S:Keter', 'He', 'S:Chakhmah', 'Zayin', 'S:Gevurah', 'Peh', 'S:Hod'], faded: ['He', 'S:Chakhmah', 'Zayin'] },
+          Resh: { seq: ['Resh', 'S:Yesod', 'Nun', 'S:Netzach', 'Yud', 'S:Tiferet', 'Alef', 'Dalet', 'S:Daat', 'Shin'], faded: ['Nun', 'Dalet', 'Alef', 'S:Daat'], extra: ['S:Binah', 'S:Chakhmah'] },
+          Shin: { seq: ['Shin', 'S:Daat', 'Dalet', 'Alef', 'S:Tiferet', 'Yud', 'S:Netzach', 'Nun', 'S:Yesod'], faded: ['Dalet', 'Alef', 'S:Daat'], extra: ['S:Binah', 'S:Chakhmah'] },
+        };
+        // The union of the picked letters' chains: full-strength
+        // elements (the gates) and faded ones (the bridges).
+        // Where the two picks disagree, full strength wins.
+        function chainOfLetters(srcs) {
+          const fullLetters = new Set(), fadedLetters = new Set(), fullSefs = new Set(), fadedSefs = new Set();
           for (const src of srcs) {
-            const srcGates = data.gates[src];
-            for (const g of srcGates) {
-              const p = data.paths[g];
-              for (const s of [p.from, p.to]) {
-                const incoming = letters.filter((l) => {
-                  const q = data.paths[l];
-                  return q.from === s || q.to === s;
-                });
-                if (incoming.length !== 1) continue;
-                for (const h of srcGates) {
-                  if (h === g) continue;
-                  if (!data.sefConsonants[s].includes(data.glyphs[h])) continue;
-                  const text = s + ' holds ' + pointedName(h);
-                  if (!closings.includes(text)) closings.push(text);
-                }
+            const ch = ALLGATES_CHAINS[src];
+            if (ch) {
+              const faded = new Set(ch.faded);
+              for (const el of ch.seq) {
+                if (el.startsWith('S:')) (faded.has(el) ? fadedSefs : fullSefs).add(el.slice(2));
+                else (faded.has(el) ? fadedLetters : fullLetters).add(el);
+              }
+              for (const el of (ch.extra || [])) {
+                if (el.startsWith('S:')) fullSefs.add(el.slice(2));
+                else fullLetters.add(el);
+              }
+            } else {
+              // No chain yet for this letter — its gates, as before.
+              for (const g of data.gates[src]) {
+                fullLetters.add(g);
+                const p = data.paths[g];
+                fullSefs.add(p.from);
+                fullSefs.add(p.to);
               }
             }
           }
-          return { letters, sefirot, closings };
+          for (const l of fullLetters) fadedLetters.delete(l);
+          for (const s of fullSefs) fadedSefs.delete(s);
+          return { fullLetters, fadedLetters, fullSefs, fadedSefs };
         }
-        function allGatesNoteText(srcs) {
-          const g = gatesOfLetters(srcs);
-          let text = srcs.map((src) => 'The gates of ' + pointedName(src) + ' — ' + data.gates[src].map(pointedName).join(', ')).join(' · ')
-            + ' — bringing ' + g.sefirot.join(', ');
-          if (g.closings.length) text += '. ' + g.closings.join('; ') + '.';
-          return text;
+        // A sefirah's name with its pointed Hebrew, for the chain
+        // note. Da'at is not among the prayer-row sefirot, so it
+        // is named here as the diagram names it: Da’at דַּעַת.
+        function sefirahName(s) {
+          if (s === 'Daat') return 'Da’at דַּעַת';
+          return s + ' ' + data.sefPointed[s];
         }
+        function chainElHtml(el, faded) {
+          const text = el.startsWith('S:') ? sefirahName(el.slice(2)) : pointedName(el);
+          return faded.has(el) ? '<span class="tree-chain-fade">' + text + '</span>' : text;
+        }
+        function allGatesNoteHtml(srcs) {
+          return srcs.map((src) => {
+            const ch = ALLGATES_CHAINS[src];
+            if (!ch) return 'The gates of ' + pointedName(src) + ' — ' + data.gates[src].map(pointedName).join(', ');
+            const faded = new Set(ch.faded);
+            return 'The chain of ' + pointedName(src) + ' — ' + ch.seq.map((el) => chainElHtml(el, faded)).join(' → ');
+          }).join(' · ');
+        }
+        // All Gates: one letter, or two at once, picked from the
+        // picker, opens into its chain — the ordered route
+        // connecting its gates, from the table above. The chain's
+        // paths and sefirot stay lit: the gates at full strength,
+        // the bridges faded; the rest dims, and the note names
+        // the chain in order, the bridges faded with an uneven
+        // underline. Until a letter is picked, the tree stays at
+        // full strength; the picked letters are remembered, so
+        // returning to All Gates shows them again. The cap is
+        // two, and it is the author's own order: a third pick
+        // while two are picked does nothing.
         function applyAllGates() {
           if (!allGatesLetters.length) {
-            svgs.forEach((svg) => svg.querySelectorAll('.tree-allgates-dim').forEach((el) => el.classList.remove('tree-allgates-dim')));
+            svgs.forEach((svg) => svg.querySelectorAll('.tree-allgates-dim, .tree-allgates-fade').forEach((el) => el.classList.remove('tree-allgates-dim', 'tree-allgates-fade')));
             if (allGatesNote) allGatesNote.hidden = true;
             pickButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
             return;
           }
-          const g = gatesOfLetters(allGatesLetters);
-          const letters = new Set(g.letters);
-          const sefs = new Set(g.sefirot);
+          const c = chainOfLetters(allGatesLetters);
           svgs.forEach((svg) => {
             svg.querySelectorAll('.tree-card, .tree-letter, .tree-line').forEach((el) => {
-              el.classList.toggle('tree-allgates-dim', !letters.has(el.dataset.letter));
+              const l = el.dataset.letter;
+              el.classList.toggle('tree-allgates-dim', !c.fullLetters.has(l) && !c.fadedLetters.has(l));
+              el.classList.toggle('tree-allgates-fade', c.fadedLetters.has(l));
             });
             svg.querySelectorAll('.tree-sefirah').forEach((el) => {
-              el.classList.toggle('tree-allgates-dim', !sefs.has(el.dataset.name));
+              const s = el.dataset.name;
+              el.classList.toggle('tree-allgates-dim', !c.fullSefs.has(s) && !c.fadedSefs.has(s));
+              el.classList.toggle('tree-allgates-fade', c.fadedSefs.has(s));
             });
           });
           if (allGatesNote) {
-            allGatesNote.textContent = allGatesNoteText(allGatesLetters);
+            allGatesNote.innerHTML = allGatesNoteHtml(allGatesLetters);
             allGatesNote.hidden = false;
           }
           pickButtons.forEach((b) => b.setAttribute('aria-pressed', String(allGatesLetters.includes(b.dataset.letter))));
@@ -2001,6 +2061,19 @@ function mobileTreeSvg() {
      Same 0.15 as a direction focus, on the same ease. */
   .tree-svg .tree-today-dim, .tree-svg .tree-gates-dim, .tree-svg .tree-allgates-dim, .tree-svg .tree-birth-dim {
     opacity: 0.15;
+  }
+  /* All Gates chains: the bridges — chain elements only there as
+     the connecting route — show faded on the diagram (0.5:
+     clearly faded, still legible; the 0.15 dim is too faint for
+     elements that must still be read) and, where named in the
+     chain note, faded with an uneven (wavy) underline. */
+  .tree-svg .tree-allgates-fade {
+    opacity: 0.5;
+  }
+  .tree-chain-fade {
+    opacity: 0.6;
+    text-decoration: underline wavy;
+    text-underline-offset: 0.2em;
   }
   /* Narrow viewports — the simple diagram: the cards give way to
      the letters themselves on their paths. The selector above the
