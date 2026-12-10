@@ -1,5 +1,5 @@
 ---
-import { GEMATRIA } from '../lib/letters.js';
+import { GEMATRIA, pointedOf } from '../lib/letters.js';
 import { DISPLAY, motherHtmlMap, motherPillMap, motherTextMap } from '../lib/mothers.js';
 
 // The mothers, as the author's own definitions, for the client
@@ -526,9 +526,9 @@ const MOTHER_DATA = {
       <div class="filters" role="group" aria-label="Filter the chart by mother">
         <span>Mother</span>
         <button class="chip" data-filter="all" aria-pressed="true">All</button>
-        <button class="chip" data-filter="alef" aria-pressed="false"><span class="heb">א</span> Alef</button>
-        <button class="chip" data-filter="mem" aria-pressed="false"><span class="heb">מ</span> Mem</button>
-        <button class="chip" data-filter="shin" aria-pressed="false"><span class="heb">ש</span> Shin</button>
+        <button class="chip" data-filter="alef" aria-pressed="false"><span class="heb">א</span> Alef <span class="heb">{pointedOf('Alef')}</span></button>
+        <button class="chip" data-filter="mem" aria-pressed="false"><span class="heb">מ</span> Mem <span class="heb">{pointedOf('Mem')}</span></button>
+        <button class="chip" data-filter="shin" aria-pressed="false"><span class="heb">ש</span> Shin <span class="heb">{pointedOf('Shin')}</span></button>
         <button class="chip" data-filter="own" aria-pressed="false">Own dimension</button>
       </div>
 
