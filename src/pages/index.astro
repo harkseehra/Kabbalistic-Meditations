@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
+import { pointedOf } from '../lib/letters.js';
 ---
 
 <BaseLayout title="Kabbalistic Meditations">
@@ -45,7 +46,7 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
 
   <section class="letter-card blog-highlight" dir="ltr">
     <p class="label dim small">FROM THE BLOG</p>
-    <p class="name"><a href={`${import.meta.env.BASE_URL}blog/letter-tet/`}>Letter Tet</a></p>
+    <p class="name"><a href={`${import.meta.env.BASE_URL}blog/letter-tet/`}>Letter Tet <span class="pointed">{pointedOf('Tet')}</span></a></p>
     <p>We do not need to be perfect — on the old self we destroy, taking yourself in, and the balance of Tet.</p>
   </section>
 
@@ -109,8 +110,8 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
       const next = nextMoonIngress(now);
       if (next) {
         const d = next.date.toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
-        document.getElementById('night-next').textContent =
-          `Moon enters ${next.sign} — ${DISPLAY[next.letter.name] || next.letter.name}, ${d}`;
+        document.getElementById('night-next').innerHTML =
+          `Moon enters ${next.sign} — ${DISPLAY[next.letter.name] || next.letter.name} <span class="pointed">${next.letter.pointed}</span>, ${d}`;
       }
 
       document.getElementById('holy-glyph').textContent = holy.pointed;
