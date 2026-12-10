@@ -1,16 +1,20 @@
 ---
 import { GEMATRIA, pointedOf } from '../lib/letters.js';
-import { DISPLAY, motherHtmlMap, motherTextMap, motherPillMap } from '../lib/mothers.js';
+import { DISPLAY, motherHtmlMap, motherTextMap, motherPillMap, motherTintMap, filterKeysMap } from '../lib/mothers.js';
 
 // The mothers, as the author's own definitions, for the client
 // scripts: the mother line as HTML, as plain text, and the British
 // display names — including the aliases these pages use (Yod, Pe,
-// Qof) — so a name is never looked up by the wrong key.
+// Qof) — so a name is never looked up by the wrong key. The tint
+// and filter keys come from the same file, so the cards and the
+// filter follow a redefinition without hardcoded keys beside the data.
 const MOTHER_DATA = {
   html: motherHtmlMap(),
   text: motherTextMap(),
   pill: motherPillMap(),
   pillSm: motherPillMap({ size: 'sm' }),
+  tint: motherTintMap(),
+  keys: filterKeysMap(),
   display: { ...DISPLAY, Yod: 'Yod', Pe: 'Pe', Qof: 'Qoph' },
 };
 ---
@@ -562,18 +566,18 @@ const MOTHER_DATA = {
       (function () {
         /* ---- Data: Sefer Yetzirah on Sefaria, Warsaw 1884 ---- */
         var SIGNS = [
-          { name: 'Aries',       letter: 'He',     heb: 'ה', dates: 'Mar 21 – Apr 19', organ: 'Right hand',    sense: 'Seeing',        element: 'fire',  motherKeys: 'alef',     motherTint: 'alef' },
-          { name: 'Taurus',      letter: 'Vav',    heb: 'ו', dates: 'Apr 20 – May 20', organ: 'Left hand',     sense: 'Hearing',       element: 'earth', motherKeys: 'own alef', motherTint: 'own' },
-          { name: 'Gemini',      letter: 'Zayin',  heb: 'ז', dates: 'May 21 – Jun 20', organ: 'Right leg',     sense: 'Smelling',      element: 'air',   motherKeys: 'shin',     motherTint: 'shin' },
-          { name: 'Cancer',      letter: 'Chet',   heb: 'ח', dates: 'Jun 21 – Jul 22', organ: 'Left leg',      sense: 'Talking',       element: 'water', motherKeys: 'shin',     motherTint: 'shin' },
-          { name: 'Leo',         letter: 'Tet',    heb: 'ט', dates: 'Jul 23 – Aug 22', organ: 'Right kidney',  sense: 'Eating',        element: 'fire',  motherKeys: 'shin',     motherTint: 'shin' },
-          { name: 'Virgo',       letter: 'Yod',    heb: 'י', dates: 'Aug 23 – Sep 22', organ: 'Left kidney',   sense: 'Sex',           element: 'earth', motherKeys: 'own',      motherTint: 'own' },
-          { name: 'Libra',       letter: 'Lamed',  heb: 'ל', dates: 'Sep 23 – Oct 22', organ: 'Liver',         sense: 'Work',          element: 'air',   motherKeys: 'alef mem', motherTint: 'alef' },
-          { name: 'Scorpio',     letter: 'Nun',    heb: 'נ', dates: 'Oct 23 – Nov 21', organ: 'Spleen',        sense: 'Movement',      element: 'water', motherKeys: 'shin',     motherTint: 'shin' },
-          { name: 'Sagittarius', letter: 'Samekh', heb: 'ס', dates: 'Nov 22 – Dec 21', organ: 'Bile',          sense: 'Excitement',    element: 'fire',  motherKeys: 'mem',      motherTint: 'mem' },
-          { name: 'Capricorn',   letter: 'Ayin',   heb: 'ע', dates: 'Dec 22 – Jan 19', organ: 'First stomach', sense: 'Play',          element: 'earth', motherKeys: 'shin',     motherTint: 'shin' },
-          { name: 'Aquarius',    letter: 'Tzadi',  heb: 'צ', dates: 'Jan 20 – Feb 18', organ: 'Stomach',       sense: 'Contemplation', element: 'air',   motherKeys: 'own alef', motherTint: 'own' },
-          { name: 'Pisces',      letter: 'Qof',    heb: 'ק', dates: 'Feb 19 – Mar 20', organ: 'Gizzard',       sense: 'Sleep',         element: 'water', motherKeys: 'alef',     motherTint: 'alef' }
+          { name: 'Aries',       letter: 'He',     heb: 'ה', dates: 'Mar 21 – Apr 19', organ: 'Right hand',    sense: 'Seeing',        element: 'fire' },
+          { name: 'Taurus',      letter: 'Vav',    heb: 'ו', dates: 'Apr 20 – May 20', organ: 'Left hand',     sense: 'Hearing',       element: 'earth' },
+          { name: 'Gemini',      letter: 'Zayin',  heb: 'ז', dates: 'May 21 – Jun 20', organ: 'Right leg',     sense: 'Smelling',      element: 'air' },
+          { name: 'Cancer',      letter: 'Chet',   heb: 'ח', dates: 'Jun 21 – Jul 22', organ: 'Left leg',      sense: 'Talking',       element: 'water' },
+          { name: 'Leo',         letter: 'Tet',    heb: 'ט', dates: 'Jul 23 – Aug 22', organ: 'Right kidney',  sense: 'Eating',        element: 'fire' },
+          { name: 'Virgo',       letter: 'Yod',    heb: 'י', dates: 'Aug 23 – Sep 22', organ: 'Left kidney',   sense: 'Sex',           element: 'earth' },
+          { name: 'Libra',       letter: 'Lamed',  heb: 'ל', dates: 'Sep 23 – Oct 22', organ: 'Liver',         sense: 'Work',          element: 'air' },
+          { name: 'Scorpio',     letter: 'Nun',    heb: 'נ', dates: 'Oct 23 – Nov 21', organ: 'Spleen',        sense: 'Movement',      element: 'water' },
+          { name: 'Sagittarius', letter: 'Samekh', heb: 'ס', dates: 'Nov 22 – Dec 21', organ: 'Bile',          sense: 'Excitement',    element: 'fire' },
+          { name: 'Capricorn',   letter: 'Ayin',   heb: 'ע', dates: 'Dec 22 – Jan 19', organ: 'First stomach', sense: 'Play',          element: 'earth' },
+          { name: 'Aquarius',    letter: 'Tzadi',  heb: 'צ', dates: 'Jan 20 – Feb 18', organ: 'Stomach',       sense: 'Contemplation', element: 'air' },
+          { name: 'Pisces',      letter: 'Qof',    heb: 'ק', dates: 'Feb 19 – Mar 20', organ: 'Gizzard',       sense: 'Sleep',         element: 'water' }
         ];
         // Index by Date.getDay(): 0 = Sunday ... 6 = Saturday (Sefer Yetzirah, Sunday first)
         var DAYS = [
@@ -670,6 +674,11 @@ const MOTHER_DATA = {
            line as HTML, as plain text, and the British display names. */
         var MOTHERS = JSON.parse(document.getElementById('mothers-data').textContent);
         var MOTHER_HTML = MOTHERS.html, MOTHER_TEXT = MOTHERS.text, MOTHER_PILL = MOTHERS.pill, MOTHER_PILL_SM = MOTHERS.pillSm, DISPLAY = MOTHERS.display;
+        /* The pointed full names, beside the English display names.
+           Defined here, before the first use below — a var hoists its
+           declaration but not its assignment, so a later definition
+           would leave POINTED unassigned where today is worked out. */
+        var POINTED = { Alef: 'אָלֶף', Bet: 'בֵּית', Gimel: 'גִּימֶל', Dalet: 'דָּלֶת', He: 'הֵא', Vav: 'וָו', Zayin: 'זַיִן', Chet: 'חֵית', Tet: 'טֵית', Yod: 'יוּד', Kaf: 'כַּף', Lamed: 'לָמֶד', Mem: 'מֵם', Nun: 'נוּן', Samekh: 'סָמֶךְ', Ayin: 'עַיִן', Pe: 'פֵּא', Tzadi: 'צָדִי', Qof: 'קוּף', Resh: 'רֵישׁ', Shin: 'שִׁין', Tav: 'תָּו' };
         function shapeSVG(letterName, size) {
           var n = GEMATRIA[letterName] || 0;
           var s = size || (n > 10 ? 60 : 44);
@@ -738,7 +747,6 @@ const MOTHER_DATA = {
 
         /* ---- Today's letters: the day's double, and the simple of the sign the day's planet stands in.
            The pointed names and the verses are the prayer section's own — Genesis 1, act by act. ---- */
-        var POINTED = { Alef: 'אָלֶף', Bet: 'בֵּית', Gimel: 'גִּימֶל', Dalet: 'דָּלֶת', He: 'הֵא', Vav: 'וָו', Zayin: 'זַיִן', Chet: 'חֵית', Tet: 'טֵית', Yod: 'יוּד', Kaf: 'כַּף', Lamed: 'לָמֶד', Mem: 'מֵם', Nun: 'נוּן', Samekh: 'סָמֶךְ', Ayin: 'עַיִן', Pe: 'פֵּא', Tzadi: 'צָדִי', Qof: 'קוּף', Resh: 'רֵישׁ', Shin: 'שִׁין', Tav: 'תָּו' };
         var VERSES = {
           Alef: 'God made the firmament', Bet: 'God saw the light that it was good', Gimel: 'God saw that it was good', Dalet: 'God saw that it was good',
           He: 'The spirit of God hovered', Vav: 'God divided between the light and darkness', Zayin: 'God called the light day', Chet: 'God called the firmament heaven',
@@ -790,7 +798,7 @@ const MOTHER_DATA = {
           var wdeg = wlon % 30;
           var wAtHome = RULED_SIGNS[wday.planet].indexOf(wsign.name) !== -1;
           var wCusp = (wdeg < 1 || wdeg > 29);
-          var wMother = wsign.motherTint;
+          var wMother = MOTHERS.tint[wsign.letter];
           var wDateStr = wdate.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
           weekHtml += '<article class="planet-card card mother-' + wMother + '">';
           weekHtml += '<div class="card-head"><span class="planet-name">' + wDateStr + (wi === 0 ? ' — Today' : '') + '</span></div>';
@@ -833,8 +841,8 @@ const MOTHER_DATA = {
         }
         var html = '<div class="cards">';
         planets.forEach(function (p) {
-          var motherKey = p.sign.motherKeys;
-          var motherTint = p.sign.motherTint;
+          var motherKey = MOTHERS.keys[p.sign.letter];
+          var motherTint = MOTHERS.tint[p.sign.letter];
           var atHome = RULED_SIGNS[p.planet].indexOf(p.sign.name) !== -1;
           var cusp = (p.deg < 1 || p.deg > 29) ? ' <span class="cusp-note">near the cusp</span>' : '';
           html += '<article class="planet-card planet-card--h card mother-' + motherTint + '" data-mother="' + motherKey + '">';

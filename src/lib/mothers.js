@@ -169,6 +169,27 @@ export function motherTextMap() {
   return map;
 }
 
+// The card-tint key and the filter keys, as maps, as the HTML/text
+// maps above — so a page's client script reads the mothers from the
+// one shared file instead of hardcoding them beside its own data.
+export function motherTintMap() {
+  const map = {};
+  for (const name of Object.keys(HIS_MOTHERS)) map[name] = motherTint(name);
+  map.Yod = map.Yud;
+  map.Pe = map.Peh;
+  map.Qof = map.Kuf;
+  return map;
+}
+
+export function filterKeysMap() {
+  const map = {};
+  for (const name of Object.keys(HIS_MOTHERS)) map[name] = filterKeys(name);
+  map.Yod = map.Yud;
+  map.Pe = map.Peh;
+  map.Qof = map.Kuf;
+  return map;
+}
+
 // The mother pill: glyph + English name in one pill, coloured by
 // mother — Shin red, Alef green, Mem blue. Solid is white text on the
 // mother's colour (filter chips active, the three mother cards); soft
