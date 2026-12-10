@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PRAYER_ROWS } from '../lib/prayer.js';
 import { letterFromGlyph, letterRecord, shapeSVG } from '../lib/letters.js';
-import { DISPLAY, HIS_MOTHERS } from '../lib/mothers.js';
+import { DISPLAY, HIS_MOTHERS, MOTHER_CHILDREN } from '../lib/mothers.js';
 import { LETTERS } from '../lib/transits.js';
 
 const GROUP = (cls) => cls.split(' ')[0].toLowerCase();
@@ -30,13 +30,14 @@ const SECTIONS = [
 // "Through the gates" — one line per gate companion, built only
 // from the shared data files. Bet's three lines follow the
 // blueprint's worked example (§1.3) word for word, in the page's
-// British display spellings; the other letters follow the same
-// pattern. No new teaching: every fact comes from transits.js,
-// letters.js or mothers.js, and the connection states only what
-// the data already says. (One correction to §1.3: its Yod line
-// gives Alef as a secondary parent, but the data files —
-// mothers.js, §1.4 and the §1.5 table — hold Yod as own dimension
-// with no secondary parent. The data stands: "Own dimension.")
+// British display spellings, except for the mothers — which follow
+// the author's confirmed redefinition (9 December 2026): Beth has
+// no mother defined yet, Yod is a special character, Tav is its
+// own dimension, and there are no secondary parents. The other
+// letters follow the same pattern. No new teaching: every fact
+// comes from transits.js, letters.js or mothers.js, and the
+// connection states only what the data already says. The mothers
+// are the author's own definitions, not Sefer Yetzirah text.
 const disp = (name) => DISPLAY[name] || name;
 
 const joinAnd = (items) => {
@@ -62,7 +63,9 @@ function motherField(name) {
   const m = HIS_MOTHERS[name];
   if (!m) return '';
   if (m.kind === 'mother') return 'Mother herself.';
-  if (m.kind === 'own') return m.secondary ? 'Own dimension — ' + disp(m.secondary) + ' can be a secondary parent.' : 'Own dimension.';
+  if (m.kind === 'own') return 'Own dimension.';
+  if (m.kind === 'special') return 'Special character.';
+  if (m.kind === 'none') return 'No mother defined yet.';
   if (m.second) return 'Mothers: ' + disp(m.first) + ' first, ' + disp(m.second) + ' second.';
   return 'Mother: ' + disp(m.first) + '.';
 }
@@ -127,9 +130,9 @@ function connection(x, c) {
 function throughLines(rec) {
   if (rec.name === 'Bet') {
     return [
-      '<a href="' + base + 'heaven-gates/#gate-Bet">Beth — <span class="heb">בֵּית</span></a> — Bay-eet. Double. Gematria 2. Saturn, Sunday, face gate the right eye, foundation Life. Mother: Shin. The letter itself — the gate that stays home. From Beth, the road opens to Yod and to Tav.',
-      '<a href="' + base + 'heaven-gates/#gate-Yud">Yod — <span class="heb">יוּד</span></a> — Yod. Simple. Gematria 10. Virgo, Elul, 23 August – 22 September. Left kidney. Sense: sex. Ruled by Mercury — Friday. Element: earth. Own dimension. The connection: Beth is Sunday’s double, Saturn’s letter; Yod is the letter of Virgo, the sign Mercury rules. Sunday’s letter reaches Friday’s planet through Virgo’s letter. Yod’s own gates are Yod, Vav and Dalet — so from Beth the road can walk on to Vav (Taurus, left hand, hearing) and to Dalet (Mars, Tuesday, right ear, Wisdom).',
-      '<a href="' + base + 'heaven-gates/#gate-Tav">Tav — <span class="heb">תָּו</span></a> — Tahv. Double. Gematria 400. Moon, Saturday, face gate the mouth, foundation Dominion. Own dimension — Alef can be a secondary parent. The connection: Beth is Saturn, Sunday; Tav is the Moon, Saturday. The week’s first double opens to the week’s last double — Sunday’s letter to Saturday’s letter, the right eye to the mouth. Tav’s own gates are Tav and Vav.',
+      '<a href="' + base + 'heaven-gates/#gate-Bet">Beth — <span class="heb">בֵּית</span></a> — Bay-eet. Double. Gematria 2. Saturn, Sunday, face gate the right eye, foundation Life. No mother defined yet. The letter itself — the gate that stays home. From Beth, the road opens to Yod and to Tav.',
+      '<a href="' + base + 'heaven-gates/#gate-Yud">Yod — <span class="heb">יוּד</span></a> — Yod. Simple. Gematria 10. Virgo, Elul, 23 August – 22 September. Left kidney. Sense: sex. Ruled by Mercury — Friday. Element: earth. Special character. The connection: Beth is Sunday’s double, Saturn’s letter; Yod is the letter of Virgo, the sign Mercury rules. Sunday’s letter reaches Friday’s planet through Virgo’s letter. Yod’s own gates are Yod, Vav and Dalet — so from Beth the road can walk on to Vav (Taurus, left hand, hearing) and to Dalet (Mars, Tuesday, right ear, Wisdom).',
+      '<a href="' + base + 'heaven-gates/#gate-Tav">Tav — <span class="heb">תָּו</span></a> — Tahv. Double. Gematria 400. Moon, Saturday, face gate the mouth, foundation Dominion. Own dimension. The connection: Beth is Saturn, Sunday; Tav is the Moon, Saturday. The week’s first double opens to the week’s last double — Sunday’s letter to Saturday’s letter, the right eye to the mouth. Tav’s own gates are Tav and Vav.',
     ];
   }
   const gates = rec.locked ? [rec.name] : [...new Set(rec.gates)];
@@ -144,6 +147,90 @@ function throughLines(rec) {
     }
     return head + ' ' + connection(rec.name, g);
   });
+}
+
+// "Mother Gates" — one view where all the connections sit together:
+// for each letter in alphabet order, its mother(s) first, then its
+// gates with their correspondences, then — for a mother — the letters
+// she holds, and — for every letter — the letters whose gates open
+// to it. A mother's mother is herself. All values come from the same
+// data files as "Through the gates": mothers.js for the mothers,
+// transits.js and letters.js for the correspondences. Months carry
+// the Hebrew month and the English dates beside it.
+const ALPHABET = [
+  'Alef', 'Bet', 'Gimel', 'Dalet', 'He', 'Vav', 'Zayin', 'Chet', 'Tet',
+  'Yud', 'Kaf', 'Lamed', 'Mem', 'Nun', 'Samekh', 'Ayin', 'Peh', 'Tzadi',
+  'Kuf', 'Resh', 'Shin', 'Tav',
+];
+
+// One mother, linked to her entry: name, pointed spelling, element
+// and place.
+function mgMotherBit(key) {
+  const r = letterRecord(key);
+  return '<a href="' + base + 'heaven-gates/#gate-' + key + '">' + disp(key) + ' — <span class="heb">' + r.pointed + '</span></a> — ' + r.element + ', ' + r.place;
+}
+
+// The letter's mother(s): herself for a mother, "Own dimension" or
+// "Special character" or "No mother defined yet" where that is the
+// standing, else the mother — or mothers — with first and second.
+function mgMothers(name) {
+  const m = HIS_MOTHERS[name];
+  if (!m) return '';
+  if (m.kind === 'mother') {
+    const r = letterRecord(name);
+    return '<a href="' + base + 'heaven-gates/#gate-' + name + '">' + disp(name) + ' — <span class="heb">' + r.pointed + '</span></a> herself — ' + r.element + ', ' + r.place + '.';
+  }
+  if (m.kind === 'own') return 'Own dimension.';
+  if (m.kind === 'special') return 'Special character.';
+  if (m.kind === 'none') return 'No mother defined yet.';
+  if (m.second) return mgMotherBit(m.first) + ' first; ' + mgMotherBit(m.second) + ' second.';
+  return mgMotherBit(m.first) + '.';
+}
+
+function mgMotherLabel(name) {
+  const m = HIS_MOTHERS[name];
+  return m && m.kind === 'child' && m.second ? 'Mothers' : 'Mother';
+}
+
+// One gate, with its correspondences: a simple by sign, Hebrew month
+// and English dates; a double by planet and day; a mother by element
+// and place. A special character or an own dimension is flagged.
+function mgGate(name) {
+  const r = letterRecord(name);
+  const m = HIS_MOTHERS[name];
+  let corr;
+  if (r.group === 'double') corr = r.planet + ', ' + r.day;
+  else if (r.group === 'simple') corr = r.sign + ', ' + r.month + ', ' + fullDates(name);
+  else corr = r.element + ', ' + r.place;
+  let flag = '';
+  if (m && m.kind === 'special') flag = ' — special character';
+  else if (m && m.kind === 'own') flag = ' — own dimension';
+  return '<a href="' + base + 'heaven-gates/#gate-' + name + '">' + disp(name) + ' — <span class="heb">' + r.pointed + '</span></a> — ' + corr + flag + '.';
+}
+
+// Names with their pointed spellings, linked to their entries — for
+// the children and the opened-by lists.
+function mgNameList(names) {
+  return names.map((n) => {
+    const r = letterRecord(n);
+    return '<a href="' + base + 'heaven-gates/#gate-' + n + '">' + disp(n) + ' <span class="heb">' + r.pointed + '</span></a>';
+  }).join(', ');
+}
+
+// The letters a mother holds, first and second — mothers only.
+function mgChildren(name) {
+  const kids = MOTHER_CHILDREN[name];
+  if (!kids) return '';
+  const first = kids.first.length ? mgNameList(kids.first) + ' first' : '';
+  const second = kids.second.length ? mgNameList(kids.second) + ' second' : '';
+  return [first, second].filter(Boolean).join('; ') + '.';
+}
+
+// The letters whose gates open to this one — the connection running
+// both ways. The letter itself is not counted.
+function mgOpenedBy(name) {
+  const openers = ALPHABET.filter((o) => o !== name && letterRecord(o).gates.includes(name));
+  return openers.length ? mgNameList(openers) + '.' : '';
 }
 ---
 
@@ -160,6 +247,7 @@ function throughLines(rec) {
     <a href="#doubles">Doubles</a>
     <a href="#elementals">Elementals</a>
     <a href="#locked">Locked</a>
+    <a href="#mother-gates">Mother Gates</a>
   </nav>
 
   <div class="chip-row" role="group" aria-label="Filter by class">
@@ -250,6 +338,33 @@ function throughLines(rec) {
     <section class="gates-group" id="locked">
       <h2>Locked — 3</h2>
       <p>Three letters are locked — each its own dimension: <a href="#gate-Vav">Vav — <span class="heb">וָו</span></a>, <a href="#gate-Mem">Mem — <span class="heb">מֵם</span></a> and <a href="#gate-Nun">Nun — <span class="heb">נוּן</span></a>.</p>
+    </section>
+    <section class="gates-group" id="mother-gates">
+      <h2>Mother Gates — 22</h2>
+      {ALPHABET.map((name) => {
+        const rec = letterRecord(name);
+        const gates = [...new Set(rec.gates)];
+        const children = mgChildren(name);
+        const openedBy = mgOpenedBy(name);
+        return (
+          <article class="mg-entry" id={'mg-' + name}>
+            <p class="mg-head"><a href={base + 'heaven-gates/#gate-' + name}><span class="heb">{rec.glyph}</span> {DISPLAY[name]} — {rec.pointed}</a> — {rec.translit} · Gematria {rec.gematria}</p>
+            <p class="mg-line"><span class="mg-label">{mgMotherLabel(name)}:</span> <span set:html={mgMothers(name)} /></p>
+            <p class="gate-label">Gates — {gates.length}</p>
+            <ol class="mg-gates">
+              {gates.map((g) => (
+                <li set:html={mgGate(g)} />
+              ))}
+            </ol>
+            {children && (
+              <p class="mg-line"><span class="mg-label">Children:</span> <span set:html={children} /></p>
+            )}
+            {openedBy && (
+              <p class="mg-line"><span class="mg-label">Opened by:</span> <span set:html={openedBy} /></p>
+            )}
+          </article>
+        );
+      })}
     </section>
   </section>
 
@@ -453,5 +568,39 @@ function throughLines(rec) {
     margin: 0.25rem 0 0;
     font-size: var(--t-base);
     line-height: 1.5;
+  }
+  .mg-entry {
+    padding: 24px 0;
+  }
+  .mg-head {
+    font-size: var(--t-lg);
+    line-height: 1.6;
+    margin: 0 0 var(--space-2);
+  }
+  .mg-head a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .mg-line {
+    font-size: var(--t-base);
+    line-height: 1.6;
+    margin: 0 0 var(--space-2);
+  }
+  .mg-label {
+    font-family: var(--font-sans);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .mg-gates {
+    margin: var(--space-2) 0 var(--space-2);
+    padding-left: 1.25rem;
+  }
+  .mg-gates li {
+    font-size: var(--t-base);
+    line-height: 1.6;
+    margin-bottom: var(--space-2);
   }
 </style>

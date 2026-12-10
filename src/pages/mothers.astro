@@ -51,9 +51,9 @@ const SEASONS = {
 <BaseLayout title="The Three Mothers">
   <h1>The Three Mothers <span class="heb">א מ ש</span></h1>
 
-  <p>The three mothers are Alef <span class="heb">א</span>, Mem <span class="heb">מ</span> and Shin <span class="heb">ש</span>. Each carries an element and a place — Alef <span class="heb">א</span> is air, breath in the chest; Mem <span class="heb">מ</span> is water, in the gut; Shin <span class="heb">ש</span> is fire, in the head. Every letter of the alphabet carries its mother's nature, and this page sets out which mother holds which letter.</p>
+  <p>The three mothers are Alef <span class="heb">א</span>, Mem <span class="heb">מ</span> and Shin <span class="heb">ש</span>. Each carries an element and a place — Alef <span class="heb">א</span> is air, breath in the chest; Mem <span class="heb">מ</span> is water, in the gut; Shin <span class="heb">ש</span> is fire, in the head. The letters the mothers hold carry their mother's nature, and this page sets out which mother holds which letter. Five letters have no mother defined yet — they are corrected later, through the Tree of Life chart connections.</p>
 
-  <p>This page is the foundation. The same mothers run through the whole site — every letter on every page carries the mother, or mothers, that hold it.</p>
+  <p>This page is the foundation. The same mothers run through the whole site — where a letter has a mother, or mothers, they stand beside it on every page.</p>
 
   <nav class="jump-row" aria-label="Jump to sections">
     <a href="#alphabet">Alphabet</a>
@@ -78,9 +78,6 @@ const SEASONS = {
           {kids.second.length > 0 && (
             <p><strong>Second parent of</strong> {kids.second.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}><span class="heb">{GLYPH[c]}</span> {DISPLAY[c]} <span class="heb">{pointedOf(c)}</span></a></>))}.</p>
           )}
-          {kids.secondary.length > 0 && (
-            <p><strong>Secondary parent of</strong> {kids.secondary.map((c, i) => (<>{i > 0 ? ', ' : ''}<a href={'#alpha-' + c}><span class="heb">{GLYPH[c]}</span> {DISPLAY[c]} <span class="heb">{pointedOf(c)}</span></a></>))}.</p>
-          )}
           </div>
         </article>
       );
@@ -89,7 +86,7 @@ const SEASONS = {
 
   <h2 id="alphabet">The Hebrew Alphabet</h2>
 
-  <p>The alphabet in order, each letter with the mother — or mothers — that hold it. Sort by prayer order to see the letters as the prayer gives them. Filter by a mother to see which letters she holds.</p>
+  <p>The alphabet in order, each letter with the mother — or mothers — that hold it, where one is defined. Sort by prayer order to see the letters as the prayer gives them. Filter by a mother to see which letters she holds.</p>
 
   <p class="mothers-label">Sort</p>
   <div class="chip-row" role="group" aria-label="Sort the alphabet">
@@ -166,7 +163,7 @@ const SEASONS = {
 
   <h2 id="planets">As per the Planets and Signs</h2>
 
-  <p>The seven doubles rule the week, Sunday first, and each holds signs as children — the Sun and the Moon hold one each. The mothers stand beside every letter, as defined above.</p>
+  <p>The seven doubles rule the week, Sunday first, and each holds signs as children — the Sun and the Moon hold one each. The mothers stand beside every letter that has one, as defined above.</p>
 
   <div class="transit-grid">
     {DOUBLES.map((d) => {

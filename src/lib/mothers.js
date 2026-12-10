@@ -1,13 +1,20 @@
 // The three mothers and their children — the author's own
-// definitions, not the text of Sefer Yetzirah. One module, so every
-// page on the site reads the same definitions from one place.
+// definitions, his own initiation, not the text of Sefer Yetzirah.
+// One module, so every page on the site reads the same definitions
+// from one place. Nothing here is presented as Sefer Yetzirah text.
 //
 // 'first' and 'second' are the first and second parents; 'own' is
-// its own dimension; 'mother' is one of the three herself. Alef can
-// be a secondary parent for Vav, Tzadi and Tav. Mem is a mother.
+// its own dimension; 'mother' is one of the three herself;
+// 'special' is a special character; 'none' has no mother defined
+// yet. A mother is her own mother: Alef's mother is Alef, Mem's
+// mother is Mem, Shin's mother is Shin.
 //
-// The author's rules: all "th" endings are Shin; all "nun" endings
-// are Shin.
+// The author's rules (confirmed 9 December 2026, superseding the
+// 5 December classification): the letters whose full spelling ends
+// in Tav (Daleth, Cheth, Tet, Beth) have that Tav distinguished in
+// Tav itself, not taken as making the letter a son of Shin. There
+// are no secondary parents. Tav is its own letter, its own
+// dimension, and does not fit with the mothers.
 
 import { LETTERS, DOUBLES, MOTHERS } from './transits.js';
 
@@ -34,33 +41,33 @@ export function displayName(name) {
 
 export const HIS_MOTHERS = {
   Alef: { kind: 'mother' },
-  Bet: { kind: 'child', first: 'Shin' },
+  Bet: { kind: 'none' },
   Gimel: { kind: 'child', first: 'Mem', second: 'Alef' },
-  Dalet: { kind: 'child', first: 'Alef', second: 'Shin' },
+  Dalet: { kind: 'child', first: 'Alef' },
   He: { kind: 'child', first: 'Alef' },
-  Vav: { kind: 'own', secondary: 'Alef' },
-  Zayin: { kind: 'child', first: 'Shin' },
-  Chet: { kind: 'child', first: 'Shin' },
-  Tet: { kind: 'child', first: 'Shin' },
-  Yud: { kind: 'own' },
+  Vav: { kind: 'own' },
+  Zayin: { kind: 'none' },
+  Chet: { kind: 'none' },
+  Tet: { kind: 'none' },
+  Yud: { kind: 'special' },
   Kaf: { kind: 'child', first: 'Alef' },
-  Lamed: { kind: 'child', first: 'Alef', second: 'Mem' },
+  Lamed: { kind: 'child', first: 'Alef' },
   Mem: { kind: 'mother' },
-  Nun: { kind: 'child', first: 'Shin' },
+  Nun: { kind: 'special' },
   Samekh: { kind: 'child', first: 'Mem' },
-  Ayin: { kind: 'child', first: 'Shin' },
+  Ayin: { kind: 'none' },
   Peh: { kind: 'child', first: 'Alef' },
-  Tzadi: { kind: 'own', secondary: 'Alef' },
+  Tzadi: { kind: 'own' },
   Kuf: { kind: 'child', first: 'Alef' },
   Resh: { kind: 'child', first: 'Shin' },
   Shin: { kind: 'mother' },
-  Tav: { kind: 'own', secondary: 'Alef' },
+  Tav: { kind: 'own' },
 };
 
 export const MOTHER_CHILDREN = {
-  Alef: { first: ['Dalet', 'He', 'Kaf', 'Lamed', 'Peh', 'Kuf'], second: ['Gimel'], secondary: ['Vav', 'Tzadi', 'Tav'] },
-  Mem: { first: ['Gimel', 'Samekh'], second: ['Lamed'], secondary: [] },
-  Shin: { first: ['Bet', 'Zayin', 'Chet', 'Tet', 'Nun', 'Ayin', 'Resh'], second: ['Dalet'], secondary: [] },
+  Alef: { first: ['Dalet', 'He', 'Kaf', 'Lamed', 'Peh', 'Kuf'], second: ['Gimel'] },
+  Mem: { first: ['Gimel', 'Samekh'], second: [] },
+  Shin: { first: ['Resh'], second: [] },
 };
 
 // Glyph by canonical name, from the three tables in transits.js.
@@ -81,11 +88,9 @@ export function motherLine(name) {
   const m = HIS_MOTHERS[canonicalName(name)];
   if (!m) return '';
   if (m.kind === 'mother') return 'Mother';
-  if (m.kind === 'own') {
-    return m.secondary
-      ? 'Own dimension — ' + DISPLAY[m.secondary] + '&nbsp;' + heb(m.secondary) + '&nbsp;can be secondary parent'
-      : 'Own dimension';
-  }
+  if (m.kind === 'own') return 'Own dimension';
+  if (m.kind === 'special') return 'Special character';
+  if (m.kind === 'none') return 'No mother defined yet';
   if (m.second) return 'Mothers: ' + DISPLAY[m.first] + '&nbsp;' + heb(m.first) + '&nbsp;first, ' + DISPLAY[m.second] + '&nbsp;' + heb(m.second) + '&nbsp;second';
   return 'Mother: ' + DISPLAY[m.first] + '&nbsp;' + heb(m.first);
 }
@@ -95,39 +100,38 @@ export function motherText(name) {
   const m = HIS_MOTHERS[canonicalName(name)];
   if (!m) return '';
   if (m.kind === 'mother') return 'Mother';
-  if (m.kind === 'own') {
-    return m.secondary
-      ? 'Own dimension — ' + DISPLAY[m.secondary] + ' can be secondary parent'
-      : 'Own dimension';
-  }
+  if (m.kind === 'own') return 'Own dimension';
+  if (m.kind === 'special') return 'Special character';
+  if (m.kind === 'none') return 'No mother defined yet';
   if (m.second) return 'Mothers: ' + DISPLAY[m.first] + ' first, ' + DISPLAY[m.second] + ' second';
   return 'Mother: ' + DISPLAY[m.first];
 }
 
 // Filter keys for the mother chips: every mother that holds the
-// letter, first, second or secondary — plus 'own' and 'mother'.
+// letter, first or second — plus 'own', 'special', 'none' and
+// 'mother'. The last three match no chip, so those letters show
+// only under "All" — they hold to no mother.
 export function filterKeys(name) {
   const m = HIS_MOTHERS[canonicalName(name)];
   if (!m) return '';
   if (m.kind === 'mother') return 'mother';
+  if (m.kind === 'own') return 'own';
+  if (m.kind === 'special') return 'special';
+  if (m.kind === 'none') return 'none';
   const keys = [];
-  if (m.kind === 'own') {
-    keys.push('own');
-    if (m.secondary) keys.push(m.secondary.toLowerCase());
-    return keys.join(' ');
-  }
   keys.push(m.first.toLowerCase());
   if (m.second) keys.push(m.second.toLowerCase());
   return keys.join(' ');
 }
 
 // The tint key for a letter's card: its first parent, or 'own' when
-// it is its own dimension.
+// it is its own dimension, a special character, or has no mother
+// defined yet — all three take the neutral tint.
 export function motherTint(name) {
   const m = HIS_MOTHERS[canonicalName(name)];
   if (!m) return 'own';
   if (m.kind === 'mother') return canonicalName(name).toLowerCase();
-  if (m.kind === 'own') return 'own';
+  if (m.kind === 'own' || m.kind === 'special' || m.kind === 'none') return 'own';
   return m.first.toLowerCase();
 }
 
@@ -169,9 +173,10 @@ export function motherTextMap() {
 // mother — Shin red, Alef green, Mem blue. Solid is white text on the
 // mother's colour (filter chips active, the three mother cards); soft
 // is the mother's colour on its tint (filter chips at rest, mother
-// lines, fact values). Own dimension is a neutral outline pill. Size
-// 'sm' is the 24px fact-value pill; 'lg' is the 36px mother-card pill,
-// which also carries the element word.
+// lines, fact values). Own dimension, a special character, and no
+// mother defined yet are neutral outline pills. Size 'sm' is the 24px
+// fact-value pill; 'lg' is the 36px mother-card pill, which also
+// carries the element word.
 const MOTHER_ELEMENT = { Alef: 'Air', Mem: 'Water', Shin: 'Fire' };
 
 export function motherPill(motherKey, { solid = false, size = '' } = {}) {
@@ -179,6 +184,12 @@ export function motherPill(motherKey, { solid = false, size = '' } = {}) {
   const sizeCls = size ? ' mother-pill-' + size : '';
   if (key === 'own') {
     return '<span class="mother-pill mother-pill-own' + sizeCls + '">Own dimension</span>';
+  }
+  if (key === 'special') {
+    return '<span class="mother-pill mother-pill-own' + sizeCls + '">Special character</span>';
+  }
+  if (key === 'none') {
+    return '<span class="mother-pill mother-pill-own' + sizeCls + '">No mother defined yet</span>';
   }
   const canon = canonicalName(motherKey);
   const name = DISPLAY[canon] || motherKey;
@@ -188,18 +199,16 @@ export function motherPill(motherKey, { solid = false, size = '' } = {}) {
 }
 
 // The mother line as pills: the mother — or mothers — that hold the
-// letter, each as a pill, with the qualifier ('first', 'second', 'can
-// be secondary parent') left as plain text beside it. Two mothers →
-// two pills in order. A mother herself is her own pill.
+// letter, each as a pill, with the qualifier ('first', 'second') left
+// as plain text beside it. Two mothers → two pills in order. A mother
+// herself is her own pill.
 export function motherPills(name, opts = {}) {
   const m = HIS_MOTHERS[canonicalName(name)];
   if (!m) return '';
   if (m.kind === 'mother') return motherPill(name, opts);
-  if (m.kind === 'own') {
-    return m.secondary
-      ? motherPill('own', opts) + ' — ' + motherPill(m.secondary, opts) + ' can be secondary parent'
-      : motherPill('own', opts);
-  }
+  if (m.kind === 'own') return motherPill('own', opts);
+  if (m.kind === 'special') return motherPill('special', opts);
+  if (m.kind === 'none') return motherPill('none', opts);
   if (m.second) return motherPill(m.first, opts) + ' first, ' + motherPill(m.second, opts) + ' second';
   return motherPill(m.first, opts);
 }
