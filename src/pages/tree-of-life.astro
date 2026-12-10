@@ -343,6 +343,15 @@ const ALL_GATES_LETTERS = Object.keys(GATES).map((l) => ({
   display: DISPLAY[l],
   pointed: letterRecord(l).pointed,
 }));
+// ---- Gates Extended ----
+// A ninth view: one letter, picked from its own picker under the
+// selector, opens into its gate family — that letter's chain and
+// the chain of each of its gates, all together. The family is the
+// distinct values of the picked letter's gates, from the same
+// gates table; the chains are the All Gates chains above, reused
+// as they stand and unioned with full strength winning where they
+// overlap. The picker reuses ALL_GATES_LETTERS; the view itself
+// lives in the focus script's applyGatesExtended.
 // ---- Birth Chart ----
 // An eighth view: the visitor's own birth chart on the Tree —
 // the seven planets in their signs as they stood at the birth
@@ -819,7 +828,7 @@ function mobileTreeSvg() {
   <div class="tree-page">
     <h1>The Tree of Life</h1>
 
-    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples — or Today, for the day's two letters, or Today's Gates, for the gates of the day's two letters, or All Gates, to pick one or two letters and follow their chains — or Birth Chart, for your own birth chart on the Tree.</p>
+    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples — or Today, for the day's two letters, or Today's Gates, for the gates of the day's two letters, or All Gates, to pick one or two letters and follow their chains — or Gates Extended, to pick one letter and follow its gates' chains — or Birth Chart, for your own birth chart on the Tree.</p>
 
     <p>Da’at is drawn dashed: it is not counted among the ten sefirot.</p>
 
@@ -832,8 +841,9 @@ function mobileTreeSvg() {
       <button type="button" class="tree-focus-btn" data-focus="today" aria-pressed="false">Today</button>
       <button type="button" class="tree-focus-btn" data-focus="gates" aria-pressed="false">Today's Gates</button>
       <button type="button" class="tree-focus-btn" data-focus="allgates" aria-pressed="false">All Gates</button>
+      <button type="button" class="tree-focus-btn" data-focus="gateext" aria-pressed="false">Gates Extended</button>
       <button type="button" class="tree-focus-btn" data-focus="birthchart" aria-pressed="false">Birth Chart</button>
-      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the day's two letters · Today's Gates — the day's gates · All Gates — one or two letters' chains · Birth Chart — your chart's letters</span>
+      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the day's two letters · Today's Gates — the day's gates · All Gates — one or two letters' chains · Gates Extended — one letter's gate family · Birth Chart — your chart's letters</span>
     </div>
 
     <p class="tree-today-note" id="tree-today-note">{TODAY_NOTE}</p>
@@ -852,6 +862,22 @@ function mobileTreeSvg() {
       ))}
     </div>
     <p class="tree-today-note tree-allgates-note" id="tree-allgates-note" hidden></p>
+    {/* Gates Extended — the letter picker, the same 22 alphabets,
+        shown only when the Gates Extended view is chosen. A second
+        picker beside the All Gates one, with its own classes and
+        ids: one letter picked shows that letter's chain and the
+        chain of each of its gates, all together. HTML above the
+        diagram, so it works on desktop and mobile alike. */}
+    <div class="tree-gateext-picker" id="tree-gateext-picker" hidden>
+      {ALL_GATES_LETTERS.map((l) => (
+        <button type="button" class="tree-gateext-pick" data-letter={l.letter} aria-pressed="false">
+          <span class="tree-gateext-glyph">{l.glyph}</span>
+          <span class="tree-gateext-name">{l.display}</span>
+          <span class="tree-gateext-pointed">{l.pointed}</span>
+        </button>
+      ))}
+    </div>
+    <p class="tree-today-note tree-gateext-note" id="tree-gateext-note" hidden></p>
     {/* Birth Chart — the birth-details form, the planet options
         and the note, shown only when the Birth Chart view is
         chosen. HTML above the diagram, so it works on desktop
@@ -1026,7 +1052,14 @@ function mobileTreeSvg() {
       // paths and the sefirot they join stay lit. Until a letter
       // is picked, the tree stays at full strength; the picked
       // letters are remembered, so returning to All Gates shows
-      // them again. Guarded
+      // them again. Gates Extended is a ninth view in the same
+      // system: one letter, picked from its own picker, shows
+      // that letter's chain and the chain of each of its gates —
+      // the gate family, the distinct values of its gates — all
+      // together, the chains reused as they stand. One pick only:
+      // a different letter replaces the pick, and tapping the
+      // picked letter again takes it off. The pick is remembered,
+      // as All Gates' are. Guarded
       // against double binding (initial load and astro:page-load).
       function bindTreeFocus() {
         const svgs = Array.from(document.querySelectorAll('.tree-svg'));
@@ -1037,6 +1070,10 @@ function mobileTreeSvg() {
         const picker = document.getElementById('tree-allgates-picker');
         const pickButtons = document.querySelectorAll('.tree-allgates-pick');
         let allGatesLetters = [];
+        const gateExtNote = document.getElementById('tree-gateext-note');
+        const gateExtPicker = document.getElementById('tree-gateext-picker');
+        const gateExtPickButtons = document.querySelectorAll('.tree-gateext-pick');
+        let gateExtLetter = null;
         const birthPanel = document.getElementById('tree-birth-panel');
         const birthForm = document.getElementById('tree-birth-form');
         const birthDate = document.getElementById('tree-birth-date');
@@ -1383,6 +1420,55 @@ function mobileTreeSvg() {
           }
           pickButtons.forEach((b) => b.setAttribute('aria-pressed', String(allGatesLetters.includes(b.dataset.letter))));
         }
+        // Gates Extended: one letter, picked from its own picker,
+        // shows that letter's chain and the chain of each of its
+        // gates — the gate family, the distinct values of the
+        // picked letter's gates, from the same gates table. The
+        // chains are the All Gates chains, reused as they stand
+        // and unioned by chainOfLetters, with full strength
+        // winning where the chains overlap — a gate in one chain
+        // and a bridge in another shows full. The marking is the
+        // same as All Gates: the gates at full strength, the
+        // bridges faded, the rest dimmed; only a gate's line is
+        // strong, a bridge's line stays faded; the note names each
+        // chain in order, the bridges faded with an uneven
+        // underline. Until a letter is picked, the tree stays at
+        // full strength; the pick is remembered, so returning to
+        // Gates Extended shows it again.
+        function applyGatesExtended() {
+          if (!gateExtLetter) {
+            svgs.forEach((svg) => svg.querySelectorAll('.tree-allgates-dim, .tree-allgates-fade, .tree-allgates-line').forEach((el) => el.classList.remove('tree-allgates-dim', 'tree-allgates-fade', 'tree-allgates-line')));
+            if (gateExtNote) gateExtNote.hidden = true;
+            gateExtPickButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+            return;
+          }
+          const family = [];
+          for (const g of data.gates[gateExtLetter]) if (!family.includes(g)) family.push(g);
+          const c = chainOfLetters(family);
+          svgs.forEach((svg) => {
+            svg.querySelectorAll('.tree-card, .tree-letter').forEach((el) => {
+              const l = el.dataset.letter;
+              el.classList.toggle('tree-allgates-dim', !c.fullLetters.has(l) && !c.fadedLetters.has(l));
+              el.classList.toggle('tree-allgates-fade', c.fadedLetters.has(l));
+            });
+            svg.querySelectorAll('.tree-line').forEach((el) => {
+              const l = el.dataset.letter;
+              el.classList.toggle('tree-allgates-dim', !c.fullLetters.has(l) && !c.fadedLetters.has(l));
+              el.classList.toggle('tree-allgates-fade', c.fadedLetters.has(l));
+              el.classList.toggle('tree-allgates-line', c.fullLetters.has(l));
+            });
+            svg.querySelectorAll('.tree-sefirah').forEach((el) => {
+              const s = el.dataset.name;
+              el.classList.toggle('tree-allgates-dim', !c.fullSefs.has(s) && !c.fadedSefs.has(s));
+              el.classList.toggle('tree-allgates-fade', c.fadedSefs.has(s));
+            });
+          });
+          if (gateExtNote) {
+            gateExtNote.innerHTML = 'Gates Extended — ' + pointedName(gateExtLetter) + ' · ' + allGatesNoteHtml(family);
+            gateExtNote.hidden = false;
+          }
+          gateExtPickButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.letter === gateExtLetter)));
+        }
         // Birth Chart: the visitor's own birth chart on the Tree.
         // The form is the birth chart page's own — date, time,
         // birthplace, timezone — pre-filled with the author's
@@ -1570,11 +1656,14 @@ function mobileTreeSvg() {
           if (dir === 'today') applyToday();
           else if (dir === 'gates') applyGates();
           else if (dir === 'allgates') applyAllGates();
+          else if (dir === 'gateext') applyGatesExtended();
           else if (dir === 'birthchart') applyBirth();
           if (todayNote) todayNote.hidden = dir !== 'today';
           if (gatesNote) gatesNote.hidden = dir !== 'gates';
           if (allGatesNote) allGatesNote.hidden = dir !== 'allgates' || !allGatesLetters.length;
           if (picker) picker.hidden = dir !== 'allgates';
+          if (gateExtNote) gateExtNote.hidden = dir !== 'gateext' || !gateExtLetter;
+          if (gateExtPicker) gateExtPicker.hidden = dir !== 'gateext';
           if (birthPanel) birthPanel.hidden = dir !== 'birthchart';
           buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.focus === dir)));
         }
@@ -1591,6 +1680,7 @@ function mobileTreeSvg() {
           gatesNote.hidden = true;
         }
         if (allGatesNote) allGatesNote.hidden = true;
+        if (gateExtNote) gateExtNote.hidden = true;
         // The birth form: the timezone list upgrades to the
         // browser's full list where it has one, keeping the
         // selection; the server-rendered fallback list stands
@@ -1634,6 +1724,15 @@ function mobileTreeSvg() {
           if (i >= 0) allGatesLetters.splice(i, 1);
           else if (allGatesLetters.length < 2) allGatesLetters.push(l);
           applyAllGates();
+        }));
+        // The Gates Extended picker toggles: tap a letter to pick
+        // it, tap it again to take it off. One pick only — a
+        // different letter replaces the pick; there is no second
+        // pick and no union of two families.
+        gateExtPickButtons.forEach((b) => b.addEventListener('click', () => {
+          const l = b.dataset.letter;
+          gateExtLetter = gateExtLetter === l ? null : l;
+          applyGatesExtended();
         }));
         buttons.forEach((b) => b.addEventListener('click', () => setFocus(b.dataset.focus)));
       }
@@ -1941,15 +2040,17 @@ function mobileTreeSvg() {
      scribal hand, as on the cards. The picker is hidden until the
      All Gates view is chosen — the [hidden] rule must be explicit
      here, because the flex display would otherwise override the
-     browser's own hidden styling. */
-  .tree-allgates-picker {
+     browser's own hidden styling. The Gates Extended picker is
+     the same picker under its own classes, hidden until the
+     Gates Extended view is chosen. */
+  .tree-allgates-picker, .tree-gateext-picker {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
     margin-top: var(--space-3);
   }
-  .tree-allgates-picker[hidden] { display: none; }
-  .tree-allgates-pick {
+  .tree-allgates-picker[hidden], .tree-gateext-picker[hidden] { display: none; }
+  .tree-allgates-pick, .tree-gateext-pick {
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -1964,15 +2065,15 @@ function mobileTreeSvg() {
     cursor: pointer;
     transition: background var(--ease-out), color var(--ease-out), border-color var(--ease-out);
   }
-  .tree-allgates-pick:hover {
+  .tree-allgates-pick:hover, .tree-gateext-pick:hover {
     border-color: var(--accent);
   }
-  .tree-allgates-pick[aria-pressed="true"] {
+  .tree-allgates-pick[aria-pressed="true"], .tree-gateext-pick[aria-pressed="true"] {
     background: var(--accent);
     border-color: var(--accent);
     color: var(--accent-ink);
   }
-  .tree-allgates-glyph {
+  .tree-allgates-glyph, .tree-gateext-glyph {
     font-family: "Stam Ashkenaz CLM", "Frank Ruhl Libre", serif;
     font-size: 22px;
     line-height: 1;
@@ -2079,7 +2180,7 @@ function mobileTreeSvg() {
      with the direction each one flows in (Today) or the gates
      they open into (Today's Gates). They belong to their views,
      so they are hidden until that view is chosen. */
-  .tree-today-note, .tree-gates-note, .tree-allgates-note {
+  .tree-today-note, .tree-gates-note, .tree-allgates-note, .tree-gateext-note {
     font-size: var(--t-sm);
     color: var(--ink-dim);
     margin-top: var(--space-2);
