@@ -1343,12 +1343,10 @@ function mobileTreeSvg() {
         // paths and sefirot stay lit: the gates at full strength,
         // the bridges faded; the rest dims, and the note names
         // the chain in order, the bridges faded with an uneven
-        // underline. The line is strong and the letter is faded:
-        // every path line on the chain's route — a gate's or a
-        // bridge's — reads at full opacity with a heavier stroke,
-        // so the route shows as one connected line, while a
-        // bridge letter's glyph stays faded, as its name does in
-        // the note. Until a letter is picked, the tree stays at
+        // underline. Only a gate's line is strong — full opacity
+        // with a heavier stroke — so the gates' shape shows; a
+        // bridge's line stays faded like its letter and its name
+        // in the note. Until a letter is picked, the tree stays at
         // full strength; the picked letters are remembered, so
         // returning to All Gates shows them again. The cap is
         // two, and it is the author's own order: a third pick
@@ -1369,9 +1367,9 @@ function mobileTreeSvg() {
             });
             svg.querySelectorAll('.tree-line').forEach((el) => {
               const l = el.dataset.letter;
-              const inChain = c.fullLetters.has(l) || c.fadedLetters.has(l);
-              el.classList.toggle('tree-allgates-dim', !inChain);
-              el.classList.toggle('tree-allgates-line', inChain);
+              el.classList.toggle('tree-allgates-dim', !c.fullLetters.has(l) && !c.fadedLetters.has(l));
+              el.classList.toggle('tree-allgates-fade', c.fadedLetters.has(l));
+              el.classList.toggle('tree-allgates-line', c.fullLetters.has(l));
             });
             svg.querySelectorAll('.tree-sefirah').forEach((el) => {
               const s = el.dataset.name;
@@ -2101,11 +2099,11 @@ function mobileTreeSvg() {
   .tree-svg .tree-allgates-fade {
     opacity: 0.5;
   }
-  /* The chain's line is strong: every path line on the route —
-     a gate's or a bridge's — reads at full opacity with a
-     heavier stroke (30 against the ordinary 24), so the route
-     shows as one connected line. The bridge letter's glyph stays
-     faded above; only its line is strong. */
+  /* A gate's line is strong: only a gate letter's path reads at
+     full opacity with a heavier stroke (30 against the ordinary
+     24), so the gates' shape shows. A bridge's line stays faded
+     like its letter (0.5 above) — lighting a bridge's line, an
+     unrelated mother among them, would destroy the shape. */
   .tree-svg .tree-line.tree-allgates-line {
     opacity: 1;
     stroke-width: 30;
