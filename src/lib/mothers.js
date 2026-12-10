@@ -9,6 +9,12 @@
 // yet. A mother is her own mother: Alef's mother is Alef, Mem's
 // mother is Mem, Shin's mother is Shin.
 //
+// Six letters are also special characters — Yod, Vav, He, Nun,
+// Dalet, Tav (10 December 2026). 'special: true' sits beside the
+// kind, so a letter can be a child of a mother and special, or its
+// own dimension and special: He and Dalet are Alef's children and
+// special; Vav and Tav are their own dimension and special.
+//
 // The author's rules (confirmed 9 December 2026, superseding the
 // 5 December classification): the letters whose full spelling ends
 // in Tav (Daleth, Cheth, Tet, Beth) have that Tav distinguished in
@@ -43,17 +49,17 @@ export const HIS_MOTHERS = {
   Alef: { kind: 'mother' },
   Bet: { kind: 'none' },
   Gimel: { kind: 'child', first: 'Mem', second: 'Alef' },
-  Dalet: { kind: 'child', first: 'Alef' },
-  He: { kind: 'child', first: 'Alef' },
-  Vav: { kind: 'own' },
+  Dalet: { kind: 'child', first: 'Alef', special: true },
+  He: { kind: 'child', first: 'Alef', special: true },
+  Vav: { kind: 'own', special: true },
   Zayin: { kind: 'none' },
   Chet: { kind: 'none' },
   Tet: { kind: 'none' },
-  Yud: { kind: 'special' },
+  Yud: { kind: 'special', special: true },
   Kaf: { kind: 'child', first: 'Alef' },
   Lamed: { kind: 'child', first: 'Alef' },
   Mem: { kind: 'mother' },
-  Nun: { kind: 'special' },
+  Nun: { kind: 'special', special: true },
   Samekh: { kind: 'child', first: 'Mem' },
   Ayin: { kind: 'none' },
   Peh: { kind: 'child', first: 'Alef' },
@@ -61,8 +67,16 @@ export const HIS_MOTHERS = {
   Kuf: { kind: 'child', first: 'Alef' },
   Resh: { kind: 'child', first: 'Shin' },
   Shin: { kind: 'mother' },
-  Tav: { kind: 'own' },
+  Tav: { kind: 'own', special: true },
 };
+
+// Whether a letter is one of the six special characters — Yod,
+// Vav, He, Nun, Dalet, Tav. True for kind 'special' and for any
+// letter carrying the 'special: true' flag beside its kind.
+export function isSpecial(name) {
+  const m = HIS_MOTHERS[canonicalName(name)];
+  return !!(m && (m.kind === 'special' || m.special));
+}
 
 export const MOTHER_CHILDREN = {
   Alef: { first: ['Dalet', 'He', 'Kaf', 'Lamed', 'Peh', 'Kuf'], second: ['Gimel'] },
@@ -88,11 +102,12 @@ export function motherLine(name) {
   const m = HIS_MOTHERS[canonicalName(name)];
   if (!m) return '';
   if (m.kind === 'mother') return 'Mother';
-  if (m.kind === 'own') return 'Own dimension';
   if (m.kind === 'special') return 'Special character';
+  const special = isSpecial(name) ? ' — Special character' : '';
+  if (m.kind === 'own') return 'Own dimension' + special;
   if (m.kind === 'none') return 'No mother defined yet';
-  if (m.second) return 'Mothers: ' + DISPLAY[m.first] + '&nbsp;' + heb(m.first) + '&nbsp;first, ' + DISPLAY[m.second] + '&nbsp;' + heb(m.second) + '&nbsp;second';
-  return 'Mother: ' + DISPLAY[m.first] + '&nbsp;' + heb(m.first);
+  if (m.second) return 'Mothers: ' + DISPLAY[m.first] + '&nbsp;' + heb(m.first) + '&nbsp;first, ' + DISPLAY[m.second] + '&nbsp;' + heb(m.second) + '&nbsp;second' + special;
+  return 'Mother: ' + DISPLAY[m.first] + '&nbsp;' + heb(m.first) + special;
 }
 
 // The same line, as plain text — no markup, for text-only contexts.
@@ -100,11 +115,12 @@ export function motherText(name) {
   const m = HIS_MOTHERS[canonicalName(name)];
   if (!m) return '';
   if (m.kind === 'mother') return 'Mother';
-  if (m.kind === 'own') return 'Own dimension';
   if (m.kind === 'special') return 'Special character';
+  const special = isSpecial(name) ? ' — Special character' : '';
+  if (m.kind === 'own') return 'Own dimension' + special;
   if (m.kind === 'none') return 'No mother defined yet';
-  if (m.second) return 'Mothers: ' + DISPLAY[m.first] + ' first, ' + DISPLAY[m.second] + ' second';
-  return 'Mother: ' + DISPLAY[m.first];
+  if (m.second) return 'Mothers: ' + DISPLAY[m.first] + ' first, ' + DISPLAY[m.second] + ' second' + special;
+  return 'Mother: ' + DISPLAY[m.first] + special;
 }
 
 // Filter keys for the mother chips: every mother that holds the
@@ -227,11 +243,12 @@ export function motherPills(name, opts = {}) {
   const m = HIS_MOTHERS[canonicalName(name)];
   if (!m) return '';
   if (m.kind === 'mother') return motherPill(name, opts);
-  if (m.kind === 'own') return motherPill('own', opts);
   if (m.kind === 'special') return motherPill('special', opts);
+  const special = isSpecial(name) ? ' ' + motherPill('special', opts) : '';
+  if (m.kind === 'own') return motherPill('own', opts) + special;
   if (m.kind === 'none') return motherPill('none', opts);
-  if (m.second) return motherPill(m.first, opts) + ' first, ' + motherPill(m.second, opts) + ' second';
-  return motherPill(m.first, opts);
+  if (m.second) return motherPill(m.first, opts) + ' first, ' + motherPill(m.second, opts) + ' second' + special;
+  return motherPill(m.first, opts) + special;
 }
 
 // Pre-rendered pill maps for the standalone pages, whose client

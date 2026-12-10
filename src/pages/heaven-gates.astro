@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PRAYER_ROWS } from '../lib/prayer.js';
 import { letterFromGlyph, letterRecord, shapeSVG } from '../lib/letters.js';
-import { DISPLAY, HIS_MOTHERS, MOTHER_CHILDREN } from '../lib/mothers.js';
+import { DISPLAY, HIS_MOTHERS, MOTHER_CHILDREN, isSpecial } from '../lib/mothers.js';
 import { LETTERS } from '../lib/transits.js';
 
 const GROUP = (cls) => cls.split(' ')[0].toLowerCase();
@@ -33,8 +33,8 @@ const SECTIONS = [
 // British display spellings, except for the mothers — which follow
 // the author's confirmed redefinition (9 December 2026): Beth has
 // no mother defined yet, Yod is a special character, Tav is its
-// own dimension, and there are no secondary parents. The other
-// letters follow the same pattern. No new teaching: every fact
+// own dimension and a special character, and there are no secondary
+// parents. The other letters follow the same pattern. No new teaching: every fact
 // comes from transits.js, letters.js or mothers.js, and the
 // connection states only what the data already says. The mothers
 // are the author's own definitions, not Sefer Yetzirah text.
@@ -63,11 +63,12 @@ function motherField(name) {
   const m = HIS_MOTHERS[name];
   if (!m) return '';
   if (m.kind === 'mother') return 'Mother herself.';
-  if (m.kind === 'own') return 'Own dimension.';
   if (m.kind === 'special') return 'Special character.';
+  const special = isSpecial(name) ? ' Special character.' : '';
+  if (m.kind === 'own') return 'Own dimension.' + special;
   if (m.kind === 'none') return 'No mother defined yet.';
-  if (m.second) return 'Mothers: ' + disp(m.first) + ' first, ' + disp(m.second) + ' second.';
-  return 'Mother: ' + disp(m.first) + '.';
+  if (m.second) return 'Mothers: ' + disp(m.first) + ' first, ' + disp(m.second) + ' second.' + special;
+  return 'Mother: ' + disp(m.first) + '.' + special;
 }
 
 const MONTH_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -132,7 +133,7 @@ function throughLines(rec) {
     return [
       '<a href="' + base + 'heaven-gates/#gate-Bet">Beth — <span class="heb">בֵּית</span></a> — Bay-eet. Double. Gematria 2. Saturn, Sunday, face gate the right eye, foundation Life. No mother defined yet. The letter itself — the gate that stays home. From Beth, the road opens to Yod and to Tav.',
       '<a href="' + base + 'heaven-gates/#gate-Yud">Yod — <span class="heb">יוּד</span></a> — Yod. Simple. Gematria 10. Virgo, Elul, 23 August – 22 September. Left kidney. Sense: sex. Ruled by Mercury — Friday. Element: earth. Special character. The connection: Beth is Sunday’s double, Saturn’s letter; Yod is the letter of Virgo, the sign Mercury rules. Sunday’s letter reaches Friday’s planet through Virgo’s letter. Yod’s own gates are Yod, Vav and Dalet — so from Beth the road can walk on to Vav (Taurus, left hand, hearing) and to Dalet (Mars, Tuesday, right ear, Wisdom).',
-      '<a href="' + base + 'heaven-gates/#gate-Tav">Tav — <span class="heb">תָּו</span></a> — Tahv. Double. Gematria 400. Moon, Saturday, face gate the mouth, foundation Dominion. Own dimension. The connection: Beth is Saturn, Sunday; Tav is the Moon, Saturday. The week’s first double opens to the week’s last double — Sunday’s letter to Saturday’s letter, the right eye to the mouth. Tav’s own gates are Tav and Vav.',
+      '<a href="' + base + 'heaven-gates/#gate-Tav">Tav — <span class="heb">תָּו</span></a> — Tahv. Double. Gematria 400. Moon, Saturday, face gate the mouth, foundation Dominion. Own dimension. Special character. The connection: Beth is Saturn, Sunday; Tav is the Moon, Saturday. The week’s first double opens to the week’s last double — Sunday’s letter to Saturday’s letter, the right eye to the mouth. Tav’s own gates are Tav and Vav.',
     ];
   }
   const gates = rec.locked ? [rec.name] : [...new Set(rec.gates)];
@@ -173,6 +174,9 @@ function mgMotherBit(key) {
 // The letter's mother(s): herself for a mother, "Own dimension" or
 // "Special character" or "No mother defined yet" where that is the
 // standing, else the mother — or mothers — with first and second.
+// A letter that is also a special character carries both — "Own
+// dimension — special character", or the mother with "— special
+// character" beside it.
 function mgMothers(name) {
   const m = HIS_MOTHERS[name];
   if (!m) return '';
@@ -180,11 +184,12 @@ function mgMothers(name) {
     const r = letterRecord(name);
     return '<a href="' + base + 'heaven-gates/#gate-' + name + '">' + disp(name) + ' — <span class="heb">' + r.pointed + '</span></a> herself — ' + r.element + ', ' + r.place + '.';
   }
-  if (m.kind === 'own') return 'Own dimension.';
   if (m.kind === 'special') return 'Special character.';
+  const special = isSpecial(name) ? ' — special character' : '';
+  if (m.kind === 'own') return 'Own dimension' + special + '.';
   if (m.kind === 'none') return 'No mother defined yet.';
-  if (m.second) return mgMotherBit(m.first) + ' first; ' + mgMotherBit(m.second) + ' second.';
-  return mgMotherBit(m.first) + '.';
+  if (m.second) return mgMotherBit(m.first) + ' first; ' + mgMotherBit(m.second) + ' second' + special + '.';
+  return mgMotherBit(m.first) + special + '.';
 }
 
 function mgMotherLabel(name) {
@@ -194,7 +199,8 @@ function mgMotherLabel(name) {
 
 // One gate, with its correspondences: a simple by sign, Hebrew month
 // and English dates; a double by planet and day; a mother by element
-// and place. A special character or an own dimension is flagged.
+// and place. A special character and an own dimension are flagged —
+// both, where a letter is both.
 function mgGate(name) {
   const r = letterRecord(name);
   const m = HIS_MOTHERS[name];
@@ -203,8 +209,12 @@ function mgGate(name) {
   else if (r.group === 'simple') corr = r.sign + ', ' + r.month + ', ' + fullDates(name);
   else corr = r.element + ', ' + r.place;
   let flag = '';
-  if (m && m.kind === 'special') flag = ' — special character';
-  else if (m && m.kind === 'own') flag = ' — own dimension';
+  if (m) {
+    const parts = [];
+    if (m.kind === 'own') parts.push('own dimension');
+    if (isSpecial(name)) parts.push('special character');
+    if (parts.length) flag = ' — ' + parts.join(', ');
+  }
   return '<a href="' + base + 'heaven-gates/#gate-' + name + '">' + disp(name) + ' — <span class="heb">' + r.pointed + '</span></a> — ' + corr + flag + '.';
 }
 
