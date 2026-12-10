@@ -1,5 +1,5 @@
 ---
-import { GEMATRIA } from '../lib/letters.js';
+import { GEMATRIA, pointedOf } from '../lib/letters.js';
 import { DISPLAY, motherHtmlMap, motherTextMap, motherPillMap } from '../lib/mothers.js';
 
 // The mothers, as the author's own definitions, for the client
@@ -537,9 +537,9 @@ const MOTHER_DATA = {
       <div class="filters" role="group" aria-label="Filter the chart by mother">
         <span>Mother</span>
         <button class="chip" data-filter="all" aria-pressed="true">All</button>
-        <button class="chip" data-filter="alef" aria-pressed="false"><span class="heb">א</span> Alef</button>
-        <button class="chip" data-filter="mem" aria-pressed="false"><span class="heb">מ</span> Mem</button>
-        <button class="chip" data-filter="shin" aria-pressed="false"><span class="heb">ש</span> Shin</button>
+        <button class="chip" data-filter="alef" aria-pressed="false"><span class="heb">א</span> Alef <span class="heb">{pointedOf('Alef')}</span></button>
+        <button class="chip" data-filter="mem" aria-pressed="false"><span class="heb">מ</span> Mem <span class="heb">{pointedOf('Mem')}</span></button>
+        <button class="chip" data-filter="shin" aria-pressed="false"><span class="heb">ש</span> Shin <span class="heb">{pointedOf('Shin')}</span></button>
         <button class="chip" data-filter="own" aria-pressed="false">Own dimension</button>
       </div>
 
@@ -707,13 +707,13 @@ const MOTHER_DATA = {
 
         set('today-date', now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + ' — the day letter, the sun letter, the moon letter, and the holy name of the day.');
         set('today-day-heb', day.heb);
-        set('today-day-name', DISPLAY[day.letter]);
+        setHtml('today-day-name', DISPLAY[day.letter] + ' <span class="heb">' + POINTED[day.letter] + '</span>');
         setHtml('today-day-sub', day.weekday + ' — ' + day.planet + ' · ' + MOTHER_PILL[day.letter]);
         set('today-sun-heb', sun.heb);
-        set('today-sun-name', DISPLAY[sun.letter]);
+        setHtml('today-sun-name', DISPLAY[sun.letter] + ' <span class="heb">' + POINTED[sun.letter] + '</span>');
         setHtml('today-sun-sub', 'Sun in ' + sun.name + ' · ' + MOTHER_PILL[sun.letter]);
         set('today-moon-heb', moon.heb);
-        set('today-moon-name', DISPLAY[moon.letter]);
+        setHtml('today-moon-name', DISPLAY[moon.letter] + ' <span class="heb">' + POINTED[moon.letter] + '</span>');
         setHtml('today-moon-sub', 'Moon in ' + moon.name + ' · ' + MOTHER_PILL[moon.letter]);
         set('today-holy-heb', day.holyHeb);
         set('today-holy-name', day.holy);
@@ -763,7 +763,7 @@ const MOTHER_DATA = {
         var dayPlanetEntry = null;
         for (var k = 0; k < planets.length; k++) if (planets[k].planet === day.planet) dayPlanetEntry = planets[k];
         var daySign = dayPlanetEntry.sign;
-        set('todays-letters-intro', DISPLAY[day.letter] + ', ' + day.weekday + '\u2019s letter, and ' + DISPLAY[daySign.letter] + ', the letter of ' + daySign.name + ', where ' + day.planet + ' stands today.');
+        setHtml('todays-letters-intro', DISPLAY[day.letter] + ' <span class="heb">' + POINTED[day.letter] + '</span>, ' + day.weekday + '\u2019s letter, and ' + DISPLAY[daySign.letter] + ' <span class="heb">' + POINTED[daySign.letter] + '</span>, the letter of ' + daySign.name + ', where ' + day.planet + ' stands today.');
         document.getElementById('todays-letters').innerHTML =
           letterCard('Day letter — ' + day.weekday, day.letter, day.heb, VERSES[day.letter])
           + letterCard(day.planet + ' in ' + daySign.name, daySign.letter, daySign.heb, VERSES[daySign.letter]);
@@ -824,8 +824,8 @@ const MOTHER_DATA = {
         var sunSign = SIGNS[Math.floor(sunLon / 30) % 12];
         var sunDbl = null;
         for (var j = 0; j < DAYS.length; j++) if (DAYS[j].planet === 'Sun') sunDbl = DAYS[j];
-        set('strongest-chain', sunDbl.weekday + ' - Sun - ' + DISPLAY[sunDbl.letter] + ' - ' + sunSign.name + ' - ' + DISPLAY[sunSign.letter]);
-        set('strongest-note', sunDbl.weekday + ' is the month\u2019s strongest day — the Sun\u2019s own day, for meditating ' + DISPLAY[sunDbl.letter] + ' + ' + DISPLAY[sunSign.letter] + '. The Sun is in ' + sunSign.name + ' this month. ' + DISPLAY[sunDbl.letter] + ' — ' + MOTHER_TEXT[sunDbl.letter] + '. ' + DISPLAY[sunSign.letter] + ' — ' + MOTHER_TEXT[sunSign.letter] + '.');
+        setHtml('strongest-chain', sunDbl.weekday + ' - Sun - ' + DISPLAY[sunDbl.letter] + ' <span class="heb">' + POINTED[sunDbl.letter] + '</span> - ' + sunSign.name + ' - ' + DISPLAY[sunSign.letter] + ' <span class="heb">' + POINTED[sunSign.letter] + '</span>');
+        setHtml('strongest-note', sunDbl.weekday + ' is the month\u2019s strongest day — the Sun\u2019s own day, for meditating ' + DISPLAY[sunDbl.letter] + ' <span class="heb">' + POINTED[sunDbl.letter] + '</span> + ' + DISPLAY[sunSign.letter] + ' <span class="heb">' + POINTED[sunSign.letter] + '</span>. The Sun is in ' + sunSign.name + ' this month. ' + DISPLAY[sunDbl.letter] + ' <span class="heb">' + POINTED[sunDbl.letter] + '</span> — ' + MOTHER_TEXT[sunDbl.letter] + '. ' + DISPLAY[sunSign.letter] + ' <span class="heb">' + POINTED[sunSign.letter] + '</span> — ' + MOTHER_TEXT[sunSign.letter] + '.');
 
         /* ---- Build the transit chart as cards, in the order of the week — Sunday first ---- */
         function fact(label, valueHtml) {
