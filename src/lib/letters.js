@@ -130,6 +130,13 @@ export const FOUNDATIONS = {
   Peh: 'Beauty', Resh: 'Fertility', Tav: 'Dominion',
 };
 
+// The year seal of the three mothers, Sefer Yetzirah chapter 3:
+// Alef is satiation in the year (3:6), Mem is cold in the year
+// (3:7), Shin is heat in the year (3:8). In the person, chest,
+// belly, head; in the world, air/wind, water/earth, fire/heavens.
+// The mothers hold no sign and no planet.
+export const YEAR_SEAL = { Alef: 'satiation', Mem: 'cold', Shin: 'heat' };
+
 // Hebrew months of the twelve signs, as stated on the codex.
 export const MONTHS = {
   Aries: 'Nisan', Taurus: 'Iyyar', Gemini: 'Siwan', Cancer: 'Tammuz',
@@ -307,6 +314,7 @@ export function letterRecord(name) {
     rec.glyph = mother.glyph;
     rec.element = mother.element;
     rec.place = mother.place;
+    rec.year = YEAR_SEAL[canon];
     rec.mother = 'Mother';
     rec.motherHtml = 'Mother';
     rec.motherPill = motherPills(canon);

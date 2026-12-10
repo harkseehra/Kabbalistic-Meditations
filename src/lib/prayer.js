@@ -31,7 +31,7 @@ export const PRAYER_ROWS = [
   { n: 26, act: 'God said, let us make man', hebrew: 'יְסוֹד', name: 'Yesod', pron: 'ye-SOD', cls: 'Sefirah 9' },
   { n: 27, act: 'God created man', hebrew: 'ס', name: 'סָמֶךְ — Samekh', pron: 'SAH-mekh', cls: 'Elemental 9' },
   { n: 28, act: 'In the form of God He created him', hebrew: 'ע', name: 'עַיִן — Ayin', pron: 'AH-yin', cls: 'Elemental 10' },
-  { n: 29, act: 'God blessed them', hebrew: 'צ', name: 'צַדִּי — Tzadi', pron: 'tsah-DEE', cls: 'Elemental 11' },
+  { n: 29, act: 'God blessed them', hebrew: 'צ', name: 'צָדִי — Tzadi', pron: 'tsah-DEE', cls: 'Elemental 11' },
   { n: 30, act: 'God said, be fruitful and multiply', hebrew: 'מַלְכוּת', name: 'Malkhut', pron: 'mal-KHOOT', cls: 'Sefirah 10' },
   { n: 31, act: 'God said, behold I have given you', hebrew: 'ק', name: 'קוּף — Kuf', pron: 'koof', cls: 'Elemental 12' },
   { n: 32, act: 'God saw all that He had made', hebrew: 'ת', name: 'תָּו — Tav', pron: 'tahv', cls: 'Double 7' },

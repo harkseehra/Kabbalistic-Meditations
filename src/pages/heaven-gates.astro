@@ -2,7 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PRAYER_ROWS } from '../lib/prayer.js';
 import { letterFromGlyph, letterRecord, shapeSVG } from '../lib/letters.js';
-import { DISPLAY } from '../lib/mothers.js';
+import { DISPLAY, HIS_MOTHERS } from '../lib/mothers.js';
+import { LETTERS } from '../lib/transits.js';
 
 const GROUP = (cls) => cls.split(' ')[0].toLowerCase();
 const base = import.meta.env.BASE_URL;
@@ -25,6 +26,125 @@ const SECTIONS = [
   { id: 'doubles', title: 'Doubles', rows: PRAYER_ROWS.filter((r) => groupOf(r) === 'doubles') },
   { id: 'elementals', title: 'Elementals', rows: PRAYER_ROWS.filter((r) => groupOf(r) === 'elementals') },
 ];
+
+// "Through the gates" — one line per gate companion, built only
+// from the shared data files. Bet's three lines follow the
+// blueprint's worked example (§1.3) word for word, in the page's
+// British display spellings; the other letters follow the same
+// pattern. No new teaching: every fact comes from transits.js,
+// letters.js or mothers.js, and the connection states only what
+// the data already says. (One correction to §1.3: its Yod line
+// gives Alef as a secondary parent, but the data files —
+// mothers.js, §1.4 and the §1.5 table — hold Yod as own dimension
+// with no secondary parent. The data stands: "Own dimension.")
+const disp = (name) => DISPLAY[name] || name;
+
+const joinAnd = (items) => {
+  if (items.length === 0) return '';
+  if (items.length === 1) return items[0];
+  if (items.length === 2) return items[0] + ' and ' + items[1];
+  return items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
+};
+const joinTo = (items) => joinAnd(items.map((s) => 'to ' + s));
+
+// Brief gloss of a letter, for naming the next step on a road:
+// a double by planet, day, face gate and foundation; a simple by
+// sign, organ and sense; a mother by element and place.
+function gateGloss(name) {
+  const r = letterRecord(name);
+  if (r.group === 'double') return disp(name) + ' (' + r.planet + ', ' + r.day + ', ' + r.gate + ', ' + r.foundation + ')';
+  if (r.group === 'simple') return disp(name) + ' (' + r.sign + ', ' + r.organ + ', ' + r.sense + ')';
+  return disp(name) + ' (' + r.element + ', ' + r.place + ')';
+}
+
+// The companion's mother, as the author defines it.
+function motherField(name) {
+  const m = HIS_MOTHERS[name];
+  if (!m) return '';
+  if (m.kind === 'mother') return 'Mother herself.';
+  if (m.kind === 'own') return m.secondary ? 'Own dimension — ' + disp(m.secondary) + ' can be a secondary parent.' : 'Own dimension.';
+  if (m.second) return 'Mothers: ' + disp(m.first) + ' first, ' + disp(m.second) + ' second.';
+  return 'Mother: ' + disp(m.first) + '.';
+}
+
+const MONTH_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function fullDates(name) {
+  const l = LETTERS.find((x) => x.name === name);
+  if (!l) return '';
+  return l.start[1] + ' ' + MONTH_FULL[l.start[0] - 1] + ' – ' + l.end[1] + ' ' + MONTH_FULL[l.end[0] - 1];
+}
+
+// The companion's correspondences, in the same order for every
+// companion. A mother carries element, place and gematria only —
+// no sign, no planet.
+function correspondences(name) {
+  const r = letterRecord(name);
+  if (r.group === 'double') return r.planet + ', ' + r.day + ', face gate the ' + r.gate + ', foundation ' + r.foundation + '.';
+  if (r.group === 'simple') {
+    const organ = r.organ.charAt(0).toUpperCase() + r.organ.slice(1);
+    return r.sign + ', ' + r.month + ', ' + fullDates(name) + '. ' + organ + '. Sense: ' + r.sense + '. Ruled by ' + r.planet + ' — ' + r.rulerDay + '. Element: ' + r.element + '.';
+  }
+  return 'Element ' + r.element + ', place ' + r.place + '.';
+}
+
+function factsPhrase(name) {
+  const r = letterRecord(name);
+  if (r.group === 'double') return r.day + '’s double, ' + r.planet + '’s letter';
+  if (r.group === 'simple') return 'the letter of ' + r.sign + ', the sign ' + r.planet + ' rules';
+  return r.element + ', and its place is the ' + r.place;
+}
+
+// The connection, in one plain line: what the two letters share,
+// and where the road goes next — the companion's own gates, named,
+// not followed.
+function connection(x, c) {
+  const xr = letterRecord(x);
+  const cr = letterRecord(c);
+  if (cr.locked) return 'Locked — its own dimension. This letter’s gates open nowhere else.';
+  const xm = HIS_MOTHERS[x];
+  const cm = HIS_MOTHERS[c];
+  const facts = disp(x) + ' is ' + factsPhrase(x) + '; ' + disp(c) + ' is ' + factsPhrase(c) + '.';
+  let link = '';
+  if (xm && xm.kind === 'child' && xm.first === c) link = disp(c) + ' is ' + disp(x) + '’s first mother.';
+  else if (xm && xm.kind === 'child' && xm.second === c) link = disp(c) + ' is ' + disp(x) + '’s second mother.';
+  else if (cm && cm.kind === 'child' && cm.first === x) link = disp(x) + ' is ' + disp(c) + '’s first mother.';
+  else if (cm && cm.kind === 'child' && cm.second === x) link = disp(x) + ' is ' + disp(c) + '’s second mother.';
+  else if (xr.group === 'double' && cr.group === 'double') link = xr.day + '’s letter to ' + cr.day + '’s letter, the ' + xr.gate + ' to the ' + cr.gate + '.';
+  else if (xr.group === 'double' && cr.group === 'simple') link = xr.day + '’s letter reaches ' + cr.rulerDay + '’s planet through ' + cr.sign + '’s letter.';
+  else if (xr.group === 'simple' && cr.group === 'double') link = 'The gate opens from the letter of ' + xr.sign + ' to ' + cr.day + '’s double.';
+  else if (xr.group === 'simple' && cr.group === 'simple') link = 'The gate opens from the letter of ' + xr.sign + ' to the letter of ' + cr.sign + '.';
+  else if (xr.group === 'mother' && cr.group === 'double') link = 'The gate opens from ' + xr.element + ' to ' + cr.day + '’s double.';
+  else if (xr.group === 'mother' && cr.group === 'simple') link = 'The gate opens from ' + xr.element + ' to the letter of ' + cr.sign + '.';
+  else link = 'From ' + disp(x) + ', the road opens to ' + disp(c) + '.';
+  const next = cr.gates.filter((g) => g !== c && g !== x);
+  const gates = disp(c) + '’s own gates are ' + joinAnd(cr.gates.map(disp)) + '.';
+  if (!next.length) return 'The connection: ' + facts + ' ' + link + ' ' + gates;
+  return 'The connection: ' + facts + ' ' + link + ' ' + disp(c) + '’s own gates are ' + joinAnd(cr.gates.map(disp)) + ' — so from ' + disp(x) + ' the road can walk on ' + joinTo(next.map(gateGloss)) + '.';
+}
+
+// The "Through the gates" lines for one entry. A locked letter's
+// block names the letter itself only — no road is invented.
+function throughLines(rec) {
+  if (rec.name === 'Bet') {
+    return [
+      '<a href="' + base + 'heaven-gates/#gate-Bet">Beth — <span class="heb">בֵּית</span></a> — Bay-eet. Double. Gematria 2. Saturn, Sunday, face gate the right eye, foundation Life. Mother: Shin. The letter itself — the gate that stays home. From Beth, the road opens to Yod and to Tav.',
+      '<a href="' + base + 'heaven-gates/#gate-Yud">Yod — <span class="heb">יוּד</span></a> — Yod. Simple. Gematria 10. Virgo, Elul, 23 August – 22 September. Left kidney. Sense: sex. Ruled by Mercury — Friday. Element: earth. Own dimension. The connection: Beth is Sunday’s double, Saturn’s letter; Yod is the letter of Virgo, the sign Mercury rules. Sunday’s letter reaches Friday’s planet through Virgo’s letter. Yod’s own gates are Yod, Vav and Dalet — so from Beth the road can walk on to Vav (Taurus, left hand, hearing) and to Dalet (Mars, Tuesday, right ear, Wisdom).',
+      '<a href="' + base + 'heaven-gates/#gate-Tav">Tav — <span class="heb">תָּו</span></a> — Tahv. Double. Gematria 400. Moon, Saturday, face gate the mouth, foundation Dominion. Own dimension — Alef can be a secondary parent. The connection: Beth is Saturn, Sunday; Tav is the Moon, Saturday. The week’s first double opens to the week’s last double — Sunday’s letter to Saturday’s letter, the right eye to the mouth. Tav’s own gates are Tav and Vav.',
+    ];
+  }
+  const gates = rec.locked ? [rec.name] : [...new Set(rec.gates)];
+  return gates.map((g) => {
+    const gr = letterRecord(g);
+    const dim = gr.group === 'simple' ? 'Simple' : gr.group === 'double' ? 'Double' : 'Mother';
+    const head = '<a href="' + base + 'heaven-gates/#gate-' + g + '">' + disp(g) + ' — <span class="heb">' + gr.pointed + '</span></a> — ' + gr.translit + '. ' + dim + '. Gematria ' + gr.gematria + '. ' + correspondences(g) + ' ' + motherField(g);
+    if (g === rec.name) {
+      const others = gates.filter((o) => o !== g);
+      const road = others.length ? ' From ' + disp(rec.name) + ', the road opens ' + joinTo(others.map(disp)) + '.' : ' Its gates open nowhere else.';
+      return head + ' The letter itself — the gate that stays home.' + road;
+    }
+    return head + ' ' + connection(rec.name, g);
+  });
+}
 ---
 
 <BaseLayout title="Heaven Gates">
@@ -75,8 +195,9 @@ const SECTIONS = [
       } else if (rec.group === 'simple') {
         facts.push(['Sign', rec.sign], ['Hebrew month', rec.month], ['English dates', rec.dates], ['Weather', rec.weather], ['Sense', rec.sense], ['Organ', rec.organ], ['Ruled by', rec.planet + ' — ' + rec.rulerDay], ['Mother', rec.motherPillSm]);
       } else {
-        facts.push(['Element', rec.element], ['Place', rec.place], ['Signs', rec.signs.join(', ')]);
+        facts.push(['Element', rec.element], ['Place', rec.place], ['Year', rec.year]);
       }
+      const lines = throughLines(rec);
       return (
         <article class="gate-entry" data-class={group} data-locked={rec.locked ? 'true' : 'false'} id={'gate-' + rec.name}>
           <div class="gate-rail">
@@ -102,6 +223,14 @@ const SECTIONS = [
               {rec.locked && (
                 <p class="gate-locked-note">Locked — its own dimension. This letter's gates open nowhere else.</p>
               )}
+              <div class="gate-through">
+                <p class="gate-label">Through the gates — {lines.length}</p>
+                <ol class="gate-through-list">
+                  {lines.map((html) => (
+                    <li set:html={html} />
+                  ))}
+                </ol>
+              </div>
               <p class="gate-verse">Prayer — “{r.act}”</p>
             </div>
           </div>
@@ -120,11 +249,11 @@ const SECTIONS = [
     ))}
     <section class="gates-group" id="locked">
       <h2>Locked — 3</h2>
-      <p>Three letters are locked — each its own dimension: <a href="#gate-Vav">Vav <span class="heb">ו</span></a>, <a href="#gate-Mem">Mem <span class="heb">מ</span></a> and <a href="#gate-Nun">Nun <span class="heb">נ</span></a>.</p>
+      <p>Three letters are locked — each its own dimension: <a href="#gate-Vav">Vav — <span class="heb">וָו</span></a>, <a href="#gate-Mem">Mem — <span class="heb">מֵם</span></a> and <a href="#gate-Nun">Nun — <span class="heb">נוּן</span></a>.</p>
     </section>
   </section>
 
-  <p class="note"><strong>Sources.</strong> Letters and their correspondences follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. Mothers: chapter 3. Doubles, their planets, days, face gates and foundations: chapter 4, the week beginning on Sunday. Simples, their signs, senses and organs: chapter 5. The Hebrew months are the ones stated on the codex. The gates are drawn from the letters' full names as pointed on the prayer page. The locked letters — Vav, Mem and Nun, each its own dimension — are this page's own statement. The prayer verse is the letter's act in the prayer, Genesis 1. The English dates are the conventional calendar ranges of the signs. The weather is the usual daytime high for Mississauga, from the Toronto Pearson 1991–2020 climate normals (Environment and Climate Change Canada). The strongest days and rulers follow the Pokedox: a day is strongest when the Sun stands in the signs its planet rules. The mothers are the author's own definitions, set out on the Three Mothers page.</p>
+  <p class="note"><strong>Sources.</strong> Letters and their correspondences follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. Mothers: chapter 3. Doubles, their planets, days, face gates and foundations: chapter 4, the week beginning on Sunday. Simples, their signs, senses and organs: chapter 5. The Hebrew months are the ones stated on the codex. The gates are drawn from the letters' full names as pointed on the prayer page. The locked letters — Vav, Mem and Nun, each its own dimension — are this page's own statement. The prayer verse is the letter's act in the prayer, Genesis 1. The English dates are the conventional calendar ranges of the signs. The weather is the usual daytime high for Mississauga, from the Toronto Pearson 1991–2020 climate normals (Environment and Climate Change Canada). The strongest days and rulers follow the Pokedox: a day is strongest when the Sun stands in the signs its planet rules. The mothers are the author's own definitions, set out on the Three Mothers page. The “Through the gates” block draws each companion's correspondences from the same chapters named above.</p>
 
   <script>
     // Chip filter, same pattern as the prayer page: re-bind on every
@@ -281,6 +410,18 @@ const SECTIONS = [
     font-size: var(--t-sm);
     color: var(--dim);
     margin: var(--space-2) 0 0;
+  }
+  .gate-through {
+    margin-top: var(--space-4);
+  }
+  .gate-through-list {
+    margin: var(--space-2) 0 0;
+    padding-left: 1.25rem;
+  }
+  .gate-through-list li {
+    font-size: var(--t-base);
+    line-height: 1.6;
+    margin-bottom: var(--space-2);
   }
   .gate-verse {
     font-size: var(--t-base);
