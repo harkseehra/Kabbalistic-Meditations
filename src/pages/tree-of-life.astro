@@ -47,17 +47,20 @@ const SEFIROT = PRAYER_ROWS.filter((r) => r.cls.startsWith('Sefirah')).map((r) =
 // Hebrew comes from the prayer rows, the same source as the
 // diagram's sefirot, so the two never disagree.
 const BODY_MAP = [
-  { name: 'Chesed', body: 'right arm' },
-  { name: 'Gevurah', body: 'left arm' },
-  { name: 'Tiferet', body: 'torso' },
-  { name: 'Netzach', body: 'right thigh' },
-  { name: 'Hod', body: 'left thigh' },
-  { name: 'Yesod', body: 'culmination of the body, sign of the Holy Covenant' },
-  { name: 'Malkhut', body: 'mouth — Oral Torah' },
-  { name: 'Chakhmah', body: 'brain — inner thought' },
-  { name: 'Binah', body: 'heart — with her, the heart understands' },
-  { name: 'Keter', body: 'Crown of Kingship' },
+  { name: 'Chesed', part: 'right arm', body: 'right arm' },
+  { name: 'Gevurah', part: 'left arm', body: 'left arm' },
+  { name: 'Tiferet', part: 'torso', body: 'torso' },
+  { name: 'Netzach', part: 'right thigh', body: 'right thigh' },
+  { name: 'Hod', part: 'left thigh', body: 'left thigh' },
+  { name: 'Yesod', part: 'culmination', body: 'culmination of the body, sign of the Holy Covenant' },
+  { name: 'Malkhut', part: 'mouth', body: 'mouth — Oral Torah' },
+  { name: 'Chakhmah', part: 'brain', body: 'brain — inner thought' },
+  { name: 'Binah', part: 'heart', body: 'heart — with her, the heart understands' },
+  { name: 'Keter', part: 'Crown of Kingship', body: 'Crown of Kingship' },
 ];
+// The part named inside each sefirah's circle, on the diagram
+// itself; the table below the diagram gives the full wording.
+const BODY_PART = Object.fromEntries(BODY_MAP.map((b) => [b.name, b.part]));
 const BODY_ROWS = BODY_MAP.map((b) => ({
   ...b,
   pointed: SEFIROT.find((s) => s.name === b.name)?.pointed ?? '',
@@ -850,10 +853,11 @@ function mobileTreeSvg() {
       + `<circle cx="${n.x}" cy="${n.y}" r="${RADIUS}" class="tree-circle tree-circle-m" />`
       + (sf.colour ? `<circle cx="${n.x}" cy="${n.y}" r="${RADIUS - 2.625}" class="tree-tint tree-tint-${sf.colour}" />` : '')
       + `<circle cx="${n.x}" cy="${n.y}" r="${RADIUS - 18}" class="tree-circle-ring" />`
-      + `<text x="${n.x}" y="${n.y - 27}" class="tree-sefirah-name" text-anchor="middle">${sf.name}</text>`
-      + `<text x="${n.x}" y="${n.y + 48}" class="tree-sefirah-heb" text-anchor="middle">${sf.pointed}</text>`
-      + (sf.divine ? `<text x="${n.x}" y="${n.y + 111}" class="tree-sefirah-divine" text-anchor="middle">${sf.divine.name}</text>` : '')
-      + (sf.divine ? `<text x="${n.x}" y="${n.y + 144}" class="tree-sefirah-divine-heb" text-anchor="middle">${sf.divine.pointed}</text>` : '')
+      + `<text x="${n.x}" y="${n.y - 57}" class="tree-sefirah-name" text-anchor="middle">${sf.name}</text>`
+      + `<text x="${n.x}" y="${n.y + 15}" class="tree-sefirah-heb" text-anchor="middle">${sf.pointed}</text>`
+      + `<text x="${n.x}" y="${n.y + 57}" class="tree-sefirah-body" text-anchor="middle">${BODY_PART[sf.name]}</text>`
+      + (sf.divine ? `<text x="${n.x}" y="${n.y + 102}" class="tree-sefirah-divine" text-anchor="middle">${sf.divine.name}</text>` : '')
+      + (sf.divine ? `<text x="${n.x}" y="${n.y + 130}" class="tree-sefirah-divine-heb" text-anchor="middle">${sf.divine.pointed}</text>` : '')
       + `</g>`;
   }
   s += '</svg>';
@@ -1026,13 +1030,14 @@ function mobileTreeSvg() {
                 <circle cx={n.x} cy={n.y} r={RADIUS} class="tree-circle" />
                 {s.colour && <circle cx={n.x} cy={n.y} r={RADIUS - 2.625} class={'tree-tint tree-tint-' + s.colour} />}
                 <circle cx={n.x} cy={n.y} r={RADIUS - 18} class="tree-circle-ring" />
-                <text x={n.x} y={n.y - 27} class="tree-sefirah-name" text-anchor="middle">{s.name}</text>
-                <text x={n.x} y={n.y + 48} class="tree-sefirah-heb" text-anchor="middle">{s.pointed}</text>
+                <text x={n.x} y={n.y - 57} class="tree-sefirah-name" text-anchor="middle">{s.name}</text>
+                <text x={n.x} y={n.y + 15} class="tree-sefirah-heb" text-anchor="middle">{s.pointed}</text>
+                <text x={n.x} y={n.y + 57} class="tree-sefirah-body" text-anchor="middle">{BODY_PART[s.name]}</text>
                 {s.divine ? (
-                  <text x={n.x} y={n.y + 111} class="tree-sefirah-divine" text-anchor="middle">{s.divine.name}</text>
+                  <text x={n.x} y={n.y + 102} class="tree-sefirah-divine" text-anchor="middle">{s.divine.name}</text>
                 ) : null}
                 {s.divine ? (
-                  <text x={n.x} y={n.y + 144} class="tree-sefirah-divine-heb" text-anchor="middle">{s.divine.pointed}</text>
+                  <text x={n.x} y={n.y + 130} class="tree-sefirah-divine-heb" text-anchor="middle">{s.divine.pointed}</text>
                 ) : null}
               </g>
             );
@@ -2089,6 +2094,16 @@ function mobileTreeSvg() {
     font-size: 22px;
     fill: var(--hebrew-color);
   }
+  /* The body part named inside the circle, under the Hebrew —
+     Patach Eliyahu's body, on the sefirah itself. */
+  .tree-sefirah-body {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 38px;
+    fill: var(--ink);
+  }
+  .tree-sefirah[data-name="Chesed"] .tree-sefirah-body { fill: #1c1e26; }
+  .tree-sefirah[data-name="Malkhut"] .tree-sefirah-body { fill: #e3e6f0; }
   .tree-pillars {
     display: flex;
     justify-content: space-between;
