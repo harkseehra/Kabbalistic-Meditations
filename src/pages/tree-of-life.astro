@@ -19,12 +19,24 @@ const DIVINE = {
   Yesod: { name: 'Shaddai', pointed: 'שַׁדַּי' },
   Malkhut: { name: 'Adonai', pointed: 'אֲדֹנָי' },
 };
+// The four colours the Zohar 1:15a reading names — Chesed white,
+// Gevurah red, Tiferet green, and Shekhinah, Malkhut, black. The
+// other six sefirot carry no colour there, and none is given
+// here. The tint values themselves live with the Tree's theme
+// tokens in the style below.
+const COLOURS = {
+  Chesed: 'chesed',
+  Gevurah: 'gevurah',
+  Tiferet: 'tiferet',
+  Malkhut: 'malkhut',
+};
 const SEFIROT = PRAYER_ROWS.filter((r) => r.cls.startsWith('Sefirah')).map((r) => ({
   name: r.name,
   pointed: r.hebrew,
   order: parseInt(r.cls.split(' ')[1], 10),
   verse: r.act,
   divine: DIVINE[r.name] || null,
+  colour: COLOURS[r.name] || null,
 }));
 
 // The body of the sefirot, Patach Eliyahu (Tikkunei Zohar 17a) §16–18,
@@ -836,6 +848,7 @@ function mobileTreeSvg() {
     const n = MOBILE_NODES[sf.name];
     s += `<g class="tree-sefirah" data-dirs="${sefirahDirs(sf.name).join(' ')}" data-name="${sf.name}">`
       + `<circle cx="${n.x}" cy="${n.y}" r="${RADIUS}" class="tree-circle tree-circle-m" />`
+      + (sf.colour ? `<circle cx="${n.x}" cy="${n.y}" r="${RADIUS - 2.625}" class="tree-tint tree-tint-${sf.colour}" />` : '')
       + `<circle cx="${n.x}" cy="${n.y}" r="${RADIUS - 18}" class="tree-circle-ring" />`
       + `<text x="${n.x}" y="${n.y - 27}" class="tree-sefirah-name" text-anchor="middle">${sf.name}</text>`
       + `<text x="${n.x}" y="${n.y + 48}" class="tree-sefirah-heb" text-anchor="middle">${sf.pointed}</text>`
@@ -1011,6 +1024,7 @@ function mobileTreeSvg() {
             return (
               <g class="tree-sefirah" data-dirs={sefirahDirs(s.name).join(' ')} data-name={s.name}>
                 <circle cx={n.x} cy={n.y} r={RADIUS} class="tree-circle" />
+                {s.colour && <circle cx={n.x} cy={n.y} r={RADIUS - 2.625} class={'tree-tint tree-tint-' + s.colour} />}
                 <circle cx={n.x} cy={n.y} r={RADIUS - 18} class="tree-circle-ring" />
                 <text x={n.x} y={n.y - 27} class="tree-sefirah-name" text-anchor="middle">{s.name}</text>
                 <text x={n.x} y={n.y + 48} class="tree-sefirah-heb" text-anchor="middle">{s.pointed}</text>
@@ -1059,7 +1073,7 @@ function mobileTreeSvg() {
       <p class="tree-body-note">“Of You, there is no imagining, and there is no likeness” (Patach Eliyahu §21).</p>
     </section>
 
-    <p class="note"><strong>Sources.</strong> The path letters follow the Tree of Life diagram as drawn — which letter joins which two sefirot is read off the diagram itself. Letters and their correspondences follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. Mothers, their elements and places: chapter 3. Doubles, their planets, days and face gates: chapter 4, the week beginning on Sunday. Simples, their signs, senses and organs: chapter 5. The Hebrew months are the ones stated on the codex. The divine names of the sefirot follow the researched day→sefirah→name map (Sha'arei Orah); Keter, Chakhmah and Binah carry none there, and none is given here. The body of the sefirot follows Patach Eliyahu, Tikkunei Zohar 17a. The Hebrew on this page is set in the Torah's scribal hand — Stam Ashkenaz CLM for the letters, Taamey Frank CLM for the pointed names (Culmus, GPL v2 with the font-embedding exception).</p>
+    <p class="note"><strong>Sources.</strong> The path letters follow the Tree of Life diagram as drawn — which letter joins which two sefirot is read off the diagram itself. Letters and their correspondences follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. Mothers, their elements and places: chapter 3. Doubles, their planets, days and face gates: chapter 4, the week beginning on Sunday. Simples, their signs, senses and organs: chapter 5. The Hebrew months are the ones stated on the codex. The divine names of the sefirot follow the researched day→sefirah→name map (Sha'arei Orah); Keter, Chakhmah and Binah carry none there, and none is given here. The body of the sefirot follows Patach Eliyahu, Tikkunei Zohar 17a. The colours — Chesed חֶסֶד white, Gevurah גְּבוּרָה red, Tiferet תִּפְאֶרֶת green, Malkhut מַלְכוּת black — follow the reading of Zohar 1:15a; the other sefirot carry no colour there, and none is given here. The Hebrew on this page is set in the Torah's scribal hand — Stam Ashkenaz CLM for the letters, Taamey Frank CLM for the pointed names (Culmus, GPL v2 with the font-embedding exception).</p>
 
     <script id="tree-today-data" type="application/json" set:html={JSON.stringify(TODAY_DATA)}></script>
     <script>
@@ -1837,6 +1851,18 @@ function mobileTreeSvg() {
     --tree-grad-mid: #f7f5f0;
     --tree-grad-edge: #e8e4d8;
     --tree-shadow: rgba(28, 30, 38, 0.25);
+    /* The Zohar 1:15a colours, as tints over the orb shading.
+       White and black hold at the same strength in both themes;
+       red and green sit lighter by day so the day's dark
+       lettering stays legible on them. The divine name on the
+       red and green orbs takes a deep shade of its own colour
+       by day — the day's green accent would not read on rose. */
+    --tree-tint-chesed: rgba(255, 255, 255, 0.9);
+    --tree-tint-gevurah: rgba(185, 28, 28, 0.5);
+    --tree-tint-tiferet: rgba(21, 128, 61, 0.52);
+    --tree-tint-malkhut: rgba(0, 0, 0, 0.87);
+    --tree-gevurah-divine: #7f1d1d;
+    --tree-tiferet-divine: #14532d;
   }
   [data-theme="night"] {
     --tree-path-diag: #9ed48a;
@@ -1846,6 +1872,12 @@ function mobileTreeSvg() {
     --tree-grad-mid: #1e2748;
     --tree-grad-edge: #131a36;
     --tree-shadow: rgba(0, 0, 0, 0.55);
+    --tree-tint-chesed: rgba(255, 255, 255, 0.9);
+    --tree-tint-gevurah: rgba(185, 28, 28, 0.55);
+    --tree-tint-tiferet: rgba(21, 128, 61, 0.55);
+    --tree-tint-malkhut: rgba(0, 0, 0, 0.87);
+    --tree-gevurah-divine: #8aa5ff;
+    --tree-tiferet-divine: #8aa5ff;
   }
   /* The sefirah shading — a soft radial highlight, not flat grey. */
   .grad-stop-hi { stop-color: var(--tree-grad-hi); }
@@ -2003,6 +2035,38 @@ function mobileTreeSvg() {
   .tree-circle-daat {
     stroke-dasharray: 13.5 10.5;
   }
+  /* The four colours, laid as a tint over the orb shading and
+     inside the circle's stroke (the tint circle's radius stops
+     at the stroke's inner edge), so the shading still reads
+     through and the outline keeps its full weight. The tint
+     dims with its sefirah group in every focus view, as the
+     fill beneath it does. */
+  .tree-tint { pointer-events: none; }
+  .tree-tint-chesed { fill: var(--tree-tint-chesed); }
+  .tree-tint-gevurah { fill: var(--tree-tint-gevurah); }
+  .tree-tint-tiferet { fill: var(--tree-tint-tiferet); }
+  .tree-tint-malkhut { fill: var(--tree-tint-malkhut); }
+  /* Chesed's fine outline, so the white orb does not vanish
+     into the warm-white page; Malkhut's light edge, so the
+     black orb does not vanish into the night. */
+  .tree-sefirah[data-name="Chesed"] .tree-circle { stroke: #9a917c; }
+  .tree-sefirah[data-name="Malkhut"] .tree-circle { stroke: #d8d2c4; }
+  .tree-sefirah[data-name="Chesed"] .tree-circle-ring { stroke: #4a4d59; }
+  .tree-sefirah[data-name="Malkhut"] .tree-circle-ring { stroke: #aeb8d6; }
+  /* White and black hold in both themes, so their lettering is
+     fixed with them — dark on Chesed, light on Malkhut — rather
+     than following the theme into illegibility. Red and green
+     keep the theme's lettering, save the divine name. */
+  .tree-sefirah[data-name="Chesed"] .tree-sefirah-name { fill: #1c1e26; }
+  .tree-sefirah[data-name="Chesed"] .tree-sefirah-heb,
+  .tree-sefirah[data-name="Chesed"] .tree-sefirah-divine-heb { fill: #191970; }
+  .tree-sefirah[data-name="Chesed"] .tree-sefirah-divine { fill: #1e6b41; }
+  .tree-sefirah[data-name="Malkhut"] .tree-sefirah-name { fill: #e3e6f0; }
+  .tree-sefirah[data-name="Malkhut"] .tree-sefirah-heb,
+  .tree-sefirah[data-name="Malkhut"] .tree-sefirah-divine-heb { fill: #f5f7ff; }
+  .tree-sefirah[data-name="Malkhut"] .tree-sefirah-divine { fill: #8aa5ff; }
+  .tree-sefirah[data-name="Gevurah"] .tree-sefirah-divine { fill: var(--tree-gevurah-divine); }
+  .tree-sefirah[data-name="Tiferet"] .tree-sefirah-divine { fill: var(--tree-tiferet-divine); }
   .tree-sefirah-name {
     font-family: var(--font-serif);
     font-size: 60px;
