@@ -202,7 +202,9 @@ function motherHtml(name) {
     font-size: var(--t-lg);
     margin-bottom: var(--space-2);
   }
-  .chains-heb {
+  /* Global: the Hebrew chain line is injected with set:html, so
+     scoped styles would not reach it. */
+  :global(.chains-heb) {
     display: block;
     direction: rtl;
     text-align: right;
