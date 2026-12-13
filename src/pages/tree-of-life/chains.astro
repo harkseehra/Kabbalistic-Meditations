@@ -1,0 +1,213 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LETTERS, DOUBLES } from '../../lib/transits.js';
+import { FOUNDATIONS, MONTHS, englishDates, pointedOf } from '../../lib/letters.js';
+import { DISPLAY, HIS_MOTHERS } from '../../lib/mothers.js';
+import { CHAINS, CHAIN_GROUPS, CHAIN_CATEGORIES } from '../../lib/chains.js';
+
+const BASE = import.meta.env.BASE_URL;
+
+// A letter named with its pointed Hebrew beside it, British
+// spelling — the site's hard rule, everywhere a letter is named.
+const named = (l) => `${DISPLAY[l]} <span class="heb">${pointedOf(l)}</span>`;
+
+// A chain in order, each letter named with its pointed Hebrew;
+// the loop and its doors carry the ellipsis, because they keep
+// running.
+const chainHtml = (l) => {
+  const c = CHAINS[l];
+  return c.seq.map(named).join(' → ') + (c.running ? ' …' : '');
+};
+
+// What each kind of chain is, in the author's own terms.
+const KIND_LINE = {
+  loop: 'Alef and Pe end in each other. Aleph ends with Ph, and Ph ends with Aleph — continuous by exchange, meditated endlessly: aleph, pe, aleph, pe.',
+  door: 'These walk into the Alef–Pe loop and stay there. The door is theirs; the running is the loop’s.',
+  enhancifier: 'Vav, Mem and Nun are enhancifiers — their own final forms of the alphabet. Each name ends in itself, so the chain rests in itself: continuous by resting, not by exchange.',
+  vav: 'These bounce through Tav, the mouth, into Vav, hearing — speaking, then hearing. The Tav–Vav rule, two fundamentals.',
+  nun: 'These bounce into Nun, the enhancifier — movement, spleen, relaxation — and rest there.',
+};
+
+// The seven doubles, Sunday to Saturday, with the author's
+// readings. The paired foundations are the ones he stated; where
+// he stated no pair, the foundation stands alone. His readings
+// are his own synthesis, labelled as his — not Sefer Yetzirah
+// teaching. Day, planet, gate and foundation are the text's
+// (Sefer Yetzirah chapter 4, Sefaria).
+const DOUBLE_READINGS = {
+  Bet: {
+    pair: 'Life and Death',
+    reading: 'Life and Death comes from speaking and hearing. Again, it is a double.',
+  },
+  Gimel: {
+    pair: 'Peace and War',
+    reading: 'Peace and War is associated with our work — kaar, کار, what we do — our wisdom and folly, and obviously speaking and hearing. Gimel, Jupiter of Knowledge: knowledge comes from work, from wisdom, and from listening and hearing.',
+  },
+  Dalet: {
+    pair: 'Wisdom and Folly',
+    reading: 'Wisdom and Folly is associated with speaking and hearing: wisdom comes from listening and speaking.',
+  },
+  Kaf: {
+    pair: 'Wealth and Poverty',
+    reading: 'Wealth and Poverty comes from Beauty and Ugliness — clearly wealth and poverty are related to beauty and ugliness, which comes under divine command. Wealth comes from the beauty of Pe, and the beauty of Pe comes from the Divine.',
+  },
+  Peh: {
+    pair: 'Beauty and Ugliness',
+    reading: 'Beauty and Ugliness comes from the Divine — Pe, Alef, Pe, Alef. Beauty comes with the Divine, and it is continuous.',
+  },
+  Resh: {
+    pair: 'Fertility — potency',
+    reading: 'Potency comes from Shin, the mother situated between Binah and Chakhmah; and Binah and Chakhmah come from Nun — movement, spleen, relaxation. Speech comes from discussion and relaxation.',
+  },
+  Tav: {
+    pair: 'Dominion',
+    reading: 'Tav is the mouth, the Moon, Shabbat. Speaking comes from listening — listening and speaking to yourself, to the inner you. Mind.',
+  },
+};
+
+// The mother line for a simple, from the author's own mothers
+// definitions: the mother named with her pointed Hebrew where one
+// is defined, and the standing stated where none is.
+function motherHtml(name) {
+  const m = HIS_MOTHERS[name];
+  if (!m) return '';
+  if (m.kind === 'child') {
+    return 'Mother ' + named(m.first) + (m.special ? ' — special character' : '');
+  }
+  if (m.kind === 'own') return 'Own dimension' + (m.special ? ' — special character' : '');
+  if (m.kind === 'special') return 'Special character';
+  if (m.kind === 'mother') return 'Mother';
+  return 'No mother defined yet';
+}
+---
+
+<BaseLayout title="The Chains of the Letters">
+  <div class="chains-page">
+    <h1>The Chains of the Letters</h1>
+
+    <p>We are making continuations in the alphabet. A letter becomes the entity: its full name is spelled out, and the letter its name ends with continues the chain — letter handing over to letter, bouncing through the alphabet into its final form. Alef <span class="heb">אָלֶף</span> ends with Pe <span class="heb">פֵּא</span>; Pe <span class="heb">פֵּא</span> is Pe–Alef, and ends with Alef <span class="heb">אָלֶף</span>. So Aleph ends with Ph, and Ph ends with Aleph. That is the chain alphabet.</p>
+
+    <p>Aleph is a continuous letter — it keeps running, so it can be meditated endlessly: aleph, pe, aleph, pe. <strong>Alef–Pe is supreme, first in the alphabet, No. 1 in the chain, continuous.</strong> Below it stand the seven doubles by their planets, then the twelve simples by their months — each chain read as a rule: what the letter is, and what it comes from.</p>
+
+    <p>These chains, and the readings of them, are the author's own initiation — his synthesis, worked out over Shabbat, 12 December 2026 — not the text of Sefer Yetzirah. The correspondences they rest on — planets, days, gates and foundations of the doubles; signs, months, organs and senses of the simples — are Sefer Yetzirah's, chapters 4 and 5, on Sefaria. On the <a href={`${BASE}tree-of-life/`}>Tree of Life</a> itself, the Chains view lights any letter's chain on the diagram.</p>
+
+    <nav class="jump-row" aria-label="Jump to sections">
+      <a href="#kinds">The five kinds</a>
+      <a href="#doubles">The seven doubles</a>
+      <a href="#simples">The twelve simples</a>
+    </nav>
+
+    <h2 id="kinds">The five kinds of chain</h2>
+
+    {CHAIN_GROUPS.map((g) => (
+      <section class="chains-kind">
+        <h3>{g.label}</h3>
+        <p>{KIND_LINE[g.kind]}</p>
+        <ul class="chains-list">
+          {g.letters.map((l) => (
+            <li set:html={chainHtml(l)} />
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <h2 id="doubles">The seven doubles — the hierarchy</h2>
+
+    <p>Then we go by planets. Running through the doubles, one rule repeats: <strong>Tav–Vav</strong> — first Tav <span class="heb">תָּו</span>, the mouth, then Vav <span class="heb">וָו</span>, the left hand, hearing. Speaking and hearing, two fundamentals. Each double below carries its day, planet, gate and foundation from the text, its chain, and the author's reading of it.</p>
+
+    {DOUBLES.map((d) => (
+      <section class="chains-double">
+        <h3 set:html={`${named(d.name)} — ${d.day}, ${d.planet}`} />
+        <p class="chains-facts">
+          Gate: the {d.gate} · Foundation: {DOUBLE_READINGS[d.name].pair} · {CHAIN_CATEGORIES[CHAINS[d.name].kind]}
+        </p>
+        <p class="chains-chain" set:html={chainHtml(d.name)} />
+        <p><em>The author's reading:</em> {DOUBLE_READINGS[d.name].reading}</p>
+      </section>
+    ))}
+
+    <h2 id="simples">The twelve simples — month order</h2>
+
+    <p>The twelve simples in month order, Nisan first: sign, Hebrew month with its English dates, organ, sense, element and ruler from the text; the mother where one is defined in the author's mothers system; and the chain each one bounces through.</p>
+
+    <div class="chains-table-wrap">
+      <table class="chains-table">
+        <thead>
+          <tr>
+            <th scope="col">Letter</th>
+            <th scope="col">Sign</th>
+            <th scope="col">Month</th>
+            <th scope="col">Organ</th>
+            <th scope="col">Sense</th>
+            <th scope="col">Element</th>
+            <th scope="col">Ruler</th>
+            <th scope="col">Mother</th>
+            <th scope="col">Chain</th>
+          </tr>
+        </thead>
+        <tbody>
+          {LETTERS.map((l) => (
+            <tr>
+              <td set:html={named(l.name)} />
+              <td>{l.sign}</td>
+              <td>{MONTHS[l.sign]} — {englishDates(l.sign)}</td>
+              <td>{l.organ}</td>
+              <td>{l.sense}</td>
+              <td>{l.element}</td>
+              <td>{l.planet}</td>
+              <td set:html={motherHtml(l.name)} />
+              <td set:html={chainHtml(l.name)} />
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <p><em>The author's reading — Tzaddi <span class="heb">צָדִי</span>:</em> Tzaddi → Yod → Daleth → Tav → Vav, in order of importance and order: <strong>sex</strong> — <strong>wisdom and folly</strong> — <strong>hearing</strong>. Contemplation itself, Tzaddi's own sense, standing on those three. The other simples' readings are still being worked.</p>
+
+    <p class="note"><strong>Sources.</strong> The continuation chains, the five kinds, the enhancifiers, the Tav–Vav rule, the hierarchy and every reading on this page are the author's own initiation, not Sefer Yetzirah teaching. The full-name spellings the chains bounce through are the site's own gates spellings. Doubles — planets, days, face gates, foundations: Sefer Yetzirah chapter 4, Warsaw 1884 Hebrew on Sefaria, Community Translation, the week beginning on Sunday. Simples — signs, senses, organs: chapter 5; the Hebrew months are the ones stated on the codex; element and ruler are standard astrology, as stated elsewhere on the site. The mothers named beside the simples are the author's own definitions. Shin <span class="heb">שִׁין</span> between Binah <span class="heb">בִּינָה</span> and Chakhmah <span class="heb">חָכְמָה</span> is the path as drawn on the Tree.</p>
+  </div>
+</BaseLayout>
+
+<style>
+  /* The chains document — the site's own tokens, document form:
+     sections, lists and one table, nothing the diagram does. */
+  .chains-kind, .chains-double {
+    margin-bottom: var(--space-5);
+  }
+  .chains-kind h3, .chains-double h3 {
+    margin-bottom: var(--space-2);
+  }
+  .chains-list {
+    list-style: none;
+    padding-left: 0;
+  }
+  .chains-list li {
+    padding: var(--space-1) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .chains-facts {
+    font-family: var(--font-sans);
+    font-size: var(--t-sm);
+    color: var(--ink-dim);
+    margin-bottom: var(--space-2);
+  }
+  .chains-chain {
+    font-size: var(--t-lg);
+    margin-bottom: var(--space-2);
+  }
+  .chains-table-wrap {
+    overflow-x: auto;
+    margin-bottom: var(--space-4);
+  }
+  .chains-table {
+    border-collapse: collapse;
+    min-width: 56rem;
+  }
+  .chains-table th, .chains-table td {
+    text-align: left;
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+</style>
