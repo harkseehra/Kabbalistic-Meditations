@@ -16,7 +16,13 @@ const named = (l) => `${DISPLAY[l]} <span class="heb">${pointedOf(l)}</span>`;
 // running.
 const chainHtml = (l) => {
   const c = CHAINS[l];
-  return c.seq.map(named).join(' → ') + (c.running ? ' …' : '');
+  // English chain left to right; beneath it the Hebrew chain on
+  // its own line, right to left as Hebrew is written — first
+  // letter on the right, flowing left, arrows pointing left.
+  const heb = '<span class="chains-heb" dir="rtl" lang="he">'
+    + c.seq.map((x) => pointedOf(x)).join(' \u2190 ')
+    + (c.running ? ' \u2026' : '') + '</span>';
+  return c.seq.map(named).join(' → ') + (c.running ? ' …' : '') + heb;
 };
 
 // What each kind of chain is, in the author's own terms.
@@ -195,6 +201,15 @@ function motherHtml(name) {
   .chains-chain {
     font-size: var(--t-lg);
     margin-bottom: var(--space-2);
+  }
+  .chains-heb {
+    display: block;
+    direction: rtl;
+    text-align: right;
+    margin-top: 0.3rem;
+    font-family: var(--font-hebrew);
+    color: var(--hebrew-color);
+    letter-spacing: 0;
   }
   .chains-table-wrap {
     overflow-x: auto;

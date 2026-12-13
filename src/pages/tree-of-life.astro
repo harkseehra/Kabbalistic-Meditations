@@ -1472,10 +1472,26 @@ function mobileTreeSvg() {
           const text = el.startsWith('S:') ? sefirahName(el.slice(2)) : pointedName(el);
           return faded.has(el) ? '<span class="tree-chain-fade">' + text + '</span>' : text;
         }
+        // The Hebrew chain on its own line, right to left as
+        // Hebrew is written: the first letter on the right,
+        // flowing left, arrows pointing left. The English chain
+        // above it stays left to right. Bridges stay faded here
+        // too, as in the English line.
+        function hebrewChainHtml(seq, faded, running) {
+          const part = (el) => {
+            const heb = el.startsWith('S:')
+              ? (el.slice(2) === 'Daat' ? 'דַּעַת' : data.sefPointed[el.slice(2)])
+              : data.pointed[el];
+            return faded && faded.has(el) ? '<span class="tree-chain-fade">' + heb + '</span>' : heb;
+          };
+          return '<span class="tree-heb-chain" dir="rtl" lang="he">'
+            + seq.map(part).join(' \u2190 ') + (running ? ' \u2026' : '') + '</span>';
+        }
         function allGatesNoteHtml(srcs) {
           return srcs.map((src) => {
             const ch = ALLGATES_CHAINS[src];
-            if (!ch) return 'The gates of ' + pointedName(src) + ' — ' + data.gates[src].map(pointedName).join(', ');
+            if (!ch) return 'The gates of ' + pointedName(src) + ' — ' + data.gates[src].map(pointedName).join(', ')
+              + hebrewChainHtml(data.gates[src]);
             const faded = new Set(ch.faded);
             const routeHtml = (seq) => seq.map((el) => chainElHtml(el, faded)).join(' → ');
             if (ch.routes) {
@@ -1483,9 +1499,11 @@ function mobileTreeSvg() {
               // the middle pillar, and the left side. Together
               // they make a closed loop.
               return 'The chain of ' + pointedName(src) + ' — straight: ' + routeHtml(ch.routes[0])
-                + ' · left side: ' + routeHtml(ch.routes[1]);
+                + ' · left side: ' + routeHtml(ch.routes[1])
+                + hebrewChainHtml(ch.routes[0], faded) + hebrewChainHtml(ch.routes[1], faded);
             }
-            return 'The chain of ' + pointedName(src) + ' — ' + routeHtml(ch.seq);
+            return 'The chain of ' + pointedName(src) + ' — ' + routeHtml(ch.seq)
+              + hebrewChainHtml(ch.seq, faded);
           }).join(' · ');
         }
         // All Gates: one letter, or two at once, picked from the
@@ -1607,7 +1625,7 @@ function mobileTreeSvg() {
           else if (c.kind === 'enhancifier') text += ' Its name ends in itself, so the chain rests in its own final form.';
           else if (c.kind === 'vav') text += ' Through Tav ' + data.pointed.Tav + ', the mouth — speaking — then Vav ' + data.pointed.Vav + ', hearing: the Tav–Vav rule.';
           else if (c.kind === 'nun') text += ' It bounces into Nun ' + data.pointed.Nun + ', the enhancifier, and rests there.';
-          return text;
+          return text + hebrewChainHtml(c.seq, null, c.running);
         }
         function applyChains() {
           if (!chainsLetter) {
@@ -1637,7 +1655,7 @@ function mobileTreeSvg() {
             });
           });
           if (chainsNote) {
-            chainsNote.textContent = chainsNoteText(chainsLetter);
+            chainsNote.innerHTML = chainsNoteText(chainsLetter);
             chainsNote.hidden = false;
           }
           chainsPickButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.letter === chainsLetter)));
@@ -2453,6 +2471,17 @@ function mobileTreeSvg() {
   }
   .tree-birth-opt-letters { font-weight: 400; opacity: 0.85; }
   .tree-birth-heb { font-family: var(--font-hebrew); }
+  /* The Hebrew chain line: right to left, first letter on the
+     right, in the Hebrew face. */
+  .tree-heb-chain {
+    display: block;
+    direction: rtl;
+    text-align: right;
+    margin-top: 0.35rem;
+    font-family: var(--font-hebrew);
+    font-size: 1.15em;
+    letter-spacing: 0;
+  }
   @media (max-width: 1023px) {
     .tree-birth-grid { grid-template-columns: 1fr 1fr; }
   }
