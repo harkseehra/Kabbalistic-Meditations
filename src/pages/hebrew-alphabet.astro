@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { GATES, GLYPHS, pointedOf } from '../lib/letters.js';
+import { GATES, GLYPHS, pointedOf, letterRecord } from '../lib/letters.js';
 import { DISPLAY } from '../lib/mothers.js';
 
 // The foundation only: the twenty-two letters in order, each
@@ -16,12 +16,28 @@ const ORDER = [
 const glyphOf = Object.fromEntries(
   Object.entries(GLYPHS).map(([glyph, name]) => [name, glyph]),
 );
+// The compact connections (14 December 2026): each gate letter
+// with only its defining titles — a mother her element, a simple
+// its organ and month, a double its day and foundation. Nothing
+// more. All values from letterRecord, the site's one source.
+function gateTitles(name) {
+  const rec = letterRecord(name);
+  if (rec.group === 'mother') return [rec.element];
+  if (rec.group === 'simple') return [rec.organ, rec.month];
+  const day = rec.day === 'Saturday' ? 'Shabbat' : rec.day;
+  return [day, rec.foundation];
+}
 const letters = ORDER.map((name) => ({
   name,
   display: DISPLAY[name],
   glyph: glyphOf[name],
   pointed: pointedOf(name),
   spelling: GATES[name],
+  gates: GATES[name].map((g) => ({
+    display: DISPLAY[g],
+    pointed: pointedOf(g),
+    titles: gateTitles(g).join(' · '),
+  })),
 }));
 ---
 
@@ -42,6 +58,11 @@ const letters = ORDER.map((name) => ({
           <p class="alphabet-heb" dir="rtl" lang="he">
             {l.spelling.map((s) => pointedOf(s)).join(' ← ')}
           </p>
+          <ul class="alphabet-gates">
+            {l.gates.map((g) => (
+              <li>{g.display} <span class="heb" lang="he">{g.pointed}</span> — {g.titles}</li>
+            ))}
+          </ul>
         </section>
       ))}
     </div>
@@ -89,6 +110,23 @@ const letters = ORDER.map((name) => ({
     font-family: var(--font-hebrew);
     color: var(--hebrew-color);
     margin: var(--space-1) 0 0;
+  }
+  /* The compact connections: one small line per gate letter,
+     titles only, left-aligned so the eye runs down them. */
+  .alphabet-gates {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: var(--space-2) 0 0;
+    border-top: 1px solid var(--rule);
+    text-align: left;
+    font-family: var(--font-sans);
+    font-size: var(--t-sm);
+    color: var(--ink-dim);
+    overflow-wrap: break-word;
+  }
+  .alphabet-gates li {
+    margin: var(--space-1) 0;
+    min-width: 0;
   }
   @media (max-width: 480px) {
     .alphabet-grid {

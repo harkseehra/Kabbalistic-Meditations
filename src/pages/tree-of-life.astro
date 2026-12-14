@@ -1329,7 +1329,7 @@ function mobileTreeSvg() {
         // letters change daily, so no stylesheet rule can name
         // them. Same 0.15 as a direction focus.
         function clearDayDim() {
-          svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim, .tree-gates-dim, .tree-allgates-dim, .tree-allgates-fade, .tree-allgates-line, .tree-chains-dim, .tree-chains-line, .tree-prophets-dim, .tree-prophets-line, .tree-birth-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim', 'tree-allgates-dim', 'tree-allgates-fade', 'tree-allgates-line', 'tree-chains-dim', 'tree-chains-line', 'tree-prophets-dim', 'tree-prophets-line', 'tree-birth-dim')));
+          svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim, .tree-gates-dim, .tree-allgates-dim, .tree-allgates-fade, .tree-allgates-line, .tree-chains-dim, .tree-chains-line, .tree-prophets-dim, .tree-prophets-line, .tree-prophets-route, .tree-prophets-route-line, .tree-birth-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim', 'tree-allgates-dim', 'tree-allgates-fade', 'tree-allgates-line', 'tree-chains-dim', 'tree-chains-line', 'tree-prophets-dim', 'tree-prophets-line', 'tree-prophets-route', 'tree-prophets-route-line', 'tree-birth-dim')));
         }
         function applyToday() {
           const pair = computeToday();
@@ -1728,31 +1728,53 @@ function mobileTreeSvg() {
           const title = entry.hebrewName !== entry.name
             ? entry.name + ' — ' + entry.hebrewName + ' ' + entry.pointed
             : entry.name + ' ' + entry.pointed;
-          return 'Gates of the Prophets — ' + title + ': ' + named + '.'
+          let html = 'Gates of the Prophets — ' + title + ': ' + named + '.'
             + hebrewChainHtml(entry.gates);
+          if (entry.routes) {
+            // Adam only, for now: both routes from Keter to the
+            // last gate, named in one compact line, each route's
+            // Hebrew sequence on its own line beneath, right to
+            // left.
+            const last = entry.gates[entry.gates.length - 1];
+            const routeNamed = (r) => r.via + ' ' + data.sefPointed[r.via] + ': '
+              + r.letters.map((l) => data.display[l] + ' ' + data.pointed[l]).join(' \u2192 ');
+            html += ' Routes to ' + data.display[last] + ' ' + data.pointed[last] + ' — '
+              + entry.routes.map(routeNamed).join(' \u00b7 ') + '.'
+              + entry.routes.map((r) => hebrewChainHtml([...r.letters, last])).join('');
+          }
+          return html;
         }
         function applyProphets() {
           if (!prophetPick) {
-            svgs.forEach((svg) => svg.querySelectorAll('.tree-prophets-dim, .tree-prophets-line').forEach((el) => el.classList.remove('tree-prophets-dim', 'tree-prophets-line')));
+            svgs.forEach((svg) => svg.querySelectorAll('.tree-prophets-dim, .tree-prophets-line, .tree-prophets-route, .tree-prophets-route-line').forEach((el) => el.classList.remove('tree-prophets-dim', 'tree-prophets-line', 'tree-prophets-route', 'tree-prophets-route-line')));
             if (prophetsNote) prophetsNote.hidden = true;
             prophetsPickButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
             return;
           }
           const entry = prophetEntry(prophetPick);
           const letters = new Set(entry.gates);
+          // Adam only, for now: the connecting routes light with
+          // the gates, both at the same time — the route letters
+          // at medium strength, their lines strong, so the gates
+          // themselves stay the strongest thing on the Tree.
+          // Every other name has no routes and behaves as before.
+          const routeLetters = new Set((entry.routes || []).flatMap((r) => r.letters));
+          const lit = new Set([...letters, ...routeLetters]);
           const sefs = new Set();
-          for (const l of letters) {
+          for (const l of lit) {
             const p = data.paths[l];
             sefs.add(p.from);
             sefs.add(p.to);
           }
           svgs.forEach((svg) => {
             svg.querySelectorAll('.tree-card, .tree-letter').forEach((el) => {
-              el.classList.toggle('tree-prophets-dim', !letters.has(el.dataset.letter));
+              el.classList.toggle('tree-prophets-dim', !lit.has(el.dataset.letter));
+              el.classList.toggle('tree-prophets-route', routeLetters.has(el.dataset.letter) && !letters.has(el.dataset.letter));
             });
             svg.querySelectorAll('.tree-line').forEach((el) => {
-              el.classList.toggle('tree-prophets-dim', !letters.has(el.dataset.letter));
+              el.classList.toggle('tree-prophets-dim', !lit.has(el.dataset.letter));
               el.classList.toggle('tree-prophets-line', letters.has(el.dataset.letter));
+              el.classList.toggle('tree-prophets-route-line', routeLetters.has(el.dataset.letter) && !letters.has(el.dataset.letter));
             });
             svg.querySelectorAll('.tree-sefirah').forEach((el) => {
               el.classList.toggle('tree-prophets-dim', !sefs.has(el.dataset.name));
@@ -2667,6 +2689,19 @@ function mobileTreeSvg() {
   .tree-svg .tree-line.tree-allgates-line, .tree-svg .tree-line.tree-chains-line, .tree-svg .tree-line.tree-prophets-line {
     opacity: 1;
     stroke-width: 30;
+  }
+  /* Adam's routes in the Gates of the Prophets view: the route
+     letters at medium strength (0.65 — clearly lit, plainly
+     below the gates at full strength, well above the 0.15 dim),
+     their lines strong at full opacity but a touch lighter than
+     a gate's line (26 against 30), so both routes read at once
+     and the gates stay strongest. */
+  .tree-svg .tree-prophets-route {
+    opacity: 0.65;
+  }
+  .tree-svg .tree-line.tree-prophets-route-line {
+    opacity: 1;
+    stroke-width: 26;
   }
   .tree-chain-fade {
     opacity: 0.6;

@@ -12,7 +12,20 @@
 // British spellings (Beth, Daleth, Cheth, Yod, Pe, Qoph).
 
 export const PROPHET_GATES = [
-  { id: 'adam', name: 'Adam', hebrewName: 'Adam', pointed: 'אָדָם', gates: ['Alef', 'Dalet', 'Mem'] },
+  // Adam alone carries routes, as the author directed
+  // (14 December 2026, one at a time): Alef joins Gevurah and
+  // Chesed, Daleth rises to Keter, and from Keter two ways reach
+  // Mem, shown both at the same time — the Binah route Vav,
+  // Gimel, Pe to Hod, and the Chakhmah route He, Beth, Kaph to
+  // Netzach, Mem joining Hod and Netzach. No other name has
+  // routes until the author works on it.
+  {
+    id: 'adam', name: 'Adam', hebrewName: 'Adam', pointed: 'אָדָם', gates: ['Alef', 'Dalet', 'Mem'],
+    routes: [
+      { via: 'Binah', letters: ['Vav', 'Gimel', 'Peh'] },
+      { via: 'Chakhmah', letters: ['He', 'Bet', 'Kaf'] },
+    ],
+  },
   { id: 'eve', name: 'Eve', hebrewName: 'Chavah', pointed: 'חַוָּה', gates: ['Chet', 'Vav', 'He'] },
   { id: 'abraham', name: 'Abraham', hebrewName: 'Avraham', pointed: 'אַבְרָהָם', gates: ['Alef', 'Bet', 'Resh', 'He', 'Mem'] },
   { id: 'sarah', name: 'Sarah', hebrewName: 'Sarah', pointed: 'שָׂרָה', gates: ['Shin', 'Resh', 'He'] },
