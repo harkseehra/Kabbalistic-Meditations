@@ -5,6 +5,7 @@ import { LETTERS } from '../lib/transits.js';
 import { letterRecord, letterFromGlyph, gatesOf, GATES } from '../lib/letters.js';
 import { DISPLAY, canonicalName } from '../lib/mothers.js';
 import { CHAINS, CHAIN_CATEGORIES } from '../lib/chains.js';
+import { PROPHET_GATES, DIVINE_NAME_GATES } from '../lib/prophets.js';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -408,6 +409,16 @@ const ALL_GATES_LETTERS = Object.keys(GATES).map((l) => ({
 // carried to the focus script in the JSON block. The full material
 // — hierarchy, doubles, simples — is the document page under this
 // section, /tree-of-life/chains/.
+// ---- Gates of the Prophets ----
+// An eleventh view, after Chains and before Birth Chart: the
+// gates of the prophets and the divine names — the author's own
+// initiation (raised 12 December 2026, opened 14 December 2026).
+// Each name is spelled out in its Hebrew letters, and those
+// letters are its gates on the Tree, in order. The spellings are
+// the Tanakh's own, with nikkud, from Sefaria; Yeshua and
+// Yehoshua stand as two entries, as the author directed. The
+// names live in src/lib/prophets.js and are carried to the focus
+// script in the JSON block.
 // ---- Birth Chart ----
 // An eighth view: the visitor's own birth chart on the Tree —
 // the seven planets in their signs as they stood at the birth
@@ -579,6 +590,10 @@ const TODAY_DATA = {
   // for the Chains view.
   chains: CHAINS,
   chainCategories: CHAIN_CATEGORIES,
+  // The gates of the prophets and the divine names
+  // (src/lib/prophets.js), for the Gates of the Prophets view.
+  prophets: PROPHET_GATES,
+  divineNames: DIVINE_NAME_GATES,
   planets: BIRTH_PLANETS,
   planetDouble: PLANET_DOUBLE,
   birthDefault: BIRTH_DEFAULT,
@@ -890,7 +905,7 @@ function mobileTreeSvg() {
   <div class="tree-page">
     <h1>The Tree of Life</h1>
 
-    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples — or Today, for the day's two letters, or Today's Gates, for the gates of the day's two letters, or All Gates, to pick one or two letters and follow their chains — or Gates Extended, to pick one letter and follow its gates' chains — or Chains, to pick one letter and follow its continuation, letter handing over to letter by the ending of its name until it bounces into its final form — or Birth Chart, for your own birth chart on the Tree. The chains in full — the hierarchy, the seven doubles, the twelve simples — are set out as a document under this section: <a href={`${BASE}tree-of-life/chains/`}>The Chains of the Letters</a>.</p>
+    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples — or Today, for the day's two letters, or Today's Gates, for the gates of the day's two letters, or All Gates, to pick one or two letters and follow their chains — or Gates Extended, to pick one letter and follow its gates' chains — or Chains, to pick one letter and follow its continuation, letter handing over to letter by the ending of its name until it bounces into its final form — or Gates of the Prophets, to pick a prophet or a divine name and see its gates, the letters of its name, light on the Tree — or Birth Chart, for your own birth chart on the Tree. The chains in full — the hierarchy, the seven doubles, the twelve simples — are set out as a document under this section: <a href={`${BASE}tree-of-life/chains/`}>The Chains of the Letters</a>. The letters themselves, in order, each with its name spelled out in Hebrew, stand on their own page: <a href={`${BASE}hebrew-alphabet/`}>The Hebrew Alphabet</a>.</p>
 
     <p>Da’at is drawn dashed: it is not counted among the ten sefirot.</p>
 
@@ -905,8 +920,9 @@ function mobileTreeSvg() {
       <button type="button" class="tree-focus-btn" data-focus="allgates" aria-pressed="false">All Gates</button>
       <button type="button" class="tree-focus-btn" data-focus="gateext" aria-pressed="false">Gates Extended</button>
       <button type="button" class="tree-focus-btn" data-focus="chains" aria-pressed="false">Chains</button>
+      <button type="button" class="tree-focus-btn" data-focus="prophets" aria-pressed="false">Gates of the Prophets</button>
       <button type="button" class="tree-focus-btn" data-focus="birthchart" aria-pressed="false">Birth Chart</button>
-      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the day's two letters · Today's Gates — the day's gates · All Gates — one or two letters' chains · Gates Extended — one letter's gate family · Chains — one letter's continuation · Birth Chart — your chart's letters</span>
+      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the day's two letters · Today's Gates — the day's gates · All Gates — one or two letters' chains · Gates Extended — one letter's gate family · Chains — one letter's continuation · Gates of the Prophets — a name's gates · Birth Chart — your chart's letters</span>
     </div>
 
     <p class="tree-today-note" id="tree-today-note">{TODAY_NOTE}</p>
@@ -958,6 +974,30 @@ function mobileTreeSvg() {
       ))}
     </div>
     <p class="tree-today-note tree-chains-note" id="tree-chains-note" hidden></p>
+    {/* Gates of the Prophets — the name picker, prophets first,
+        then the divine names in their own row, shown only when
+        the Gates of the Prophets view is chosen. One name picked
+        shows its gates: the letters of its name, in order,
+        lighting their paths and the sefirot they join. HTML
+        above the diagram, so it works on desktop and mobile
+        alike. */}
+    <div class="tree-prophets-picker" id="tree-prophets-picker" hidden>
+      <span class="tree-prophets-label">The prophets</span>
+      {PROPHET_GATES.map((n) => (
+        <button type="button" class="tree-prophets-pick" data-prophet={n.id} aria-pressed="false">
+          <span class="tree-prophets-name">{n.name}{n.hebrewName !== n.name ? ` — ${n.hebrewName}` : ''}</span>
+          <span class="tree-prophets-pointed">{n.pointed}</span>
+        </button>
+      ))}
+      <span class="tree-prophets-label">The divine names</span>
+      {DIVINE_NAME_GATES.map((n) => (
+        <button type="button" class="tree-prophets-pick" data-prophet={n.id} aria-pressed="false">
+          <span class="tree-prophets-name">{n.name}</span>
+          <span class="tree-prophets-pointed">{n.pointed}</span>
+        </button>
+      ))}
+    </div>
+    <p class="tree-today-note tree-prophets-note" id="tree-prophets-note" hidden></p>
     {/* Birth Chart — the birth-details form, the planet options
         and the note, shown only when the Birth Chart view is
         chosen. HTML above the diagram, so it works on desktop
@@ -1117,7 +1157,7 @@ function mobileTreeSvg() {
       <p class="tree-body-note">“Of You, there is no imagining, and there is no likeness” (Patach Eliyahu §21).</p>
     </section>
 
-    <p class="note"><strong>Sources.</strong> The path letters follow the Tree of Life diagram as drawn — which letter joins which two sefirot is read off the diagram itself. Letters and their correspondences follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. Mothers, their elements and places: chapter 3. Doubles, their planets, days and face gates: chapter 4, the week beginning on Sunday. Simples, their signs, senses and organs: chapter 5. The Hebrew months are the ones stated on the codex. The divine names of the sefirot follow the researched day→sefirah→name map (Sha'arei Orah); Keter, Chakhmah and Binah carry none there, and none is given here. The body of the sefirot follows Patach Eliyahu, Tikkunei Zohar 17a. The continuation chains in the Chains view — a letter handing over to the letter its full name ends with, Alef אָלֶף and Pe פֵּא continuous, Vav וָו, Mem מֵם and Nun נוּן enhancifiers — are the author's own initiation, not Sefer Yetzirah teaching; the full material is <a href={`${BASE}tree-of-life/chains/`}>The Chains of the Letters</a>. The colours — Chesed חֶסֶד white, Gevurah גְּבוּרָה red, Tiferet תִּפְאֶרֶת green, Malkhut מַלְכוּת black — follow the reading of Zohar 1:15a; the other sefirot carry no colour there, and none is given here. The Hebrew on this page is set in the Torah's scribal hand — Stam Ashkenaz CLM for the letters, Taamey Frank CLM for the pointed names (Culmus, GPL v2 with the font-embedding exception).</p>
+    <p class="note"><strong>Sources.</strong> The path letters follow the Tree of Life diagram as drawn — which letter joins which two sefirot is read off the diagram itself. Letters and their correspondences follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. Mothers, their elements and places: chapter 3. Doubles, their planets, days and face gates: chapter 4, the week beginning on Sunday. Simples, their signs, senses and organs: chapter 5. The Hebrew months are the ones stated on the codex. The divine names of the sefirot follow the researched day→sefirah→name map (Sha'arei Orah); Keter, Chakhmah and Binah carry none there, and none is given here. The body of the sefirot follows Patach Eliyahu, Tikkunei Zohar 17a. The continuation chains in the Chains view — a letter handing over to the letter its full name ends with, Alef אָלֶף and Pe פֵּא continuous, Vav וָו, Mem מֵם and Nun נוּן enhancifiers — are the author's own initiation, not Sefer Yetzirah teaching; the full material is <a href={`${BASE}tree-of-life/chains/`}>The Chains of the Letters</a>. The gates of the prophets and the divine names in the Gates of the Prophets view — each name spelled out in its Hebrew letters as its gates — are likewise the author's own initiation; the spellings are the Tanakh's own, with nikkud, from Sefaria. The colours — Chesed חֶסֶד white, Gevurah גְּבוּרָה red, Tiferet תִּפְאֶרֶת green, Malkhut מַלְכוּת black — follow the reading of Zohar 1:15a; the other sefirot carry no colour there, and none is given here. The Hebrew on this page is set in the Torah's scribal hand — Stam Ashkenaz CLM for the letters, Taamey Frank CLM for the pointed names (Culmus, GPL v2 with the font-embedding exception).</p>
 
     <script id="tree-today-data" type="application/json" set:html={JSON.stringify(TODAY_DATA)}></script>
     <script>
@@ -1188,6 +1228,10 @@ function mobileTreeSvg() {
         const chainsPicker = document.getElementById('tree-chains-picker');
         const chainsPickButtons = document.querySelectorAll('.tree-chains-pick');
         let chainsLetter = null;
+        const prophetsNote = document.getElementById('tree-prophets-note');
+        const prophetsPicker = document.getElementById('tree-prophets-picker');
+        const prophetsPickButtons = document.querySelectorAll('.tree-prophets-pick');
+        let prophetPick = null;
         const birthPanel = document.getElementById('tree-birth-panel');
         const birthForm = document.getElementById('tree-birth-form');
         const birthDate = document.getElementById('tree-birth-date');
@@ -1285,7 +1329,7 @@ function mobileTreeSvg() {
         // letters change daily, so no stylesheet rule can name
         // them. Same 0.15 as a direction focus.
         function clearDayDim() {
-          svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim, .tree-gates-dim, .tree-allgates-dim, .tree-allgates-fade, .tree-allgates-line, .tree-chains-dim, .tree-chains-line, .tree-birth-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim', 'tree-allgates-dim', 'tree-allgates-fade', 'tree-allgates-line', 'tree-chains-dim', 'tree-chains-line', 'tree-birth-dim')));
+          svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim, .tree-gates-dim, .tree-allgates-dim, .tree-allgates-fade, .tree-allgates-line, .tree-chains-dim, .tree-chains-line, .tree-prophets-dim, .tree-prophets-line, .tree-birth-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim', 'tree-allgates-dim', 'tree-allgates-fade', 'tree-allgates-line', 'tree-chains-dim', 'tree-chains-line', 'tree-prophets-dim', 'tree-prophets-line', 'tree-birth-dim')));
         }
         function applyToday() {
           const pair = computeToday();
@@ -1631,6 +1675,7 @@ function mobileTreeSvg() {
           if (!chainsLetter) {
             svgs.forEach((svg) => svg.querySelectorAll('.tree-chains-dim, .tree-chains-line').forEach((el) => el.classList.remove('tree-chains-dim', 'tree-chains-line')));
             if (chainsNote) chainsNote.hidden = true;
+        if (prophetsNote) prophetsNote.hidden = true;
             chainsPickButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
             return;
           }
@@ -1659,6 +1704,65 @@ function mobileTreeSvg() {
             chainsNote.hidden = false;
           }
           chainsPickButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.letter === chainsLetter)));
+        }
+        // Gates of the Prophets: one name, picked from its own
+        // picker — prophets first, then the divine names — shows
+        // its gates: the letters of its name, in order. The
+        // names come from the JSON block (src/lib/prophets.js;
+        // Tanakh spellings with nikkud, from Sefaria). The gates'
+        // letters and the sefirot they join stay lit, the gates'
+        // lines strong, the rest dimmed; the note names the gates
+        // in order with pointed Hebrew beside every English name,
+        // and the Hebrew gate sequence on its own line beneath,
+        // right to left. Until a name is picked, the tree stays
+        // at full strength; the pick is remembered, so returning
+        // to the view shows it again. One pick only — a different
+        // name replaces the pick, tapping the picked name again
+        // takes it off, as Chains.
+        function prophetEntry(id) {
+          return data.prophets.find((n) => n.id === id)
+            || data.divineNames.find((n) => n.id === id);
+        }
+        function prophetsNoteHtml(entry) {
+          const named = entry.gates.map((l) => data.display[l] + ' ' + data.pointed[l]).join(' \u2192 ');
+          const title = entry.hebrewName !== entry.name
+            ? entry.name + ' — ' + entry.hebrewName + ' ' + entry.pointed
+            : entry.name + ' ' + entry.pointed;
+          return 'Gates of the Prophets — ' + title + ': ' + named + '.'
+            + hebrewChainHtml(entry.gates);
+        }
+        function applyProphets() {
+          if (!prophetPick) {
+            svgs.forEach((svg) => svg.querySelectorAll('.tree-prophets-dim, .tree-prophets-line').forEach((el) => el.classList.remove('tree-prophets-dim', 'tree-prophets-line')));
+            if (prophetsNote) prophetsNote.hidden = true;
+            prophetsPickButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+            return;
+          }
+          const entry = prophetEntry(prophetPick);
+          const letters = new Set(entry.gates);
+          const sefs = new Set();
+          for (const l of letters) {
+            const p = data.paths[l];
+            sefs.add(p.from);
+            sefs.add(p.to);
+          }
+          svgs.forEach((svg) => {
+            svg.querySelectorAll('.tree-card, .tree-letter').forEach((el) => {
+              el.classList.toggle('tree-prophets-dim', !letters.has(el.dataset.letter));
+            });
+            svg.querySelectorAll('.tree-line').forEach((el) => {
+              el.classList.toggle('tree-prophets-dim', !letters.has(el.dataset.letter));
+              el.classList.toggle('tree-prophets-line', letters.has(el.dataset.letter));
+            });
+            svg.querySelectorAll('.tree-sefirah').forEach((el) => {
+              el.classList.toggle('tree-prophets-dim', !sefs.has(el.dataset.name));
+            });
+          });
+          if (prophetsNote) {
+            prophetsNote.innerHTML = prophetsNoteHtml(entry);
+            prophetsNote.hidden = false;
+          }
+          prophetsPickButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.prophet === prophetPick)));
         }
         // Birth Chart: the visitor's own birth chart on the Tree.
         // The form is the birth chart page's own — date, time,
@@ -1849,6 +1953,7 @@ function mobileTreeSvg() {
           else if (dir === 'allgates') applyAllGates();
           else if (dir === 'gateext') applyGatesExtended();
           else if (dir === 'chains') applyChains();
+          else if (dir === 'prophets') applyProphets();
           else if (dir === 'birthchart') applyBirth();
           if (todayNote) todayNote.hidden = dir !== 'today';
           if (gatesNote) gatesNote.hidden = dir !== 'gates';
@@ -1858,6 +1963,8 @@ function mobileTreeSvg() {
           if (gateExtPicker) gateExtPicker.hidden = dir !== 'gateext';
           if (chainsNote) chainsNote.hidden = dir !== 'chains' || !chainsLetter;
           if (chainsPicker) chainsPicker.hidden = dir !== 'chains';
+          if (prophetsNote) prophetsNote.hidden = dir !== 'prophets' || !prophetPick;
+          if (prophetsPicker) prophetsPicker.hidden = dir !== 'prophets';
           if (birthPanel) birthPanel.hidden = dir !== 'birthchart';
           buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.focus === dir)));
         }
@@ -1936,6 +2043,14 @@ function mobileTreeSvg() {
           const l = b.dataset.letter;
           chainsLetter = chainsLetter === l ? null : l;
           applyChains();
+        }));
+        // The Gates of the Prophets picker toggles the same way:
+        // tap a name to pick it, tap it again to take it off.
+        // One pick only — a different name replaces the pick.
+        prophetsPickButtons.forEach((b) => b.addEventListener('click', () => {
+          const id = b.dataset.prophet;
+          prophetPick = prophetPick === id ? null : id;
+          applyProphets();
         }));
         buttons.forEach((b) => b.addEventListener('click', () => setFocus(b.dataset.focus)));
       }
@@ -2360,14 +2475,14 @@ function mobileTreeSvg() {
      browser's own hidden styling. The Gates Extended picker is
      the same picker under its own classes, hidden until the
      Gates Extended view is chosen. */
-  .tree-allgates-picker, .tree-gateext-picker, .tree-chains-picker {
+  .tree-allgates-picker, .tree-gateext-picker, .tree-chains-picker, .tree-prophets-picker {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
     margin-top: var(--space-3);
   }
-  .tree-allgates-picker[hidden], .tree-gateext-picker[hidden], .tree-chains-picker[hidden] { display: none; }
-  .tree-allgates-pick, .tree-gateext-pick, .tree-chains-pick {
+  .tree-allgates-picker[hidden], .tree-gateext-picker[hidden], .tree-chains-picker[hidden], .tree-prophets-picker[hidden] { display: none; }
+  .tree-allgates-pick, .tree-gateext-pick, .tree-chains-pick, .tree-prophets-pick {
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -2382,10 +2497,10 @@ function mobileTreeSvg() {
     cursor: pointer;
     transition: background var(--ease-out), color var(--ease-out), border-color var(--ease-out);
   }
-  .tree-allgates-pick:hover, .tree-gateext-pick:hover, .tree-chains-pick:hover {
+  .tree-allgates-pick:hover, .tree-gateext-pick:hover, .tree-chains-pick:hover, .tree-prophets-pick:hover {
     border-color: var(--accent);
   }
-  .tree-allgates-pick[aria-pressed="true"], .tree-gateext-pick[aria-pressed="true"], .tree-chains-pick[aria-pressed="true"] {
+  .tree-allgates-pick[aria-pressed="true"], .tree-gateext-pick[aria-pressed="true"], .tree-chains-pick[aria-pressed="true"], .tree-prophets-pick[aria-pressed="true"] {
     background: var(--accent);
     border-color: var(--accent);
     color: var(--accent-ink);
@@ -2393,6 +2508,22 @@ function mobileTreeSvg() {
   .tree-allgates-glyph, .tree-gateext-glyph, .tree-chains-glyph {
     font-family: "Stam Ashkenaz CLM", "Frank Ruhl Libre", serif;
     font-size: 22px;
+    line-height: 1;
+  }
+  /* Gates of the Prophets — the two row labels in the picker,
+     prophets and divine names, each taking its own line. */
+  .tree-prophets-label {
+    flex: 1 1 100%;
+    font-family: var(--font-sans);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  .tree-prophets-pointed {
+    font-family: var(--font-hebrew);
+    font-size: 1.15em;
     line-height: 1;
   }
 
@@ -2508,7 +2639,7 @@ function mobileTreeSvg() {
      with the direction each one flows in (Today) or the gates
      they open into (Today's Gates). They belong to their views,
      so they are hidden until that view is chosen. */
-  .tree-today-note, .tree-gates-note, .tree-allgates-note, .tree-gateext-note, .tree-chains-note {
+  .tree-today-note, .tree-gates-note, .tree-allgates-note, .tree-gateext-note, .tree-chains-note, .tree-prophets-note {
     font-size: var(--t-sm);
     color: var(--ink-dim);
     margin-top: var(--space-2);
@@ -2517,7 +2648,7 @@ function mobileTreeSvg() {
      class the script sets — the letters change daily, or by the
      visitor's chart, so no stylesheet rule can name them.
      Same 0.15 as a direction focus, on the same ease. */
-  .tree-svg .tree-today-dim, .tree-svg .tree-gates-dim, .tree-svg .tree-allgates-dim, .tree-svg .tree-chains-dim, .tree-svg .tree-birth-dim {
+  .tree-svg .tree-today-dim, .tree-svg .tree-gates-dim, .tree-svg .tree-allgates-dim, .tree-svg .tree-chains-dim, .tree-svg .tree-prophets-dim, .tree-svg .tree-birth-dim {
     opacity: 0.15;
   }
   /* All Gates chains: the bridges — chain elements only there as
@@ -2533,7 +2664,7 @@ function mobileTreeSvg() {
      24), so the gates' shape shows. A bridge's line stays faded
      like its letter (0.5 above) — lighting a bridge's line, an
      unrelated mother among them, would destroy the shape. */
-  .tree-svg .tree-line.tree-allgates-line, .tree-svg .tree-line.tree-chains-line {
+  .tree-svg .tree-line.tree-allgates-line, .tree-svg .tree-line.tree-chains-line, .tree-svg .tree-line.tree-prophets-line {
     opacity: 1;
     stroke-width: 30;
   }

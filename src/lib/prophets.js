@@ -1,0 +1,36 @@
+// The gates of the prophets and the divine names — the author's
+// own initiation, raised 12 December 2026 and opened as its own
+// phase 14 December 2026, not the text of Sefer Yetzirah. Each
+// name is spelled out in its Hebrew letters, and those letters
+// are its gates on the Tree, in order.
+//
+// The spellings are the Tanakh's own, with nikkud, taken from
+// Sefaria. Yeshua and Yehoshua stand as two entries, as the
+// author directed: Yeshua is the later form of Yehoshua. The
+// gates use the site's canonical letter names (Bet, Dalet, Chet,
+// Yud, Peh, Kuf), as the gates table does; the page displays the
+// British spellings (Beth, Daleth, Cheth, Yod, Pe, Qoph).
+
+export const PROPHET_GATES = [
+  { id: 'adam', name: 'Adam', hebrewName: 'Adam', pointed: 'אָדָם', gates: ['Alef', 'Dalet', 'Mem'] },
+  { id: 'eve', name: 'Eve', hebrewName: 'Chavah', pointed: 'חַוָּה', gates: ['Chet', 'Vav', 'He'] },
+  { id: 'abraham', name: 'Abraham', hebrewName: 'Avraham', pointed: 'אַבְרָהָם', gates: ['Alef', 'Bet', 'Resh', 'He', 'Mem'] },
+  { id: 'sarah', name: 'Sarah', hebrewName: 'Sarah', pointed: 'שָׂרָה', gates: ['Shin', 'Resh', 'He'] },
+  { id: 'noah', name: 'Noah', hebrewName: 'Noach', pointed: 'נֹחַ', gates: ['Nun', 'Chet'] },
+  { id: 'jacob', name: 'Jacob', hebrewName: 'Yaakov', pointed: 'יַעֲקֹב', gates: ['Yud', 'Ayin', 'Kuf', 'Bet'] },
+  { id: 'israel', name: 'Israel', hebrewName: 'Yisrael', pointed: 'יִשְׂרָאֵל', gates: ['Yud', 'Shin', 'Resh', 'Alef', 'Lamed'] },
+  { id: 'joseph', name: 'Joseph', hebrewName: 'Yosef', pointed: 'יוֹסֵף', gates: ['Yud', 'Vav', 'Samekh', 'Peh'] },
+  { id: 'moses', name: 'Moses', hebrewName: 'Moshe', pointed: 'מֹשֶׁה', gates: ['Mem', 'Shin', 'He'] },
+  { id: 'yeshua', name: 'Jesus', hebrewName: 'Yeshua', pointed: 'יֵשׁוּעַ', gates: ['Yud', 'Shin', 'Vav', 'Ayin'] },
+  { id: 'yehoshua', name: 'Yehoshua', hebrewName: 'Yehoshua', pointed: 'יְהוֹשֻׁעַ', gates: ['Yud', 'He', 'Vav', 'Shin', 'Ayin'] },
+  { id: 'mary', name: 'Mary', hebrewName: 'Miryam', pointed: 'מִרְיָם', gates: ['Mem', 'Resh', 'Yud', 'Mem'] },
+  { id: 'john', name: 'John', hebrewName: 'Yochanan', pointed: 'יוֹחָנָן', gates: ['Yud', 'Vav', 'Chet', 'Nun', 'Nun'] },
+];
+
+export const DIVINE_NAME_GATES = [
+  { id: 'el', name: 'El', hebrewName: 'El', pointed: 'אֵל', gates: ['Alef', 'Lamed'] },
+  { id: 'elohim', name: 'Elohim', hebrewName: 'Elohim', pointed: 'אֱלֹהִים', gates: ['Alef', 'Lamed', 'He', 'Yud', 'Mem'] },
+  { id: 'elohei', name: 'Elohei', hebrewName: 'Elohei', pointed: 'אֱלֹהֵי', gates: ['Alef', 'Lamed', 'He', 'Yud'] },
+  { id: 'elah', name: 'Elah', hebrewName: 'Elah', pointed: 'אֱלָהּ', gates: ['Alef', 'Lamed', 'He'] },
+  { id: 'shaddai', name: 'Shaddai', hebrewName: 'Shaddai', pointed: 'שַׁדַּי', gates: ['Shin', 'Dalet', 'Yud'] },
+];
