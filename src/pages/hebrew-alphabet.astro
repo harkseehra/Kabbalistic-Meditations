@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { GATES, GLYPHS, pointedOf } from '../lib/letters.js';
+import { DISPLAY } from '../lib/mothers.js';
+
+// The foundation only: the twenty-two letters in order, each
+// with its full name spelled in Hebrew, pointed, and the letters
+// of that spelling in order. Spellings are the site's own gates
+// spellings (src/lib/letters.js), pointed names from transits.js
+// — nothing written twice, nothing invented.
+const ORDER = [
+  'Alef', 'Bet', 'Gimel', 'Dalet', 'He', 'Vav', 'Zayin', 'Chet',
+  'Tet', 'Yud', 'Kaf', 'Lamed', 'Mem', 'Nun', 'Samekh', 'Ayin',
+  'Peh', 'Tzadi', 'Kuf', 'Resh', 'Shin', 'Tav',
+];
+const glyphOf = Object.fromEntries(
+  Object.entries(GLYPHS).map(([glyph, name]) => [name, glyph]),
+);
+const letters = ORDER.map((name) => ({
+  name,
+  display: DISPLAY[name],
+  glyph: glyphOf[name],
+  pointed: pointedOf(name),
+  spelling: GATES[name],
+}));
+---
+
+<BaseLayout title="The Hebrew Alphabet">
+  <div class="alphabet-page">
+    <h1>The Hebrew Alphabet</h1>
+
+    <p>The twenty-two letters, in order — each letter, its name, and its name spelled out in Hebrew.</p>
+
+    <div class="alphabet-grid">
+      {letters.map((l) => (
+        <section class="alphabet-letter">
+          <div class="alphabet-glyph" lang="he">{l.glyph}</div>
+          <h2>{l.display} <span class="heb" lang="he">{l.pointed}</span></h2>
+          <p class="alphabet-spelling">
+            {l.spelling.map((s) => DISPLAY[s]).join(' → ')}
+          </p>
+          <p class="alphabet-heb" dir="rtl" lang="he">
+            {l.spelling.map((s) => pointedOf(s)).join(' ← ')}
+          </p>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* The alphabet foundation — the site's own tokens, one clean
+     grid of letters, nothing more for the starters. */
+  .alphabet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: var(--space-3);
+    margin: var(--space-5) 0;
+  }
+  .alphabet-letter {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    padding: var(--space-4);
+    text-align: center;
+    min-width: 0;
+  }
+  .alphabet-glyph {
+    font-family: var(--font-hebrew);
+    color: var(--hebrew-color);
+    font-size: 3.5rem;
+    line-height: 1.2;
+  }
+  .alphabet-letter h2 {
+    font-size: var(--t-xl);
+    margin: var(--space-2) 0;
+  }
+  .alphabet-spelling {
+    font-family: var(--font-sans);
+    font-size: var(--t-sm);
+    color: var(--ink-dim);
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+  /* The Hebrew spelling on its own line, right to left as Hebrew
+     is written — first letter on the right, flowing left. */
+  .alphabet-heb {
+    direction: rtl;
+    text-align: center;
+    font-family: var(--font-hebrew);
+    color: var(--hebrew-color);
+    margin: var(--space-1) 0 0;
+  }
+  @media (max-width: 480px) {
+    .alphabet-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .alphabet-glyph {
+      font-size: 2.75rem;
+    }
+  }
+</style>
