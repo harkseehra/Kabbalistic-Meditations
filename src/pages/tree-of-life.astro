@@ -858,13 +858,40 @@ const MOBILE_NODES = {
   Malkhut: { x: 820, y: 5550 },
 };
 
+// Adam's routes as traffic, not marks (author's correction,
+// 14 December 2026): the gates are the native marks, strongest;
+// a route is drawn as a route — a dashed, arrowed line laid
+// over the connecting paths, direction toward Mem — while the
+// route letters themselves stay plain. Segments are trimmed
+// clear of the sefirot circles so each arrowhead shows.
+const ROUTE_LETTERS = (PROPHET_GATES.find((n) => n.routes)?.routes || []).flatMap((r) => r.letters);
+function routeSegments(nodes) {
+  return ROUTE_LETTERS.map((letter) => {
+    const path = PATHS.find((q) => q.letter === letter);
+    const a = nodes[path.from];
+    const b = nodes[path.to];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy);
+    const trim = 215 / len;
+    return {
+      letter,
+      x1: a.x + dx * trim, y1: a.y + dy * trim,
+      x2: b.x - dx * trim, y2: b.y - dy * trim,
+    };
+  });
+}
+const ROUTE_SEGMENTS_DESKTOP = routeSegments(NODES);
+const ROUTE_SEGMENTS_MOBILE = routeSegments(MOBILE_NODES);
+
 function mobileTreeSvg() {
   let s = '<svg class="tree-svg tree-svg-mobile" viewBox="0 0 1640 5790" role="img" aria-label="The Tree of Life: ten sefirot joined by twenty-two paths, one for each Hebrew letter">';
   s += '<defs><radialGradient id="sefirahGradM" cx="38%" cy="30%" r="80%">'
     + '<stop offset="0%" class="grad-stop-hi" />'
     + '<stop offset="55%" class="grad-stop-mid" />'
     + '<stop offset="100%" class="grad-stop-edge" />'
-    + '</radialGradient></defs>';
+    + '</radialGradient>'
+    + '<marker id="routeArrowM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="tree-route-arrowhead" /></marker></defs>';
   s += '<rect x="0" y="0" width="1640" height="5790" class="tree-ground" />';
   for (const p of PATHS) {
     const a = MOBILE_NODES[p.from];
@@ -875,6 +902,9 @@ function mobileTreeSvg() {
     const rec = letterRecord(p.letter);
     s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="tree-line tree-line-${p.dir}" data-dir="${p.dir}" data-letter="${p.letter}" />`;
     s += `<text x="${gx}" y="${gy}" class="tree-letter" data-dir="${p.dir}" data-letter="${p.letter}" text-anchor="middle" dominant-baseline="central">${rec.glyph}</text>`;
+  }
+  for (const seg of ROUTE_SEGMENTS_MOBILE) {
+    s += `<line x1="${seg.x1}" y1="${seg.y1}" x2="${seg.x2}" y2="${seg.y2}" class="tree-route-overlay" data-route-letter="${seg.letter}" marker-end="url(#routeArrowM)" />`;
   }
   const d = MOBILE_NODES.Daat;
   s += `<g class="tree-sefirah" data-dirs="" data-name="Daat">`
@@ -923,6 +953,16 @@ function mobileTreeSvg() {
       <button type="button" class="tree-focus-btn" data-focus="prophets" aria-pressed="false">Gates of the Prophets</button>
       <button type="button" class="tree-focus-btn" data-focus="birthchart" aria-pressed="false">Birth Chart</button>
       <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the day's two letters · Today's Gates — the day's gates · All Gates — one or two letters' chains · Gates Extended — one letter's gate family · Chains — one letter's continuation · Gates of the Prophets — a name's gates · Birth Chart — your chart's letters</span>
+    </div>
+
+    <div class="tree-print-toolbar">
+      <button type="button" class="tree-print-toggle" id="tree-print-toggle" aria-pressed="false">Print view</button>
+      <button type="button" class="tree-print-btn" id="tree-print-btn" hidden>Print / Save PDF</button>
+    </div>
+    <div class="tree-print-head" id="tree-print-head" hidden>
+      <p class="tree-print-site">Kabbalistic Meditations</p>
+      <h2 class="tree-print-title">The Tree of Life</h2>
+      <p class="tree-print-subtitle" id="tree-print-subtitle">All</p>
     </div>
 
     <p class="tree-today-note" id="tree-today-note">{TODAY_NOTE}</p>
@@ -1046,6 +1086,7 @@ function mobileTreeSvg() {
               <stop offset="55%" class="grad-stop-mid" />
               <stop offset="100%" class="grad-stop-edge" />
             </radialGradient>
+            <marker id="routeArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="tree-route-arrowhead" /></marker>
           </defs>
           {/* The ground is the page itself — no parchment box. */}
           <rect x="0" y="0" width="2700" height="5790" class="tree-ground" />
@@ -1092,6 +1133,13 @@ function mobileTreeSvg() {
               </g>
             );
           })}
+          {/* Adam's routes, drawn as routes: dashed arrowed traffic
+              lines over the connecting paths, under the sefirot.
+              Hidden until Adam is picked in Gates of the Prophets;
+              the same lines show in print view. */}
+          {ROUTE_SEGMENTS_DESKTOP.map((seg) => (
+            <line x1={seg.x1} y1={seg.y1} x2={seg.x2} y2={seg.y2} class="tree-route-overlay" data-route-letter={seg.letter} marker-end="url(#routeArrow)" />
+          ))}
           {/* Da'at — dashed, drawn after the paths so they pass behind it.
               It ends no path, so it belongs to no direction and dims
               under any focus. */}
@@ -1133,6 +1181,11 @@ function mobileTreeSvg() {
         <p class="tree-legend">The paths are coloured as drawn: green the diagonals, red the horizontals, blue the verticals.</p>
       </div>
 
+    </div>
+
+    <div class="tree-print-foot" id="tree-print-foot" hidden>
+      <p class="tree-print-note" id="tree-print-note"></p>
+      <p class="tree-print-sources">Sources: Sefer Yetzirah on Sefaria (Warsaw 1884 Hebrew, Community Translation); spellings of the prophets and divine names from the Tanakh on Sefaria, with nikkud. Gates and chains are the author's own initiation.</p>
     </div>
 
     <section class="tree-body" aria-label="The body of the sefirot">
@@ -1329,7 +1382,8 @@ function mobileTreeSvg() {
         // letters change daily, so no stylesheet rule can name
         // them. Same 0.15 as a direction focus.
         function clearDayDim() {
-          svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim, .tree-gates-dim, .tree-allgates-dim, .tree-allgates-fade, .tree-allgates-line, .tree-chains-dim, .tree-chains-line, .tree-prophets-dim, .tree-prophets-line, .tree-prophets-route, .tree-prophets-route-line, .tree-birth-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim', 'tree-allgates-dim', 'tree-allgates-fade', 'tree-allgates-line', 'tree-chains-dim', 'tree-chains-line', 'tree-prophets-dim', 'tree-prophets-line', 'tree-prophets-route', 'tree-prophets-route-line', 'tree-birth-dim')));
+          svgs.forEach((svg) => svg.querySelectorAll('.tree-route-overlay.is-on').forEach((el) => el.classList.remove('is-on')));
+          svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim, .tree-gates-dim, .tree-allgates-dim, .tree-allgates-fade, .tree-allgates-line, .tree-chains-dim, .tree-chains-line, .tree-prophets-dim, .tree-prophets-line, .tree-birth-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim', 'tree-allgates-dim', 'tree-allgates-fade', 'tree-allgates-line', 'tree-chains-dim', 'tree-chains-line', 'tree-prophets-dim', 'tree-prophets-line', 'tree-birth-dim')));
         }
         function applyToday() {
           const pair = computeToday();
@@ -1746,20 +1800,27 @@ function mobileTreeSvg() {
         }
         function applyProphets() {
           if (!prophetPick) {
-            svgs.forEach((svg) => svg.querySelectorAll('.tree-prophets-dim, .tree-prophets-line, .tree-prophets-route, .tree-prophets-route-line').forEach((el) => el.classList.remove('tree-prophets-dim', 'tree-prophets-line', 'tree-prophets-route', 'tree-prophets-route-line')));
+            svgs.forEach((svg) => {
+              svg.querySelectorAll('.tree-prophets-dim, .tree-prophets-line').forEach((el) => el.classList.remove('tree-prophets-dim', 'tree-prophets-line'));
+              svg.querySelectorAll('.tree-route-overlay.is-on').forEach((el) => el.classList.remove('is-on'));
+            });
             if (prophetsNote) prophetsNote.hidden = true;
             prophetsPickButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
             return;
           }
           const entry = prophetEntry(prophetPick);
           const letters = new Set(entry.gates);
-          // Adam only, for now: the connecting routes light with
-          // the gates, both at the same time — the route letters
-          // at medium strength, their lines strong, so the gates
-          // themselves stay the strongest thing on the Tree.
-          // Every other name has no routes and behaves as before.
+          // Adam only, for now: routes are shown as routes, not
+          // marks (author's correction, 14 December 2026) — a
+          // traffic system. The gates stay the native marks,
+          // strongest; the route letters stay plain, dimmed like
+          // every unselected letter, and the route itself is
+          // drawn as a dashed arrowed line over the connecting
+          // paths, both routes at the same time, direction
+          // toward the last gate. Every other name has no routes
+          // and behaves as before.
           const routeLetters = new Set((entry.routes || []).flatMap((r) => r.letters));
-          const lit = new Set([...letters, ...routeLetters]);
+          const lit = letters;
           const sefs = new Set();
           for (const l of lit) {
             const p = data.paths[l];
@@ -1769,12 +1830,13 @@ function mobileTreeSvg() {
           svgs.forEach((svg) => {
             svg.querySelectorAll('.tree-card, .tree-letter').forEach((el) => {
               el.classList.toggle('tree-prophets-dim', !lit.has(el.dataset.letter));
-              el.classList.toggle('tree-prophets-route', routeLetters.has(el.dataset.letter) && !letters.has(el.dataset.letter));
             });
             svg.querySelectorAll('.tree-line').forEach((el) => {
               el.classList.toggle('tree-prophets-dim', !lit.has(el.dataset.letter));
               el.classList.toggle('tree-prophets-line', letters.has(el.dataset.letter));
-              el.classList.toggle('tree-prophets-route-line', routeLetters.has(el.dataset.letter) && !letters.has(el.dataset.letter));
+            });
+            svg.querySelectorAll('.tree-route-overlay').forEach((el) => {
+              el.classList.toggle('is-on', routeLetters.has(el.dataset.routeLetter));
             });
             svg.querySelectorAll('.tree-sefirah').forEach((el) => {
               el.classList.toggle('tree-prophets-dim', !sefs.has(el.dataset.name));
@@ -2078,6 +2140,42 @@ function mobileTreeSvg() {
       }
       bindTreeFocus();
       document.addEventListener('astro:page-load', bindTreeFocus);
+    </script>
+    <script>
+      // Print view: the same diagram and the same selection, laid
+      // out as a paper study sheet. Toggling only adds a class —
+      // no gate, route or view state is touched, so whatever is
+      // lit carries into the sheet and back out again.
+      function bindTreePrint() {
+        const page = document.querySelector('.tree-page');
+        const toggle = document.getElementById('tree-print-toggle');
+        const printBtn = document.getElementById('tree-print-btn');
+        if (!page || !toggle || toggle.dataset.bound) return;
+        toggle.dataset.bound = '1';
+        const syncSheet = () => {
+          const active = page.querySelector('.tree-focus-btn[aria-pressed="true"]');
+          const sub = document.getElementById('tree-print-subtitle');
+          if (sub) sub.textContent = active ? active.textContent.trim() : 'All';
+          const noteIds = { today: 'tree-today-note', gates: 'tree-gates-note', allgates: 'tree-allgates-note', gateext: 'tree-gateext-note', chains: 'tree-chains-note', prophets: 'tree-prophets-note', birthchart: 'tree-birth-note' };
+          const src = active && noteIds[active.dataset.focus] ? document.getElementById(noteIds[active.dataset.focus]) : null;
+          const notes = src && !src.hidden && src.textContent.trim() ? [src] : [];
+          const note = document.getElementById('tree-print-note');
+          if (note) note.innerHTML = notes.map((n) => n.innerHTML).join('<br>');
+        };
+        toggle.addEventListener('click', () => {
+          const on = page.classList.toggle('tree-print-mode');
+          document.documentElement.classList.toggle('tree-printing-mode', on);
+          toggle.setAttribute('aria-pressed', String(on));
+          toggle.textContent = on ? 'Study view' : 'Print view';
+          printBtn.hidden = !on;
+          document.getElementById('tree-print-head').hidden = !on;
+          document.getElementById('tree-print-foot').hidden = !on;
+          if (on) syncSheet();
+        });
+        printBtn.addEventListener('click', () => { syncSheet(); window.print(); });
+      }
+      bindTreePrint();
+      document.addEventListener('astro:page-load', bindTreePrint);
     </script>
 
   </div>
@@ -2690,19 +2788,27 @@ function mobileTreeSvg() {
     opacity: 1;
     stroke-width: 30;
   }
-  /* Adam's routes in the Gates of the Prophets view: the route
-     letters at medium strength (0.65 — clearly lit, plainly
-     below the gates at full strength, well above the 0.15 dim),
-     their lines strong at full opacity but a touch lighter than
-     a gate's line (26 against 30), so both routes read at once
-     and the gates stay strongest. */
-  .tree-svg .tree-prophets-route {
-    opacity: 0.65;
+  /* Adam's routes in the Gates of the Prophets view, drawn as
+     routes — a traffic system, not native marks (author's
+     correction, 14 December 2026). The route letters carry no
+     highlight at all; they dim with every unselected letter.
+     The route itself is a dashed amber line with an arrowhead
+     on each connecting path, laid over the path, direction
+     toward Mem, both routes at once. The gates stay strongest.
+     The same overlay is part of the diagram, so print view
+     shows the routes the same way. */
+  .tree-route-overlay {
+    fill: none;
+    stroke: #d97706;
+    stroke-width: 15;
+    stroke-linecap: round;
+    stroke-dasharray: 46 34;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms var(--ease-out);
   }
-  .tree-svg .tree-line.tree-prophets-route-line {
-    opacity: 1;
-    stroke-width: 26;
-  }
+  .tree-route-overlay.is-on { opacity: 1; }
+  .tree-route-arrowhead { fill: #d97706; }
   .tree-chain-fade {
     opacity: 0.6;
     text-decoration: underline wavy;
@@ -2733,5 +2839,58 @@ function mobileTreeSvg() {
        still fit inside the circle at their baseline. */
     .tree-sefirah-divine { font-size: 41px; }
     .tree-sefirah-divine-heb { font-size: 30px; }
+  }
+  /* Print view — a paper study sheet. The same diagram, the same
+     selection; only the layout changes. */
+  .tree-print-toolbar { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+  .tree-print-toggle, .tree-print-btn {
+    font: inherit; cursor: pointer; padding: 0.45rem 1rem;
+    border: 1px solid var(--rule); border-radius: 999px;
+    background: var(--paper-raised); color: var(--ink);
+  }
+  .tree-print-toggle[aria-pressed="true"], .tree-print-btn {
+    background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+  }
+  .tree-print-mode {
+    background: #fff; color: #111; padding: var(--space-4);
+    border: 1px solid #ddd; border-radius: var(--radius-card);
+  }
+  .tree-print-mode > h1, .tree-print-mode > p, .tree-print-mode .tree-focus,
+  .tree-print-mode .tree-allgates-picker, .tree-print-mode .tree-gateext-picker,
+  .tree-print-mode .tree-chains-picker, .tree-print-mode .tree-prophets-picker,
+  .tree-print-mode .tree-birth-panel, .tree-print-mode .tree-body,
+  .tree-print-mode .tree-pillars, .tree-print-mode .tree-legend { display: none !important; }
+  .tree-print-head { text-align: center; }
+  .tree-print-site { letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.75rem; margin: 0; color: #555; }
+  .tree-print-title { margin: 0.2rem 0 0; font-size: 1.6rem; }
+  .tree-print-subtitle { margin: 0.15rem 0 var(--space-2); color: #444; }
+  .tree-print-mode .tree-layout { margin: 0; }
+  .tree-print-mode .tree-diagram { background: #fff; border: none; padding: 0; text-align: center; }
+  .tree-print-mode .tree-svg-mobile-wrap { display: none !important; }
+  .tree-print-mode .tree-svg-desktop {
+    display: block; margin: 0 auto; width: auto;
+    height: min(72vh, 150vw); max-width: 100%;
+  }
+  .tree-print-mode .tree-card { display: none; }
+  .tree-print-mode .tree-letter { display: block; }
+  .tree-print-mode .tree-ground { fill: #fff; }
+  .tree-print-foot { text-align: center; margin-top: var(--space-2); }
+  .tree-print-note { font-size: 0.95rem; margin: 0; }
+  .tree-print-sources { font-size: 0.72rem; color: #555; margin-top: 0.4rem; }
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    html.tree-printing-mode body { background: #fff !important; }
+    html.tree-printing-mode header, html.tree-printing-mode footer,
+    html.tree-printing-mode .theme-toggle, html.tree-printing-mode .tree-print-toolbar {
+      display: none !important;
+    }
+    html.tree-printing-mode .tree-print-mode {
+      border: none; padding: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact;
+    }
+    html.tree-printing-mode .tree-print-mode .tree-svg-desktop {
+      height: 228mm; width: auto; max-width: 100%;
+    }
+    html.tree-printing-mode .tree-print-title { font-size: 20pt; }
+    html.tree-printing-mode .tree-print-note { font-size: 10pt; }
   }
 </style>
