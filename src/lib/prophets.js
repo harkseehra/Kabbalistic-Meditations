@@ -12,13 +12,17 @@
 // British spellings (Beth, Daleth, Cheth, Yod, Pe, Qoph).
 
 export const PROPHET_GATES = [
-  // Adam alone carries routes, as the author directed
-  // (14 December 2026, one at a time): Alef joins Gevurah and
+  // Routes are worked one prophet at a time, as the author
+  // directed (14 December 2026). Adam: Alef joins Gevurah and
   // Chesed, Daleth rises to Keter, and from Keter two ways reach
   // Mem, shown both at the same time — the Binah route Vav,
   // Gimel, Pe to Hod, and the Chakhmah route He, Beth, Kaph to
-  // Netzach, Mem joining Hod and Netzach. No other name has
-  // routes until the author works on it.
+  // Netzach, Mem joining Hod and Netzach. Chavah: one road —
+  // from Tiferet up Tzadi to Gevurah, up Gimel to Binah, then
+  // her gates Vav to Keter and He to Chakhmah; her route
+  // segments travel upward, against the paths' drawn direction
+  // (reverse). No other name has routes until the author works
+  // on it.
   {
     id: 'adam', name: 'Adam', hebrewName: 'Adam', pointed: 'אָדָם', gates: ['Alef', 'Dalet', 'Mem'],
     routes: [
@@ -26,7 +30,12 @@ export const PROPHET_GATES = [
       { via: 'Chakhmah', letters: ['He', 'Bet', 'Kaf'] },
     ],
   },
-  { id: 'eve', name: 'Eve', hebrewName: 'Chavah', pointed: 'חַוָּה', gates: ['Chet', 'Vav', 'He'] },
+  {
+    id: 'eve', name: 'Eve', hebrewName: 'Chavah', pointed: 'חַוָּה', gates: ['Chet', 'Vav', 'He'],
+    routes: [
+      { via: 'Binah', letters: ['Tzadi', 'Gimel'], reverse: true },
+    ],
+  },
   { id: 'abraham', name: 'Abraham', hebrewName: 'Avraham', pointed: 'אַבְרָהָם', gates: ['Alef', 'Bet', 'Resh', 'He', 'Mem'] },
   { id: 'sarah', name: 'Sarah', hebrewName: 'Sarah', pointed: 'שָׂרָה', gates: ['Shin', 'Resh', 'He'] },
   { id: 'noah', name: 'Noah', hebrewName: 'Noach', pointed: 'נֹחַ', gates: ['Nun', 'Chet'] },

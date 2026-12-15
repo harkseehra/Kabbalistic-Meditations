@@ -858,28 +858,40 @@ const MOBILE_NODES = {
   Malkhut: { x: 820, y: 5550 },
 };
 
-// Adam's routes as traffic, not marks (author's correction,
+// Prophets' routes as traffic, not marks (author's correction,
 // 14 December 2026): the gates are the native marks, strongest;
 // a route is drawn as a route — a dashed, arrowed line laid
-// over the connecting paths, direction toward Mem — while the
-// route letters themselves stay plain. Segments are trimmed
-// clear of the sefirot circles so each arrowhead shows.
-const ROUTE_LETTERS = (PROPHET_GATES.find((n) => n.routes)?.routes || []).flatMap((r) => r.letters);
+// over the connecting paths, direction of travel toward the
+// route's end — while the route letters themselves stay plain.
+// Segments are trimmed clear of the sefirot circles so each
+// arrowhead shows. Segments belong to a prophet: Adam's Gimel
+// travels down to Gevurah, Chavah's Gimel travels up to Binah,
+// so each carries its entry id and only that prophet's segments
+// light. A route marked reverse travels against its paths'
+// drawn direction (Chavah upward: Tzadi Tiferet to Gevurah,
+// Gimel Gevurah to Binah).
 function routeSegments(nodes) {
-  return ROUTE_LETTERS.map((letter) => {
-    const path = PATHS.find((q) => q.letter === letter);
-    const a = nodes[path.from];
-    const b = nodes[path.to];
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const len = Math.hypot(dx, dy);
-    const trim = 215 / len;
-    return {
-      letter,
-      x1: a.x + dx * trim, y1: a.y + dy * trim,
-      x2: b.x - dx * trim, y2: b.y - dy * trim,
-    };
-  });
+  const segs = [];
+  for (const entry of PROPHET_GATES) {
+    for (const route of entry.routes || []) {
+      for (const letter of route.letters) {
+        const path = PATHS.find((q) => q.letter === letter);
+        const a = nodes[route.reverse ? path.to : path.from];
+        const b = nodes[route.reverse ? path.from : path.to];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const len = Math.hypot(dx, dy);
+        const trim = 215 / len;
+        segs.push({
+          entry: entry.id,
+          letter,
+          x1: a.x + dx * trim, y1: a.y + dy * trim,
+          x2: b.x - dx * trim, y2: b.y - dy * trim,
+        });
+      }
+    }
+  }
+  return segs;
 }
 const ROUTE_SEGMENTS_DESKTOP = routeSegments(NODES);
 const ROUTE_SEGMENTS_MOBILE = routeSegments(MOBILE_NODES);
@@ -904,7 +916,7 @@ function mobileTreeSvg() {
     s += `<text x="${gx}" y="${gy}" class="tree-letter" data-dir="${p.dir}" data-letter="${p.letter}" text-anchor="middle" dominant-baseline="central">${rec.glyph}</text>`;
   }
   for (const seg of ROUTE_SEGMENTS_MOBILE) {
-    s += `<line x1="${seg.x1}" y1="${seg.y1}" x2="${seg.x2}" y2="${seg.y2}" class="tree-route-overlay" data-route-letter="${seg.letter}" marker-end="url(#routeArrowM)" />`;
+    s += `<line x1="${seg.x1}" y1="${seg.y1}" x2="${seg.x2}" y2="${seg.y2}" class="tree-route-overlay" data-route-entry="${seg.entry}" data-route-letter="${seg.letter}" marker-end="url(#routeArrowM)" />`;
   }
   const d = MOBILE_NODES.Daat;
   s += `<g class="tree-sefirah" data-dirs="" data-name="Daat">`
@@ -1138,7 +1150,7 @@ function mobileTreeSvg() {
               Hidden until Adam is picked in Gates of the Prophets;
               the same lines show in print view. */}
           {ROUTE_SEGMENTS_DESKTOP.map((seg) => (
-            <line x1={seg.x1} y1={seg.y1} x2={seg.x2} y2={seg.y2} class="tree-route-overlay" data-route-letter={seg.letter} marker-end="url(#routeArrow)" />
+            <line x1={seg.x1} y1={seg.y1} x2={seg.x2} y2={seg.y2} class="tree-route-overlay" data-route-entry={seg.entry} data-route-letter={seg.letter} marker-end="url(#routeArrow)" />
           ))}
           {/* Da'at — dashed, drawn after the paths so they pass behind it.
               It ends no path, so it belongs to no direction and dims
@@ -1785,16 +1797,26 @@ function mobileTreeSvg() {
           let html = 'Gates of the Prophets — ' + title + ': ' + named + '.'
             + hebrewChainHtml(entry.gates);
           if (entry.routes) {
-            // Adam only, for now: both routes from Keter to the
-            // last gate, named in one compact line, each route's
+            // Routes named in one compact line, each route's
             // Hebrew sequence on its own line beneath, right to
-            // left.
-            const last = entry.gates[entry.gates.length - 1];
-            const routeNamed = (r) => r.via + ' ' + data.sefPointed[r.via] + ': '
-              + r.letters.map((l) => data.display[l] + ' ' + data.pointed[l]).join(' \u2192 ');
-            html += ' Routes to ' + data.display[last] + ' ' + data.pointed[last] + ' — '
-              + entry.routes.map(routeNamed).join(' \u00b7 ') + '.'
-              + entry.routes.map((r) => hebrewChainHtml([...r.letters, last])).join('');
+            // left. Adam: both routes from Keter to the last
+            // gate. Chavah: one road up to Binah, then her gates
+            // Vav and He across the crown.
+            const routeLettersNamed = (r) => r.letters
+              .map((l) => data.display[l] + ' ' + data.pointed[l]).join(' \u2192 ');
+            if (entry.routes.length === 1) {
+              const r = entry.routes[0];
+              html += ' Route to ' + r.via + ' ' + data.sefPointed[r.via] + ': '
+                + routeLettersNamed(r) + '.'
+                + hebrewChainHtml(r.letters);
+            } else {
+              const last = entry.gates[entry.gates.length - 1];
+              const routeNamed = (r) => r.via + ' ' + data.sefPointed[r.via] + ': '
+                + routeLettersNamed(r);
+              html += ' Routes to ' + data.display[last] + ' ' + data.pointed[last] + ' — '
+                + entry.routes.map(routeNamed).join(' \u00b7 ') + '.'
+                + entry.routes.map((r) => hebrewChainHtml([...r.letters, last])).join('');
+            }
           }
           return html;
         }
@@ -1810,16 +1832,17 @@ function mobileTreeSvg() {
           }
           const entry = prophetEntry(prophetPick);
           const letters = new Set(entry.gates);
-          // Adam only, for now: routes are shown as routes, not
-          // marks (author's correction, 14 December 2026) — a
-          // traffic system. The gates stay the native marks,
-          // strongest; the route letters stay plain, dimmed like
-          // every unselected letter, and the route itself is
-          // drawn as a dashed arrowed line over the connecting
-          // paths, both routes at the same time, direction
-          // toward the last gate. Every other name has no routes
-          // and behaves as before.
-          const routeLetters = new Set((entry.routes || []).flatMap((r) => r.letters));
+          // Routes are shown as routes, not marks (author's
+          // correction, 14 December 2026) — a traffic system.
+          // The gates stay the native marks, strongest; the
+          // route letters stay plain, dimmed like every
+          // unselected letter, and the route itself is drawn as
+          // a dashed arrowed line over the connecting paths, in
+          // the direction of travel. Segments belong to the
+          // picked prophet, so Adam's downward Gimel and
+          // Chavah's upward Gimel never light together. Names
+          // without routes behave as before.
+          const hasRoutes = Boolean(entry.routes);
           const lit = letters;
           const sefs = new Set();
           for (const l of lit) {
@@ -1836,7 +1859,7 @@ function mobileTreeSvg() {
               el.classList.toggle('tree-prophets-line', letters.has(el.dataset.letter));
             });
             svg.querySelectorAll('.tree-route-overlay').forEach((el) => {
-              el.classList.toggle('is-on', routeLetters.has(el.dataset.routeLetter));
+              el.classList.toggle('is-on', hasRoutes && el.dataset.routeEntry === entry.id);
             });
             svg.querySelectorAll('.tree-sefirah').forEach((el) => {
               el.classList.toggle('tree-prophets-dim', !sefs.has(el.dataset.name));
