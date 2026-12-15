@@ -29,7 +29,14 @@ export const PROPHET_GATES = [
   // Noach: two roads from Netzach to Cheth, shown both at the
   // same time — Kaph up to Chesed and Yod diagonally up to
   // Tiferet, Cheth joining Chesed and Tiferet; both travel
-  // against the paths' drawn direction (reverse).
+  // against the paths' drawn direction (reverse). Yosef: two
+  // roads between Tiferet and Binah, shown both at the same
+  // time — the long circuit Daleth down the middle from Keter
+  // to Tiferet, Tzadi across to Gevurah, Gimel up to Binah,
+  // and the direct Ayin from Tiferet up to Binah; Daleth
+  // travels as drawn, Tzadi, Gimel and Ayin against it
+  // (reverseLetters / reverse). His routes end at Binah, a
+  // sefirah, not at his last gate (routesTo).
   // No other name has routes until the author works on it.
   {
     id: 'adam', name: 'Adam', hebrewName: 'Adam', pointed: 'אָדָם', gates: ['Alef', 'Dalet', 'Mem'],
@@ -60,7 +67,14 @@ export const PROPHET_GATES = [
   },
   { id: 'jacob', name: 'Jacob', hebrewName: 'Yaakov', pointed: 'יַעֲקֹב', gates: ['Yud', 'Ayin', 'Kuf', 'Bet'] },
   { id: 'israel', name: 'Israel', hebrewName: 'Yisrael', pointed: 'יִשְׂרָאֵל', gates: ['Yud', 'Shin', 'Resh', 'Alef', 'Lamed'] },
-  { id: 'joseph', name: 'Joseph', hebrewName: 'Yosef', pointed: 'יוֹסֵף', gates: ['Yud', 'Vav', 'Samekh', 'Peh'] },
+  {
+    id: 'joseph', name: 'Joseph', hebrewName: 'Yosef', pointed: 'יוֹסֵף', gates: ['Yud', 'Vav', 'Samekh', 'Peh'],
+    routesTo: 'Binah',
+    routes: [
+      { via: 'Gevurah', letters: ['Dalet', 'Tzadi', 'Gimel'], reverseLetters: ['Tzadi', 'Gimel'] },
+      { via: 'Tiferet', letters: ['Ayin'], reverse: true },
+    ],
+  },
   { id: 'moses', name: 'Moses', hebrewName: 'Moshe', pointed: 'מֹשֶׁה', gates: ['Mem', 'Shin', 'He'] },
   { id: 'yeshua', name: 'Jesus', hebrewName: 'Yeshua', pointed: 'יֵשׁוּעַ', gates: ['Yud', 'Shin', 'Vav', 'Ayin'] },
   { id: 'yehoshua', name: 'Yehoshua', hebrewName: 'Yehoshua', pointed: 'יְהוֹשֻׁעַ', gates: ['Yud', 'He', 'Vav', 'Shin', 'Ayin'] },
