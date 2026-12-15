@@ -881,7 +881,13 @@ const MOBILE_NODES = {
 // Tzadi and Gimel up against it, and the direct Ayin up
 // against it; Gimel and Tzadi shared with Chavah's road in
 // the same upward direction, Daleth with Sarah's downward,
-// per-entry segments keep each prophet's own.
+// per-entry segments keep each prophet's own. Moshe: three
+// roads from Mem to Shin at once, one up each pillar — Pe
+// and Gimel to Binah, Resh and Daleth up the middle through
+// Da'at with Alef across from Gevurah to Chesed, Kaph and
+// Beth to Chakhmah — every upward segment reverse, Alef as
+// drawn; Gimel, Daleth, Kaph and Beth shared with earlier
+// prophets, per-entry segments keep each his own.
 function routeSegments(nodes) {
   const segs = [];
   for (const entry of PROPHET_GATES) {
@@ -1822,6 +1828,10 @@ function mobileTreeSvg() {
             // roads to Binah (routesTo, a sefirah, not his last
             // gate) — the long circuit via Gevurah (Daleth,
             // Tzadi, Gimel) and the direct Ayin via Tiferet.
+            // Moshe: three roads from Mem to Shin
+            // (routesToGate, his middle gate) — via Binah (Pe,
+            // Gimel), via Tiferet (Resh, Daleth, Alef) and via
+            // Chakhmah (Kaph, Beth).
             const routeLettersNamed = (r) => r.letters
               .map((l) => data.display[l] + ' ' + data.pointed[l]).join(' \u2192 ');
             if (entry.routes.length === 1) {
@@ -1834,15 +1844,17 @@ function mobileTreeSvg() {
               const routeNamed = (r) => r.via + ' ' + data.sefPointed[r.via] + ': '
                 + routeLettersNamed(r);
               // routesTo names a sefirah the roads end at
-              // (Yosef: Binah); otherwise they end at the last
-              // gate (Adam: Mem, Noach: Cheth), which closes
-              // each route's Hebrew sequence.
+              // (Yosef: Binah); routesToGate a gate that is
+              // not the last (Moshe: Shin); otherwise they end
+              // at the last gate (Adam: Mem, Noach: Cheth),
+              // which closes each route's Hebrew sequence.
+              const destGate = entry.routesToGate || last;
               const dest = entry.routesTo
                 ? entry.routesTo + ' ' + data.sefPointed[entry.routesTo]
-                : data.display[last] + ' ' + data.pointed[last];
+                : data.display[destGate] + ' ' + data.pointed[destGate];
               html += ' Routes to ' + dest + ' — '
                 + entry.routes.map(routeNamed).join(' \u00b7 ') + '.'
-                + entry.routes.map((r) => hebrewChainHtml(entry.routesTo ? r.letters : [...r.letters, last])).join('');
+                + entry.routes.map((r) => hebrewChainHtml(entry.routesTo ? r.letters : [...r.letters, destGate])).join('');
             }
           }
           return html;
