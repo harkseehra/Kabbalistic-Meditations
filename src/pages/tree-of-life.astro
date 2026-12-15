@@ -933,7 +933,7 @@ function mobileTreeSvg() {
     const rec = letterRecord(p.letter);
     s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="tree-line tree-line-${p.dir}" data-dir="${p.dir}" data-letter="${p.letter}" />`;
     s += `<text x="${gx}" y="${gy}" class="tree-letter" data-dir="${p.dir}" data-letter="${p.letter}" text-anchor="middle" dominant-baseline="central">${rec.glyph}</text>`;
-    s += `<g class="tree-order-badge" data-letter="${p.letter}"><rect x="${gx - 157}" y="${gy - 153}" width="104" height="96" rx="48" data-cx="${gx - 105}" class="tree-order-badge-box" /><text x="${gx - 105}" y="${gy - 105}" class="tree-order-badge-num" text-anchor="middle" dominant-baseline="central"></text></g>`;
+    s += `<g class="tree-order-badge" data-letter="${p.letter}"><rect x="${gx - 52}" y="${gy - 233}" width="104" height="96" rx="48" data-cx="${gx}" class="tree-order-badge-box" /><text x="${gx}" y="${gy - 185}" class="tree-order-badge-num" text-anchor="middle" dominant-baseline="central"></text></g>`;
   }
   for (const seg of ROUTE_SEGMENTS_MOBILE) {
     s += `<line x1="${seg.x1}" y1="${seg.y1}" x2="${seg.x2}" y2="${seg.y2}" class="tree-route-overlay" data-route-entry="${seg.entry}" data-route-letter="${seg.letter}" marker-end="url(#routeArrowM)" />`;
@@ -1166,8 +1166,8 @@ function mobileTreeSvg() {
                     selected name/spelling (1st, 2nd, 3rd...),
                     shown only while a gates view picks it. */}
                 <g class="tree-order-badge" data-letter={p.letter}>
-                  <rect x={c.cx - 217} y={c.cy - 202} width="104" height="104" rx="52" data-cx={c.cx - 165} class="tree-order-badge-box" />
-                  <text x={c.cx - 165} y={c.cy - 150} class="tree-order-badge-num" text-anchor="middle" dominant-baseline="central"></text>
+                  <rect x={c.x + 256} y={c.y + 22} width="104" height="104" rx="52" data-cx={c.x + 308} class="tree-order-badge-box" />
+                  <text x={c.x + 308} y={c.y + 74} class="tree-order-badge-num" text-anchor="middle" dominant-baseline="central"></text>
                 </g>
               </g>
             );
@@ -2508,10 +2508,12 @@ function mobileTreeSvg() {
     stroke-width: 32;
     stroke-linejoin: round;
   }
-  /* Gate order badge: a small numbered pill at the gate's
-     upper left, shown only while a gates view selects it.
-     It sits clear of the glyph and the card name, and prints
-     with the sheet. */
+  /* Gate order badge: a small numbered pill shown only while
+     a gates view selects the gate. On desktop it sits in the
+     card's clear upper area, right of the name and pointed
+     spelling and left of the gematria seal; on mobile it sits
+     directly above the glyph. It obscures neither name nor
+     glyph, and prints with the sheet. */
   .tree-order-badge { opacity: 0; pointer-events: none; }
   .tree-order-badge.is-on { opacity: 1; }
   .tree-order-badge-box {
