@@ -26,6 +26,10 @@ export const PROPHET_GATES = [
   // Yesod, then the route up the right pillar Nun, Kaph, Beth
   // to Chakhmah, her gate He closing to Keter; Daleth travels
   // as drawn, the right pillar against it (reverseLetters).
+  // Noach: two roads from Netzach to Cheth, shown both at the
+  // same time — Kaph up to Chesed and Yod diagonally up to
+  // Tiferet, Cheth joining Chesed and Tiferet; both travel
+  // against the paths' drawn direction (reverse).
   // No other name has routes until the author works on it.
   {
     id: 'adam', name: 'Adam', hebrewName: 'Adam', pointed: 'אָדָם', gates: ['Alef', 'Dalet', 'Mem'],
@@ -47,7 +51,13 @@ export const PROPHET_GATES = [
       { via: 'Chakhmah', letters: ['Dalet', 'Nun', 'Kaf', 'Bet'], reverseLetters: ['Nun', 'Kaf', 'Bet'] },
     ],
   },
-  { id: 'noah', name: 'Noah', hebrewName: 'Noach', pointed: 'נֹחַ', gates: ['Nun', 'Chet'] },
+  {
+    id: 'noah', name: 'Noah', hebrewName: 'Noach', pointed: 'נֹחַ', gates: ['Nun', 'Chet'],
+    routes: [
+      { via: 'Chesed', letters: ['Kaf'], reverse: true },
+      { via: 'Tiferet', letters: ['Yud'], reverse: true },
+    ],
+  },
   { id: 'jacob', name: 'Jacob', hebrewName: 'Yaakov', pointed: 'יַעֲקֹב', gates: ['Yud', 'Ayin', 'Kuf', 'Bet'] },
   { id: 'israel', name: 'Israel', hebrewName: 'Yisrael', pointed: 'יִשְׂרָאֵל', gates: ['Yud', 'Shin', 'Resh', 'Alef', 'Lamed'] },
   { id: 'joseph', name: 'Joseph', hebrewName: 'Yosef', pointed: 'יוֹסֵף', gates: ['Yud', 'Vav', 'Samekh', 'Peh'] },

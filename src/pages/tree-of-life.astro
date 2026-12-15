@@ -874,7 +874,9 @@ const MOBILE_NODES = {
 // (Nun, Kaph, Beth) up against it — those letters are named
 // in reverseLetters. Beth and Kaph are shared with Adam's
 // Chakhmah route travelling down; per-entry segments keep
-// the two directions separate.
+// the two directions separate. Noach: two roads from Netzach
+// to Cheth at once — Kaph up to Chesed, Yod up to Tiferet —
+// both reverse, against the paths' drawn direction.
 function routeSegments(nodes) {
   const segs = [];
   for (const entry of PROPHET_GATES) {
@@ -1810,6 +1812,8 @@ function mobileTreeSvg() {
             // Vav and He across the crown. Sarah: one circuit
             // to Chakhmah — Daleth down the middle, Nun, Kaph,
             // Beth up the right pillar — then He closes it.
+            // Noach: both roads from Netzach to Cheth, via
+            // Chesed (Kaph) and via Tiferet (Yod).
             const routeLettersNamed = (r) => r.letters
               .map((l) => data.display[l] + ' ' + data.pointed[l]).join(' \u2192 ');
             if (entry.routes.length === 1) {
