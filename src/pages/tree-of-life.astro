@@ -869,15 +869,21 @@ const MOBILE_NODES = {
 // so each carries its entry id and only that prophet's segments
 // light. A route marked reverse travels against its paths'
 // drawn direction (Chavah upward: Tzadi Tiferet to Gevurah,
-// Gimel Gevurah to Binah).
+// Gimel Gevurah to Binah). A circuit may mix directions:
+// Sarah's Daleth travels down as drawn, her right pillar
+// (Nun, Kaph, Beth) up against it — those letters are named
+// in reverseLetters. Beth and Kaph are shared with Adam's
+// Chakhmah route travelling down; per-entry segments keep
+// the two directions separate.
 function routeSegments(nodes) {
   const segs = [];
   for (const entry of PROPHET_GATES) {
     for (const route of entry.routes || []) {
       for (const letter of route.letters) {
         const path = PATHS.find((q) => q.letter === letter);
-        const a = nodes[route.reverse ? path.to : path.from];
-        const b = nodes[route.reverse ? path.from : path.to];
+        const reverse = route.reverse || (route.reverseLetters || []).includes(letter);
+        const a = nodes[reverse ? path.to : path.from];
+        const b = nodes[reverse ? path.from : path.to];
         const dx = b.x - a.x;
         const dy = b.y - a.y;
         const len = Math.hypot(dx, dy);
@@ -1801,7 +1807,9 @@ function mobileTreeSvg() {
             // Hebrew sequence on its own line beneath, right to
             // left. Adam: both routes from Keter to the last
             // gate. Chavah: one road up to Binah, then her gates
-            // Vav and He across the crown.
+            // Vav and He across the crown. Sarah: one circuit
+            // to Chakhmah — Daleth down the middle, Nun, Kaph,
+            // Beth up the right pillar — then He closes it.
             const routeLettersNamed = (r) => r.letters
               .map((l) => data.display[l] + ' ' + data.pointed[l]).join(' \u2192 ');
             if (entry.routes.length === 1) {

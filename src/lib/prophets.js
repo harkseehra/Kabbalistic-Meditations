@@ -21,8 +21,12 @@ export const PROPHET_GATES = [
   // from Tiferet up Tzadi to Gevurah, up Gimel to Binah, then
   // her gates Vav to Keter and He to Chakhmah; her route
   // segments travel upward, against the paths' drawn direction
-  // (reverse). No other name has routes until the author works
-  // on it.
+  // (reverse). Sarah: a full circuit — from Keter down the
+  // middle pillar Daleth to Tiferet, her gate Resh down to
+  // Yesod, then the route up the right pillar Nun, Kaph, Beth
+  // to Chakhmah, her gate He closing to Keter; Daleth travels
+  // as drawn, the right pillar against it (reverseLetters).
+  // No other name has routes until the author works on it.
   {
     id: 'adam', name: 'Adam', hebrewName: 'Adam', pointed: 'אָדָם', gates: ['Alef', 'Dalet', 'Mem'],
     routes: [
@@ -37,7 +41,12 @@ export const PROPHET_GATES = [
     ],
   },
   { id: 'abraham', name: 'Abraham', hebrewName: 'Avraham', pointed: 'אַבְרָהָם', gates: ['Alef', 'Bet', 'Resh', 'He', 'Mem'] },
-  { id: 'sarah', name: 'Sarah', hebrewName: 'Sarah', pointed: 'שָׂרָה', gates: ['Shin', 'Resh', 'He'] },
+  {
+    id: 'sarah', name: 'Sarah', hebrewName: 'Sarah', pointed: 'שָׂרָה', gates: ['Shin', 'Resh', 'He'],
+    routes: [
+      { via: 'Chakhmah', letters: ['Dalet', 'Nun', 'Kaf', 'Bet'], reverseLetters: ['Nun', 'Kaf', 'Bet'] },
+    ],
+  },
   { id: 'noah', name: 'Noah', hebrewName: 'Noach', pointed: 'נֹחַ', gates: ['Nun', 'Chet'] },
   { id: 'jacob', name: 'Jacob', hebrewName: 'Yaakov', pointed: 'יַעֲקֹב', gates: ['Yud', 'Ayin', 'Kuf', 'Bet'] },
   { id: 'israel', name: 'Israel', hebrewName: 'Yisrael', pointed: 'יִשְׂרָאֵל', gates: ['Yud', 'Shin', 'Resh', 'Alef', 'Lamed'] },
