@@ -46,6 +46,13 @@ export const PROPHET_GATES = [
   // direction (reverse / reverseLetters); Alef travels as
   // drawn. His roads end at Shin, his middle gate, not his
   // last (routesToGate).
+  // Yeshua: two roads from Yod up to Shin, shown both at the
+  // same time — the right pillar Kaph, Beth to Chakhmah, then
+  // He from Chakhmah to Keter; and the middle Daleth straight
+  // up from Tiferet through Da'at to Shin at the centre. His
+  // gate Ayin already binds Tiferet to Binah. Every segment
+  // travels against its path's drawn direction (reverse).
+  // His roads end at Shin, his second gate (routesToGate).
   // No other name has routes until the author works on it.
   {
     id: 'adam', name: 'Adam', hebrewName: 'Adam', pointed: 'אָדָם', gates: ['Alef', 'Dalet', 'Mem'],
@@ -93,7 +100,14 @@ export const PROPHET_GATES = [
       { via: 'Chakhmah', letters: ['Kaf', 'Bet'], reverse: true },
     ],
   },
-  { id: 'yeshua', name: 'Jesus', hebrewName: 'Yeshua', pointed: 'יֵשׁוּעַ', gates: ['Yud', 'Shin', 'Vav', 'Ayin'] },
+  {
+    id: 'yeshua', name: 'Jesus', hebrewName: 'Yeshua', pointed: 'יֵשׁוּעַ', gates: ['Yud', 'Shin', 'Vav', 'Ayin'],
+    routesToGate: 'Shin',
+    routes: [
+      { via: 'Chakhmah', letters: ['Kaf', 'Bet', 'He'], reverse: true },
+      { via: 'Tiferet', letters: ['Dalet'], reverse: true },
+    ],
+  },
   { id: 'yehoshua', name: 'Yehoshua', hebrewName: 'Yehoshua', pointed: 'יְהוֹשֻׁעַ', gates: ['Yud', 'He', 'Vav', 'Shin', 'Ayin'] },
   { id: 'mary', name: 'Mary', hebrewName: 'Miryam', pointed: 'מִרְיָם', gates: ['Mem', 'Resh', 'Yud', 'Mem'] },
   { id: 'john', name: 'John', hebrewName: 'Yochanan', pointed: 'יוֹחָנָן', gates: ['Yud', 'Vav', 'Chet', 'Nun', 'Nun'] },

@@ -933,6 +933,7 @@ function mobileTreeSvg() {
     const rec = letterRecord(p.letter);
     s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="tree-line tree-line-${p.dir}" data-dir="${p.dir}" data-letter="${p.letter}" />`;
     s += `<text x="${gx}" y="${gy}" class="tree-letter" data-dir="${p.dir}" data-letter="${p.letter}" text-anchor="middle" dominant-baseline="central">${rec.glyph}</text>`;
+    s += `<g class="tree-order-badge" data-letter="${p.letter}"><rect x="${gx - 157}" y="${gy - 153}" width="104" height="96" rx="48" data-cx="${gx - 105}" class="tree-order-badge-box" /><text x="${gx - 105}" y="${gy - 105}" class="tree-order-badge-num" text-anchor="middle" dominant-baseline="central"></text></g>`;
   }
   for (const seg of ROUTE_SEGMENTS_MOBILE) {
     s += `<line x1="${seg.x1}" y1="${seg.y1}" x2="${seg.x2}" y2="${seg.y2}" class="tree-route-overlay" data-route-entry="${seg.entry}" data-route-letter="${seg.letter}" marker-end="url(#routeArrowM)" />`;
@@ -1161,6 +1162,13 @@ function mobileTreeSvg() {
                     through other letters' glyphs (the middle pillar
                     through Shin, Alef and Mem) read the same way. */}
                 <text x={c.cx} y={c.cy} class="tree-letter" data-dir={p.dir} data-letter={p.letter} text-anchor="middle" dominant-baseline="central">{c.glyph}</text>
+                {/* Gate order badge: the letter's place in the
+                    selected name/spelling (1st, 2nd, 3rd...),
+                    shown only while a gates view picks it. */}
+                <g class="tree-order-badge" data-letter={p.letter}>
+                  <rect x={c.cx - 217} y={c.cy - 202} width="104" height="104" rx="52" data-cx={c.cx - 165} class="tree-order-badge-box" />
+                  <text x={c.cx - 165} y={c.cy - 150} class="tree-order-badge-num" text-anchor="middle" dominant-baseline="central"></text>
+                </g>
               </g>
             );
           })}
@@ -1412,7 +1420,43 @@ function mobileTreeSvg() {
         // Both day views dim by a class the script sets — the
         // letters change daily, so no stylesheet rule can name
         // them. Same 0.15 as a direction focus.
+        // Gate order badges (author's direction, 14 December
+        // 2026): when gates or a name are selected, each gate
+        // carries its order — Beth 1st, Yod 2nd, Tav 3rd;
+        // Adam: Alef 1, Daleth 2, Mem 3 — so the spelling
+        // reads on the chart itself. Route/bridge letters get
+        // no number: routes are traffic only. A letter that
+        // occurs twice shows both numbers on one badge (1\u00b73).
+        function clearOrderBadges() {
+          svgs.forEach((svg) => svg.querySelectorAll('.tree-order-badge.is-on').forEach((el) => {
+            el.classList.remove('is-on');
+            const tx = el.querySelector('.tree-order-badge-num');
+            if (tx) tx.textContent = '';
+          }));
+        }
+        function setOrderBadges(seq) {
+          clearOrderBadges();
+          const byLetter = {};
+          seq.forEach((l, i) => { (byLetter[l] = byLetter[l] || []).push(i + 1); });
+          svgs.forEach((svg) => {
+            svg.querySelectorAll('.tree-order-badge').forEach((el) => {
+              const nums = byLetter[el.dataset.letter];
+              if (!nums) return;
+              const label = nums.join('\u00b7');
+              const tx = el.querySelector('.tree-order-badge-num');
+              const box = el.querySelector('.tree-order-badge-box');
+              if (tx) tx.textContent = label;
+              if (box) {
+                const w = Math.max(104, 52 + label.length * 34);
+                box.setAttribute('width', String(w));
+                box.setAttribute('x', String(Number(box.dataset.cx) - w / 2));
+              }
+              el.classList.add('is-on');
+            });
+          });
+        }
         function clearDayDim() {
+          clearOrderBadges();
           svgs.forEach((svg) => svg.querySelectorAll('.tree-route-overlay.is-on').forEach((el) => el.classList.remove('is-on')));
           svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim, .tree-gates-dim, .tree-allgates-dim, .tree-allgates-fade, .tree-allgates-line, .tree-chains-dim, .tree-chains-line, .tree-prophets-dim, .tree-prophets-line, .tree-birth-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim', 'tree-allgates-dim', 'tree-allgates-fade', 'tree-allgates-line', 'tree-chains-dim', 'tree-chains-line', 'tree-prophets-dim', 'tree-prophets-line', 'tree-birth-dim')));
         }
@@ -1651,11 +1695,13 @@ function mobileTreeSvg() {
         // while two are picked does nothing.
         function applyAllGates() {
           if (!allGatesLetters.length) {
+            clearOrderBadges();
             svgs.forEach((svg) => svg.querySelectorAll('.tree-allgates-dim, .tree-allgates-fade, .tree-allgates-line').forEach((el) => el.classList.remove('tree-allgates-dim', 'tree-allgates-fade', 'tree-allgates-line')));
             if (allGatesNote) allGatesNote.hidden = true;
             pickButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
             return;
           }
+          setOrderBadges(allGatesLetters.flatMap((src) => data.gates[src]));
           const c = chainOfLetters(allGatesLetters);
           svgs.forEach((svg) => {
             svg.querySelectorAll('.tree-card, .tree-letter').forEach((el) => {
@@ -1698,11 +1744,13 @@ function mobileTreeSvg() {
         // Gates Extended shows it again.
         function applyGatesExtended() {
           if (!gateExtLetter) {
+            clearOrderBadges();
             svgs.forEach((svg) => svg.querySelectorAll('.tree-allgates-dim, .tree-allgates-fade, .tree-allgates-line').forEach((el) => el.classList.remove('tree-allgates-dim', 'tree-allgates-fade', 'tree-allgates-line')));
             if (gateExtNote) gateExtNote.hidden = true;
             gateExtPickButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
             return;
           }
+          setOrderBadges(data.gates[gateExtLetter]);
           const family = [];
           for (const g of data.gates[gateExtLetter]) if (!family.includes(g)) family.push(g);
           const c = chainOfLetters(family);
@@ -1758,6 +1806,7 @@ function mobileTreeSvg() {
         }
         function applyChains() {
           if (!chainsLetter) {
+            clearOrderBadges();
             svgs.forEach((svg) => svg.querySelectorAll('.tree-chains-dim, .tree-chains-line').forEach((el) => el.classList.remove('tree-chains-dim', 'tree-chains-line')));
             if (chainsNote) chainsNote.hidden = true;
         if (prophetsNote) prophetsNote.hidden = true;
@@ -1765,6 +1814,7 @@ function mobileTreeSvg() {
             return;
           }
           const c = data.chains[chainsLetter];
+          setOrderBadges(c.seq);
           const letters = new Set(c.seq);
           const sefs = new Set();
           for (const l of letters) {
@@ -1861,6 +1911,7 @@ function mobileTreeSvg() {
         }
         function applyProphets() {
           if (!prophetPick) {
+            clearOrderBadges();
             svgs.forEach((svg) => {
               svg.querySelectorAll('.tree-prophets-dim, .tree-prophets-line').forEach((el) => el.classList.remove('tree-prophets-dim', 'tree-prophets-line'));
               svg.querySelectorAll('.tree-route-overlay.is-on').forEach((el) => el.classList.remove('is-on'));
@@ -1870,6 +1921,7 @@ function mobileTreeSvg() {
             return;
           }
           const entry = prophetEntry(prophetPick);
+          setOrderBadges(entry.gates);
           const letters = new Set(entry.gates);
           // Routes are shown as routes, not marks (author's
           // correction, 14 December 2026) — a traffic system.
@@ -2455,6 +2507,25 @@ function mobileTreeSvg() {
     stroke: var(--paper);
     stroke-width: 32;
     stroke-linejoin: round;
+  }
+  /* Gate order badge: a small numbered pill at the gate's
+     upper left, shown only while a gates view selects it.
+     It sits clear of the glyph and the card name, and prints
+     with the sheet. */
+  .tree-order-badge { opacity: 0; pointer-events: none; }
+  .tree-order-badge.is-on { opacity: 1; }
+  .tree-order-badge-box {
+    fill: var(--accent);
+    stroke: var(--paper);
+    stroke-width: 6;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .tree-order-badge-num {
+    font-family: var(--font-sans);
+    font-size: 56px;
+    font-weight: 700;
+    fill: var(--paper);
   }
   .tree-circle {
     fill: url(#sefirahGrad);
