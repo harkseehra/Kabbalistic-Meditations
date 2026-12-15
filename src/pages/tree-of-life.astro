@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PRAYER_ROWS } from '../lib/prayer.js';
 import { LETTERS } from '../lib/transits.js';
-import { letterRecord, letterFromGlyph, gatesOf, GATES } from '../lib/letters.js';
+import { letterRecord, letterFromGlyph, gatesOf, GATES, MONTHS } from '../lib/letters.js';
 import { DISPLAY, canonicalName } from '../lib/mothers.js';
 import { CHAINS, CHAIN_CATEGORIES } from '../lib/chains.js';
 import { PROPHET_GATES, DIVINE_NAME_GATES } from '../lib/prophets.js';
@@ -194,6 +194,24 @@ const TODAY_SIGNS = [
   { name: 'Aquarius', letter: 'Tzadi' },
   { name: 'Pisces', letter: 'Qof' },
 ];
+// Hebrew month of each sign (letters.js MONTHS, as stated on the
+// codex), its pointed Hebrew, and the sign's English months from
+// the conventional date ranges in transits.js — month and sign
+// together, the Hebrew month system the author confirmed for the
+// week view (14 December 2026).
+const MONTH_POINTED = {
+  Nisan: 'נִיסָן', Iyyar: 'אִיָּר', Siwan: 'סִיוָן', Tammuz: 'תַּמּוּז',
+  Av: 'אָב', Elul: 'אֱלוּל', Tishri: 'תִּשְׁרֵי', Marcheshwan: 'מַרְחֶשְׁוָן',
+  Kislew: 'כִּסְלֵו', Tevet: 'טֵבֵת', Shevat: 'שְׁבָט', Adar: 'אֲדָר',
+};
+const ENGLISH_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+for (const s of TODAY_SIGNS) {
+  const rec = LETTERS.find((l) => l.sign === s.name);
+  s.month = MONTHS[s.name];
+  s.monthPointed = MONTH_POINTED[s.month];
+  s.englishMonths = ENGLISH_MONTHS[rec.start[0] - 1] + '–' + ENGLISH_MONTHS[rec.end[0] - 1];
+  s.englishRange = rec.start[1] + ' ' + ENGLISH_MONTHS[rec.start[0] - 1] + ' – ' + rec.end[1] + ' ' + ENGLISH_MONTHS[rec.end[0] - 1];
+}
 // The ephemeris — the horoscope's own, copied verbatim from
 // current-horoscope.astro. ORBIT rides to the browser in the JSON
 // block below; the functions live here in the frontmatter and
@@ -283,24 +301,32 @@ function todayPair(weekdayIdx, now) {
     planet: { ...s, tree: canonicalName(s.letter) },
   };
 }
-function todayNoteText(pair) {
+function todayNoteText(pair, date) {
   const dd = TODAY_PATHS[pair.day.tree].dir;
   const md = TODAY_PATHS[pair.planet.tree].dir;
-  const dp = letterRecord(canonicalName(pair.day.letter)).pointed;
-  const pp = letterRecord(canonicalName(pair.planet.letter)).pointed;
-  return `Today — ${pair.day.letter} ${dp}, ${pair.day.planet}, ${pair.day.weekday}, flows ${DIR_WORDS[dd]} · ${pair.planet.letter} ${pp}, ${pair.planet.name}, where ${pair.day.planet} stands, flows ${DIR_WORDS[md]}`;
+  const dp = letterRecord(pair.day.tree).pointed;
+  const pp = letterRecord(pair.planet.tree).pointed;
+  const g = gatesOfPair(pair);
+  const dayList = g.dayGates.map(pointedName).join(', ');
+  const planetList = g.planetGates.map(pointedName).join(', ');
+  const sefs = g.sefirot.map((x) => x + ' ' + (SEFIROT.find((y) => y.name === x)?.pointed ?? '')).join(', ');
+  const when = date
+    ? `${pair.day.weekday === 'Saturday' ? 'Saturday — Shabbat' : pair.day.weekday} ${date.getDate()} ${ENGLISH_MONTHS[date.getMonth()]} ${date.getFullYear()}`
+    : pair.day.weekday;
+  let text = `${when} — 1 ${DISPLAY[pair.day.tree]} ${dp}, ${pair.day.planet}, flows ${DIR_WORDS[dd]} · 2 ${DISPLAY[pair.planet.tree]} ${pp}, ${pair.planet.name}, where ${pair.day.planet} stands, flows ${DIR_WORDS[md]} — ${pair.planet.month} ${pair.planet.monthPointed} · ${pair.planet.englishMonths} (${pair.planet.englishRange}). Gates — ${pointedName(pair.day.tree)}: ${dayList} · ${pointedName(pair.planet.tree)}: ${planetList} — bringing ${sefs}.`;
+  if (g.closings.length) text += ' ' + g.closings.join('; ') + '.';
+  return text;
 }
 // The build date in Toronto time — the client recomputes from the
 // visitor's own date and corrects the note on load, so a build near
 // midnight can never leave yesterday's letters standing.
 const _buildNow = new Date();
-const _toronto = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Toronto', weekday: 'long' }).formatToParts(_buildNow);
+const _toronto = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Toronto', weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(_buildNow);
 const _tp = Object.fromEntries(_toronto.map((p) => [p.type, p.value]));
 const TODAY_BUILD = todayPair(
   ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].indexOf(_tp.weekday),
   _buildNow,
 );
-const TODAY_NOTE = todayNoteText(TODAY_BUILD);
 
 // ---- Today's gates ----
 // Each of today's two letters opens into its gates — the letters
@@ -317,7 +343,7 @@ const TODAY_NOTE = todayNoteText(TODAY_BUILD);
 // so the visitor's date is worked out by the same code.
 const PLAIN_NAME = { Peh: 'Pe', Kuf: 'Qof', Yud: 'Yod' };
 function plainName(c) { return PLAIN_NAME[c] || c; }
-function pointedName(c) { return plainName(c) + ' ' + letterRecord(c).pointed; }
+function pointedName(c) { return DISPLAY[c] + ' ' + letterRecord(c).pointed; }
 const STRIP_NIKKUD = /[\u0591-\u05C7]/g;
 const SEF_CONSONANTS = {
   ...Object.fromEntries(SEFIROT.map((s) => [s.name, s.pointed.replace(STRIP_NIKKUD, '')])),
@@ -365,6 +391,8 @@ function gatesNoteText(pair) {
   return text;
 }
 const TODAY_GATES_NOTE = gatesNoteText(TODAY_BUILD);
+// Worked out here, after the gates data the extended note reads.
+const TODAY_NOTE = todayNoteText(TODAY_BUILD, new Date(+_tp.year, +_tp.month - 1, +_tp.day));
 
 // ---- All Gates ----
 // A seventh view: any of the 22 letters, picked from a picker
@@ -967,7 +995,7 @@ function mobileTreeSvg() {
   <div class="tree-page">
     <h1>The Tree of Life</h1>
 
-    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples — or Today, for the day's two letters, or Today's Gates, for the gates of the day's two letters, or All Gates, to pick one or two letters and follow their chains — or Gates Extended, to pick one letter and follow its gates' chains — or Chains, to pick one letter and follow its continuation, letter handing over to letter by the ending of its name until it bounces into its final form — or Gates of the Prophets, to pick a prophet or a divine name and see its gates, the letters of its name, light on the Tree — or Birth Chart, for your own birth chart on the Tree. The chains in full — the hierarchy, the seven doubles, the twelve simples — are set out as a document under this section: <a href={`${BASE}tree-of-life/chains/`}>The Chains of the Letters</a>. The letters themselves, in order, each with its name spelled out in Hebrew, stand on their own page: <a href={`${BASE}hebrew-alphabet/`}>The Hebrew Alphabet</a>.</p>
+    <p>The Tree is the map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. On a wide screen every letter carries its record on its own card, on the diagram itself: a double its planet and day and face gate, a simple its parent, its organ and sense, its sign and month, a mother its element and place. On a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a direction below to bring its letters and sefirot into focus — horizontal the three mothers, vertical the seven doubles, diagonal the twelve simples — or Today, for the week's seven planet days — today first, each day selectable — or Today's Gates, for the gates of the day's two letters, or All Gates, to pick one or two letters and follow their chains — or Gates Extended, to pick one letter and follow its gates' chains — or Chains, to pick one letter and follow its continuation, letter handing over to letter by the ending of its name until it bounces into its final form — or Gates of the Prophets, to pick a prophet or a divine name and see its gates, the letters of its name, light on the Tree — or Birth Chart, for your own birth chart on the Tree. The chains in full — the hierarchy, the seven doubles, the twelve simples — are set out as a document under this section: <a href={`${BASE}tree-of-life/chains/`}>The Chains of the Letters</a>. The letters themselves, in order, each with its name spelled out in Hebrew, stand on their own page: <a href={`${BASE}hebrew-alphabet/`}>The Hebrew Alphabet</a>.</p>
 
     <p>Da’at is drawn dashed: it is not counted among the ten sefirot.</p>
 
@@ -984,7 +1012,7 @@ function mobileTreeSvg() {
       <button type="button" class="tree-focus-btn" data-focus="chains" aria-pressed="false">Chains</button>
       <button type="button" class="tree-focus-btn" data-focus="prophets" aria-pressed="false">Gates of the Prophets</button>
       <button type="button" class="tree-focus-btn" data-focus="birthchart" aria-pressed="false">Birth Chart</button>
-      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the day's two letters · Today's Gates — the day's gates · All Gates — one or two letters' chains · Gates Extended — one letter's gate family · Chains — one letter's continuation · Gates of the Prophets — a name's gates · Birth Chart — your chart's letters</span>
+      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the week, day by day · Today's Gates — the day's gates · All Gates — one or two letters' chains · Gates Extended — one letter's gate family · Chains — one letter's continuation · Gates of the Prophets — a name's gates · Birth Chart — your chart's letters</span>
     </div>
 
     <div class="tree-print-toolbar">
@@ -997,6 +1025,20 @@ function mobileTreeSvg() {
       <p class="tree-print-subtitle" id="tree-print-subtitle">All</p>
     </div>
 
+    {/* Today Extended — the week selector, Sunday to Shabbat,
+        shown only when the Today view is chosen. Today itself is
+        pre-selected; each day carries its planet, its double and
+        the sign letter where that planet stands on that date of
+        this week. The client fills the dates and letters from
+        the visitor's own week. */}
+    <div class="tree-today-picker" id="tree-today-picker" hidden role="group" aria-label="Choose a day of this week">
+      {TODAY_DAYS.map((d, i) => (
+        <button type="button" class="tree-today-pick" data-day={i} aria-pressed="false">
+          <span class="tree-today-pick-main">{d.weekday === 'Saturday' ? 'Saturday — Shabbat' : d.weekday}</span>
+          <span class="tree-today-pick-letters">{d.planet}</span>
+        </button>
+      ))}
+    </div>
     <p class="tree-today-note" id="tree-today-note">{TODAY_NOTE}</p>
     <p class="tree-today-note tree-gates-note" id="tree-gates-note">{TODAY_GATES_NOTE}</p>
 
@@ -1307,6 +1349,9 @@ function mobileTreeSvg() {
         const svgs = Array.from(document.querySelectorAll('.tree-svg'));
         const buttons = document.querySelectorAll('.tree-focus-btn');
         const todayNote = document.getElementById('tree-today-note');
+        const todayPicker = document.getElementById('tree-today-picker');
+        const todayPickButtons = document.querySelectorAll('.tree-today-pick');
+        let todayPick = new Date().getDay();
         const gatesNote = document.getElementById('tree-gates-note');
         const allGatesNote = document.getElementById('tree-allgates-note');
         const picker = document.getElementById('tree-allgates-picker');
@@ -1344,7 +1389,7 @@ function mobileTreeSvg() {
         // as the Today note does — the canon map, inverted.
         const PLAIN = Object.fromEntries(Object.entries(data.canon).map(([k, v]) => [v, k]));
         function plainName(c) { return PLAIN[c] || c; }
-        function pointedName(c) { return plainName(c) + ' ' + data.pointed[c]; }
+        function pointedName(c) { return data.display[c] + ' ' + data.pointed[c]; }
         var RAD = Math.PI / 180, DEG = 180 / Math.PI;
         function norm360(x) { return ((x % 360) + 360) % 360; }
         function helio(el, T) {
@@ -1402,20 +1447,59 @@ function mobileTreeSvg() {
           if (planet === 'Moon') return moonLon(now);
           return geoLon(planet, T, earth);
         }
-        function computeToday() {
+        // Today Extended: the whole week, Sunday to Shabbat.
+        // Each day is computed for its own date in the visitor's
+        // current week (same time of day), by the same rule as
+        // Today always used: the day's double, and the simple of
+        // the sign where the day's planet stands on that date.
+        // Today itself is the pre-selected day.
+        const WEEK_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const WEEK_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        function weekDate(idx) {
           const now = new Date();
-          const d = data.days[now.getDay()];
-          const s = data.signs[Math.floor(todayPlanetLon(d.planet, now) / 30) % 12];
+          return new Date(now.getFullYear(), now.getMonth(), now.getDate() + (idx - now.getDay()), now.getHours(), now.getMinutes());
+        }
+        function computeWeekDay(idx) {
+          const date = weekDate(idx);
+          const d = data.days[idx];
+          const s = data.signs[Math.floor(todayPlanetLon(d.planet, date) / 30) % 12];
           return {
+            date,
             day: { letter: d.letter, planet: d.planet, weekday: d.weekday },
-            planet: { letter: s.letter, name: s.name },
+            planet: { letter: s.letter, name: s.name, month: s.month, monthPointed: s.monthPointed, englishMonths: s.englishMonths, englishRange: s.englishRange },
           };
         }
+        function computeToday() { return computeWeekDay(new Date().getDay()); }
         function todayNoteText(pair) {
           const dd = data.paths[canon(pair.day.letter)].dir;
           const md = data.paths[canon(pair.planet.letter)].dir;
-          return 'Today — ' + pair.day.letter + ' ' + data.pointed[canon(pair.day.letter)] + ', ' + pair.day.planet + ', ' + pair.day.weekday + ', flows ' + DIR_WORDS[dd]
-            + ' · ' + pair.planet.letter + ' ' + data.pointed[canon(pair.planet.letter)] + ', ' + pair.planet.name + ', where ' + pair.day.planet + ' stands, flows ' + DIR_WORDS[md];
+          const g = gatesOfPair(pair);
+          const dayList = g.dayGates.map(pointedName).join(', ');
+          const planetList = g.planetGates.map(pointedName).join(', ');
+          const sefs = g.sefirot.map((x) => x + ' ' + data.sefPointed[x]).join(', ');
+          const when = (pair.day.weekday === 'Saturday' ? 'Saturday \u2014 Shabbat' : pair.day.weekday)
+            + ' ' + pair.date.getDate() + ' ' + WEEK_MONTHS[pair.date.getMonth()] + ' ' + pair.date.getFullYear();
+          let text = when + ' \u2014 1 ' + pointedName(canon(pair.day.letter)) + ', ' + pair.day.planet + ', flows ' + DIR_WORDS[dd]
+            + ' \u00b7 2 ' + pointedName(canon(pair.planet.letter)) + ', ' + pair.planet.name + ', where ' + pair.day.planet + ' stands, flows ' + DIR_WORDS[md]
+            + ' \u2014 ' + pair.planet.month + ' ' + pair.planet.monthPointed + ' \u00b7 ' + pair.planet.englishMonths + ' (' + pair.planet.englishRange + ').'
+            + ' Gates \u2014 ' + pointedName(canon(pair.day.letter)) + ': ' + dayList
+            + ' \u00b7 ' + pointedName(canon(pair.planet.letter)) + ': ' + planetList
+            + ' \u2014 bringing ' + sefs + '.';
+          if (g.closings.length) text += ' ' + g.closings.join('; ') + '.';
+          return text;
+        }
+        function renderTodayPicker() {
+          todayPickButtons.forEach((b) => {
+            const idx = Number(b.dataset.day);
+            const pair = computeWeekDay(idx);
+            const main = b.querySelector('.tree-today-pick-main');
+            const letters = b.querySelector('.tree-today-pick-letters');
+            if (main) main.textContent = (pair.day.weekday === 'Saturday' ? 'Saturday \u2014 Shabbat' : pair.day.weekday)
+              + ' \u00b7 ' + pair.date.getDate() + ' ' + WEEK_MONTHS_SHORT[pair.date.getMonth()];
+            if (letters) letters.textContent = pair.day.planet + ' \u2014 '
+              + pointedName(canon(pair.day.letter)) + ' \u00b7 ' + pointedName(canon(pair.planet.letter)) + ', ' + pair.planet.name;
+            b.setAttribute('aria-pressed', String(idx === todayPick));
+          });
         }
         // Both day views dim by a class the script sets — the
         // letters change daily, so no stylesheet rule can name
@@ -1461,14 +1545,17 @@ function mobileTreeSvg() {
           svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim, .tree-gates-dim, .tree-allgates-dim, .tree-allgates-fade, .tree-allgates-line, .tree-chains-dim, .tree-chains-line, .tree-prophets-dim, .tree-prophets-line, .tree-birth-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim', 'tree-allgates-dim', 'tree-allgates-fade', 'tree-allgates-line', 'tree-chains-dim', 'tree-chains-line', 'tree-prophets-dim', 'tree-prophets-line', 'tree-birth-dim')));
         }
         function applyToday() {
-          const pair = computeToday();
-          const letters = new Set([canon(pair.day.letter), canon(pair.planet.letter)]);
-          const sefs = new Set();
-          for (const l of letters) {
-            const p = data.paths[l];
-            sefs.add(p.from);
-            sefs.add(p.to);
-          }
+          const pair = computeWeekDay(todayPick);
+          // The connection display is the gates of the day's two
+          // letters, as in Today's Gates: their union stays lit
+          // with the sefirot they join. The order badges mark
+          // the day's own two letters — 1 the double, 2 the sign
+          // letter — each the first gate of its own spelling.
+          const g = gatesOfPair(pair);
+          const letters = new Set(g.letters);
+          const sefs = new Set(g.sefirot);
+          setOrderBadges([canon(pair.day.letter), canon(pair.planet.letter)]);
+          renderTodayPicker();
           svgs.forEach((svg) => {
             svg.querySelectorAll('.tree-card, .tree-letter, .tree-line').forEach((el) => {
               el.classList.toggle('tree-today-dim', !letters.has(el.dataset.letter));
@@ -2154,6 +2241,7 @@ function mobileTreeSvg() {
           else if (dir === 'prophets') applyProphets();
           else if (dir === 'birthchart') applyBirth();
           if (todayNote) todayNote.hidden = dir !== 'today';
+          if (todayPicker) todayPicker.hidden = dir !== 'today';
           if (gatesNote) gatesNote.hidden = dir !== 'gates';
           if (allGatesNote) allGatesNote.hidden = dir !== 'allgates' || !allGatesLetters.length;
           if (picker) picker.hidden = dir !== 'allgates';
@@ -2249,6 +2337,11 @@ function mobileTreeSvg() {
           const id = b.dataset.prophet;
           prophetPick = prophetPick === id ? null : id;
           applyProphets();
+        }));
+        todayPickButtons.forEach((b) => b.addEventListener('click', () => {
+          todayPick = Number(b.dataset.day);
+          clearDayDim();
+          applyToday();
         }));
         buttons.forEach((b) => b.addEventListener('click', () => setFocus(b.dataset.focus)));
       }
@@ -2730,13 +2823,13 @@ function mobileTreeSvg() {
      browser's own hidden styling. The Gates Extended picker is
      the same picker under its own classes, hidden until the
      Gates Extended view is chosen. */
-  .tree-allgates-picker, .tree-gateext-picker, .tree-chains-picker, .tree-prophets-picker {
+  .tree-today-picker, .tree-allgates-picker, .tree-gateext-picker, .tree-chains-picker, .tree-prophets-picker {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
     margin-top: var(--space-3);
   }
-  .tree-allgates-picker[hidden], .tree-gateext-picker[hidden], .tree-chains-picker[hidden], .tree-prophets-picker[hidden] { display: none; }
+  .tree-today-picker[hidden], .tree-allgates-picker[hidden], .tree-gateext-picker[hidden], .tree-chains-picker[hidden], .tree-prophets-picker[hidden] { display: none; }
   .tree-allgates-pick, .tree-gateext-pick, .tree-chains-pick, .tree-prophets-pick {
     display: flex;
     align-items: center;
@@ -2760,6 +2853,29 @@ function mobileTreeSvg() {
     border-color: var(--accent);
     color: var(--accent-ink);
   }
+  .tree-today-pick {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    font-family: var(--font-sans);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    padding: var(--space-2) var(--space-3);
+    cursor: pointer;
+    transition: background var(--ease-out), color var(--ease-out), border-color var(--ease-out);
+  }
+  .tree-today-pick:hover { border-color: var(--accent); }
+  .tree-today-pick[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .tree-today-pick-letters { font-weight: 400; opacity: 0.85; }
   .tree-allgates-glyph, .tree-gateext-glyph, .tree-chains-glyph {
     font-family: "Stam Ashkenaz CLM", "Frank Ruhl Libre", serif;
     font-size: 22px;
@@ -2991,6 +3107,7 @@ function mobileTreeSvg() {
     border: 1px solid #ddd; border-radius: var(--radius-card);
   }
   .tree-print-mode > h1, .tree-print-mode > p, .tree-print-mode .tree-focus,
+  .tree-print-mode .tree-today-picker,
   .tree-print-mode .tree-allgates-picker, .tree-print-mode .tree-gateext-picker,
   .tree-print-mode .tree-chains-picker, .tree-print-mode .tree-prophets-picker,
   .tree-print-mode .tree-birth-panel, .tree-print-mode .tree-body,
