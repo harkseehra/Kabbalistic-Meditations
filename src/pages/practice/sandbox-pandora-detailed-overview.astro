@@ -145,111 +145,72 @@ const MOTHER_DATA = {
         from { opacity: 0; }
         to { opacity: 1; }
       }
+      /* Slim text bar (General, option A): brand left, plain text links
+         in one row, theme toggle right. No pills. Active page carries an
+         underline — white by day on the blue bar, Deep Emerald by night. */
       #site-header {
-        position: sticky;
-        top: 0;
-        z-index: 10;
-        display: grid;
-        grid-template-columns: auto 1fr;
-        align-items: center;
-        padding: 0.5rem 1.5rem;
+        position: sticky; top: 0; z-index: 10;
+        display: grid; grid-template-columns: auto 1fr auto;
+        align-items: center; column-gap: 1.5rem;
+        padding: 0.55rem 1.5rem;
         background: var(--header-bg);
         border-bottom: 1px solid rgba(0, 0, 0, 0.15);
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
         color: var(--header-ink);
         animation: header-in 500ms var(--ease-out) both;
       }
-      #site-header .site-name { justify-self: start; text-decoration: none; }
-      #site-header .site-wordmark { font-family: "Redaction 10", "Cormorant Garamond", Georgia, serif; font-size: var(--text-sm); letter-spacing: 0.08em; color: var(--header-ink); }
+      #site-header .site-name { justify-self: start; text-decoration: none; background-image: none; white-space: nowrap; }
+      #site-header .site-name:hover { background-image: none; color: var(--header-ink); }
+      #site-header .site-wordmark { font-family: var(--font-wordmark, "Redaction 10", "Cormorant Garamond", Georgia, serif); font-size: 15px; letter-spacing: 0.06em; color: var(--header-ink); white-space: nowrap; }
       #site-header .site-wordmark .cursor { color: var(--header-ink); }
-      #site-header nav { display: flex; gap: 0.6rem; justify-self: end; }
+      #site-header nav { display: flex; flex-wrap: nowrap; align-items: center; gap: clamp(0.7rem, 1.4vw, 1.35rem); justify-self: end; }
       #site-header nav a {
-        font-family: "Teko", "Oswald", sans-serif;
-        font-size: var(--text-sm);
-        font-weight: 600;
-        line-height: 1.25;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        padding: 0.45rem 1.1rem;
-        border: 1px solid var(--header-btn-border);
-        border-radius: var(--radius-sm);
-        background-color: var(--header-btn-bg);
-        color: var(--header-ink);
-        text-decoration: none;
-        transition: background-color 250ms var(--ease-out), border-color 250ms var(--ease-out);
+        font-family: var(--font-heading, "Teko", "Oswald", sans-serif);
+        font-size: 16.5px; font-weight: 600; line-height: 1.2;
+        letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap;
+        padding: 0.35rem 0.05rem;
+        border-bottom: 2px solid transparent;
+        background: none; background-image: none;
+        color: var(--header-ink); opacity: 0.82; text-decoration: none;
+        transition: opacity 200ms var(--ease-out), border-color 200ms var(--ease-out);
       }
-      #site-header nav a:hover { background-color: rgba(255, 255, 255, 0.22); border-color: var(--header-ink); }
-      #site-header nav a.active {
-        background-color: var(--header-active-bg);
-        border-color: transparent;
-        color: var(--header-active-ink);
-      }
-      #site-header nav a:active { background-color: rgba(255, 255, 255, 0.18); }
+      #site-header nav a:hover { background: none; background-image: none; color: var(--header-ink); opacity: 1; border-bottom-color: rgba(255, 255, 255, 0.55); }
+      #site-header nav a.active { opacity: 1; border-bottom-color: #ffffff; }
+      [data-theme="night"] #site-header nav a.active { border-bottom-color: #22C55E; }
       #site-header nav a:focus-visible { outline: 2px solid var(--header-ink); outline-offset: 2px; }
       .nav-toggle {
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        width: 48px;
-        height: 48px;
-        padding: 0;
-        border: 1px solid var(--header-btn-border);
-        border-radius: var(--radius-sm);
-        background: var(--header-btn-bg);
-        color: var(--header-ink);
-        cursor: pointer;
-        justify-self: end;
+        display: none; flex-direction: column; align-items: center; justify-content: center;
+        gap: 5px; width: 40px; height: 40px; padding: 0;
+        border: none; background: none; color: var(--header-ink); cursor: pointer;
       }
-      .nav-toggle span {
-        display: block;
-        width: 1.25rem;
-        height: 2px;
-        background: currentColor;
-        border-radius: 1px;
+      .nav-toggle span { display: block; width: 1.25rem; height: 2px; background: currentColor; border-radius: 1px; }
+      @media (max-width: 1400px) {
+        #site-header { column-gap: 1rem; padding: 0.55rem 1rem; }
+        #site-header .site-wordmark { font-size: 13px; }
+        #site-header nav { gap: 0.8rem; }
+        #site-header nav a { font-size: 15px; letter-spacing: 0.04em; }
       }
-      @media (max-width: 640px) {
-        #site-header { grid-template-columns: 1fr auto; row-gap: 0.5rem; padding: 0.6rem 1rem; }
-        #site-header .site-wordmark { font-size: var(--text-xs); }
-        .nav-toggle { display: inline-flex; }
-        #site-header nav { display: none; grid-column: 1 / -1; grid-row: 2; flex-direction: column; align-items: flex-end; gap: 0.4rem; justify-content: flex-start; }
+      @media (max-width: 1023px) {
+        #site-header { grid-template-columns: 1fr auto auto; column-gap: 0.75rem; row-gap: 0.25rem; padding: 0.55rem 1rem; }
+        #site-header .site-name { grid-column: 1; grid-row: 1; min-width: 0; }
+        #site-header .site-wordmark { font-size: 13px; }
+        .nav-toggle { display: inline-flex; grid-column: 2; grid-row: 1; }
+        #site-header #theme-toggle { grid-column: 3; grid-row: 1; }
+        #site-header nav { display: none; grid-column: 1 / -1; grid-row: 2; flex-direction: column; align-items: flex-end; gap: 0.15rem; padding: 0.4rem 0 0.6rem; }
         #site-header.nav-open nav { display: flex; }
-        #site-header nav a { padding: 0.35rem 0.8rem; }
+        #site-header nav a { font-size: 18px; padding: 0.3rem 0.05rem; }
       }
 
-      /* Theme toggle: a floating button near the right edge of the screen,
-         vertically centred, gently bobbing — detached from the edge, not
-         stuck to it. Same button as the BaseLayout pages. */
-      @keyframes float-y {
-        0%, 100% { translate: 0 calc(-50% - 3px); }
-        50%     { translate: 0 calc(-50% + 3px); }
-      }
+      /* Theme toggle: plain icon at the right end of the bar. */
       #theme-toggle {
-        position: fixed;
-        right: 1rem;
-        top: 50%;
-        translate: 0 -50%;
-        animation: float-y 5s ease-in-out infinite;
-        z-index: 20;
-        background-color: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: var(--radius-sm);
-        padding: 0.45rem;
-        display: inline-flex;
-        align-items: center;
-        cursor: pointer;
-        color: var(--ink);
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
-        transition: transform 150ms var(--ease-out), background 200ms var(--ease-out), border-color 200ms var(--ease-out);
+        justify-self: end; display: inline-flex; align-items: center;
+        padding: 0.4rem; border: none; background: none; cursor: pointer;
+        color: var(--header-ink);
+        transition: opacity 200ms var(--ease-out), transform 150ms var(--ease-out);
       }
-      #theme-toggle:hover { transform: translateX(-2px); }
-      #theme-toggle:active { transition-duration: 100ms; transform: scale(0.97); }
-      #theme-toggle:focus-visible {
-        outline: 2px solid var(--ink);
-        outline-offset: 2px;
-      }
-      #theme-toggle svg { width: 1.26rem; height: 1.26rem; display: block; color: var(--ink); }
+      #theme-toggle:hover { opacity: 0.8; }
+      #theme-toggle:active { transform: scale(0.95); }
+      #theme-toggle:focus-visible { outline: 2px solid var(--header-ink); outline-offset: 2px; }
+      #theme-toggle svg { width: 1.2rem; height: 1.2rem; display: block; color: currentColor; }
       #theme-toggle .icon-moon { display: none; }
       [data-theme="night"] #theme-toggle .icon-sun { display: none; }
       [data-theme="night"] #theme-toggle .icon-moon { display: block; }
@@ -258,7 +219,6 @@ const MOTHER_DATA = {
         .day:hover { transform: none; }
       }
       @media (prefers-reduced-motion: reduce) {
-        #theme-toggle { animation: none; }
         .day { animation: none; }
         *, *::before, *::after { transition-duration: 0.001ms !important; }
       }
@@ -431,15 +391,14 @@ const MOTHER_DATA = {
         <a href="../../prayer/">prayer</a>
         <a href="../../heaven-gates/">heaven gates</a>
         <a href="../../mothers/">mothers</a>
+        <a href="../../hebrew-alphabet/">hebrew alphabet</a>
         <a href="../../tree-of-life/">tree of life</a>
         <a href="../../blog/">blog</a>
       </nav>
-    </header>
-    <!-- Day/night switch: a plain side button on the right edge of the screen, vertically centred -->
-    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle day and night mode" title="Toggle day and night mode">
+        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle day and night mode" title="Toggle day and night mode">
       <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g fill="currentColor"><path d="M11.17 6.06 12.83 6.06 12 2.5Z"/><path d="M15.61 7.21 16.79 8.39 18.72 5.28Z"/><path d="M17.94 11.17 17.94 12.83 21.5 12Z"/><path d="M16.79 15.61 15.61 16.79 18.72 18.72Z"/><path d="M12.83 17.94 11.17 17.94 12 21.5Z"/><path d="M8.39 16.79 7.21 15.61 5.28 18.72Z"/><path d="M6.06 12.83 6.06 11.17 2.5 12Z"/><path d="M7.21 8.39 8.39 7.21 5.28 5.28Z"/></g></svg>
       <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><path fill="currentColor" d="M18.5 3.5 19.2 5.3 21 6 19.2 6.7 18.5 8.5 17.8 6.7 16 6 17.8 5.3Z"/></svg>
-    </button>
+    </button></header>
     <main class="wrap">
       <h1>Kabbalistic Pokedox</h1>
       <p class="lede">The Pokedox — the whole system in one place, for study and practice. The letters, the days, the signs, the body parts, the senses, and the mothers — and the theory of when each day is strongest, and what to practice then.</p>
