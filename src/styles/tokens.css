@@ -68,11 +68,15 @@
      --t-base is the html root size only. Every heading and card title
      on the site is one of these steps. */
   --measure: 40rem;
-  /* Page system — one container, one padding, one intro measure on
-     every page, so no page feels different from another. Content
-     column 1200px; side padding breathes with the screen. */
-  --page-max: 1200px;
-  --page-pad-x: clamp(16px, 3.5vw, 32px);
+  /* Page system — one container on every page, so no page feels
+     different from another (General, Dec 16: equal, proportionate).
+     Desktop: 75% of the screen, centred, equal margins both sides,
+     capped at 1440px. Mobile: full width less 16px side padding. */
+  --page-max: calc(100vw - 32px);
+  --page-pad-x: 16px;
+  /* Cards breathe: one padding, one gap, everywhere. */
+  --card-pad: 20px;
+  --card-gap: 16px;
   --page-pad-top: 48px;
   --page-pad-bottom: 64px;
   --intro-max: 880px;
@@ -137,5 +141,8 @@
 @media (min-width: 1024px) {
   :root {
     --measure: 56rem;
+    --page-max: min(75vw, 1440px);
+    --card-pad: 32px;
+    --card-gap: 24px;
   }
 }

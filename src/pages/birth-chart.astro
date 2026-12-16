@@ -129,13 +129,14 @@ const MOTHER_DATA = {
         word-spacing: 0.05em;
         transition: background 0.5s var(--ease-out), color 0.5s var(--ease-out), border-color 0.5s var(--ease-out);
       }
-      .wrap { max-width: calc(1200px + 2 * clamp(16px, 3.5vw, 32px)); margin: 0 auto; padding: 48px clamp(16px, 3.5vw, 32px) 64px; }
+      .wrap { width: min(75vw, 1440px); margin: 0 auto; padding: 48px 0 64px; }
+      @media (max-width: 1023px) { .wrap { width: calc(100vw - 32px); } }
       h1, h2, h3 { font-family: "Teko", "Oswald", "Arial Narrow", sans-serif; letter-spacing: .01em; word-spacing: normal; }
       h1 { font-size: var(--text-3xl); font-weight: 600; letter-spacing: .01em; line-height: 1.15; margin: 0 0 1rem; }
       h2 { font-size: var(--text-2xl); font-weight: 600; line-height: 1.2; margin: var(--space-6) 0 var(--space-3); }
       h3 { font-size: var(--text-xl); font-weight: 600; line-height: 1.2; margin: 0; }
-      p { margin: 0 0 var(--space-3); max-width: 760px; }
-      .lede { color: var(--ink-soft); font-size: var(--text-lg); line-height: 1.55;  max-width: 880px; }
+      p { margin: 0 auto var(--space-3); max-width: 760px; }
+      .lede { color: var(--ink-soft); font-size: var(--text-lg); line-height: 1.55;  max-width: 880px; margin-inline: auto; }
       .heb { font-family: "Frank Ruhl Libre", serif; color: var(--heb); font-weight: 500; letter-spacing: 0; word-spacing: normal; }
       .heb-big { font-size: var(--text-2xl); line-height: 1; }
       .heb-md { font-size: var(--text-lg); line-height: 1; }
@@ -241,7 +242,7 @@ const MOTHER_DATA = {
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: var(--radius-card);
-        padding: var(--space-4);
+        padding: 32px;
         transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background-color 300ms var(--ease-out), border-color 300ms var(--ease-out);
       }
       .card:hover {
@@ -312,7 +313,7 @@ const MOTHER_DATA = {
       [data-theme="night"] .chip[aria-pressed="true"] { color: #18181F; }
 
       /* Planet card grid */
-      .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); align-items: stretch; margin-bottom: var(--space-4); }
+      .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; align-items: stretch; margin-bottom: var(--space-4); }
       @media (min-width: 1024px) { .cards { grid-template-columns: repeat(2, 1fr); } }
       .planet-card.hidden { display: none; }
       .empty-card { color: var(--ink-soft); }
@@ -413,7 +414,7 @@ const MOTHER_DATA = {
       /* Mobile: single column, tighter card padding, same scale */
       @media (max-width: 640px) {
         html { font-size: 1.15rem; }
-        .wrap { padding: var(--space-5) var(--space-3) var(--space-6); }
+        .wrap { padding: var(--space-5) 0 var(--space-6); }
         .cards { grid-template-columns: 1fr; gap: 12px; }
         .card { padding: 16px; }
         h2 { margin-top: var(--space-5); }

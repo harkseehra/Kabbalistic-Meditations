@@ -113,18 +113,22 @@ body {
 
 main {
   flex: 1;
-  max-width: calc(var(--page-max) + 2 * var(--page-pad-x));
+  /* The container itself is the standard: 75% desktop centred with
+     equal margins, full-width-less-padding mobile. No inner side
+     padding, so headings, cards and tables share the same edges. */
+  width: var(--page-max);
   margin: 0 auto;
-  padding: var(--page-pad-top) var(--page-pad-x) var(--page-pad-bottom);
-  width: 100%;
+  padding: var(--page-pad-top) 0 var(--page-pad-bottom);
 }
 @media (max-width: 640px) {
   main { padding-top: var(--space-5); padding-bottom: var(--space-6); }
 }
 
-/* Running text keeps a readable measure; the page intro runs a
-   little wider. One element, same on every page. */
-main p { max-width: var(--text-max); }
+/* Running text keeps a readable measure, centred within the
+   container — never left-hanging against the card edges. The page
+   intro runs a little wider, also centred. */
+main p { max-width: var(--text-max); margin-inline: auto; }
+main p.page-intro, .page-intro { margin-inline: auto; }
 .page-head { max-width: var(--page-max); margin-inline: auto; }
 .page-intro, main p.page-intro {
   max-width: var(--intro-max);
@@ -270,7 +274,7 @@ footer {
 .transit-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
+  gap: var(--card-gap);
   margin: 2rem 0 3rem;
 }
 @media (max-width: 640px) { .transit-grid { grid-template-columns: 1fr; gap: 12px; } }
@@ -279,7 +283,7 @@ footer {
   border: 1px solid var(--rule);
   border-radius: var(--radius-card);
   background: var(--paper-raised);
-  padding: var(--space-4);
+  padding: var(--card-pad);
   /* Card lift: MD3 medium2 (300ms) on the site's one ease-out. */
   transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background 300ms var(--ease-out), border-color 300ms var(--ease-out);
 }
@@ -308,7 +312,7 @@ footer {
 .holy-name {
   border: 1px solid var(--rule);
   border-radius: var(--radius-card);
-  padding: var(--space-4);
+  padding: var(--card-pad);
   text-align: center;
   margin: 2.5rem 0;
   /* Card lift: MD3 medium2 (300ms) on the site's one ease-out. */
@@ -376,20 +380,29 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
   }
 }
 
-/* Prayer — a study tool, not a hurried table. Each of the 32 acts gets
-   its own open block with room around it, so the prayer is read slowly.
-   No pronunciation anywhere on this page. Class chips filter the list
-   the way the first study page filtered its rows.
-   Presentation follows bible.com's reader: the prayer text itself is
-   the dominant text, large serif, plain background, left-aligned;
-   numbers are small, dim superscripts inline before each act, receding
-   instead of interrupting; blocks are separated by space, not rules. */
-.prayer-list { margin-top: 2rem; }
-.prayer-item {
-  padding: var(--space-5) 0;
+/* Prayer — every entry its own card in the common site system
+   (paper-raised, rule edge, radius-card, card padding and gaps,
+   as .letter-card and Heaven Gates), so gematria, day, planet
+   and the rest separate cleanly instead of running on one plane.
+   Two cards across on desktop, one on phone. No pronunciation
+   anywhere on this page. Class chips filter the list. */
+.prayer-list {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--card-gap);
+  align-items: start;
 }
-@media (max-width: 640px) {
-  .prayer-item { padding: 24px 0; }
+.prayer-item {
+  min-width: 0;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  padding: var(--card-pad);
+  margin: 0;
+}
+@media (max-width: 820px) {
+  .prayer-list { grid-template-columns: 1fr; }
 }
 .prayer-n {
   font-family: var(--font-sans);
@@ -405,12 +418,12 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
   font-size: var(--t-2xl);
   line-height: 1.4;
   letter-spacing: 0;
-  margin-bottom: 1.25rem;
+  margin-bottom: 0.75rem;
 }
 .prayer-act {
   font-size: var(--t-lg);
   line-height: 1.6;
-  margin: 0 0 1.25rem;
+  margin: 0 0 0.75rem;
 }
 .prayer-meta {
   font-size: var(--t-sm);
@@ -427,7 +440,7 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin-top: 1.25rem;
+  margin-top: 0.75rem;
 }
 .prayer-gem-text {
   font-size: var(--t-sm);
@@ -511,7 +524,7 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
 .letters-cards, .holy-names-cards, .mothers-cards, .doubles-cards { display: none; }
 @media (max-width: 640px) {
   table.letters-table, table.holy-names-table, table.mothers-table, table.doubles-table { display: none; }
-  .letters-cards, .holy-names-cards, .mothers-cards, .doubles-cards { display: grid; gap: var(--space-3); margin: var(--space-4) 0; }
+  .letters-cards, .holy-names-cards, .mothers-cards, .doubles-cards { display: grid; gap: var(--card-gap); margin: var(--space-4) 0; }
   .letters-cards .letter-card, .holy-names-cards .letter-card, .mothers-cards .letter-card, .doubles-cards .letter-card { padding: 1rem; }
   .holy-name { padding: 1rem; }
   .letters-cards p, .holy-names-cards p, .mothers-cards p, .doubles-cards p { margin: 0.4rem 0; }

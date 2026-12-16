@@ -121,14 +121,19 @@ function rowFacts(letter) {
   /* The facts under a letter row — mother, planet, day, organ or
      face gate. Same treatment as Heaven Gates' facts: small-cap
      labels, open blocks, two columns on a wide screen. */
+  /* Compact fact rows inside the card: label left, value right,
+     hairline between — gematria/day/planet read at a glance. */
   .prayer-facts {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-3) var(--space-4);
-    margin: 1.25rem 0 0;
+    margin: 0.75rem 0 0;
+    border-top: 1px solid var(--rule);
   }
-  @media (max-width: 640px) {
-    .prayer-facts { grid-template-columns: 1fr; }
+  .prayer-fact {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--rule);
   }
   .prayer-fact dt {
     font-family: var(--font-sans);
@@ -137,10 +142,12 @@ function rowFacts(letter) {
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--dim);
+    flex: none;
   }
   .prayer-fact dd {
-    margin: 0.25rem 0 0;
-    font-size: var(--t-base);
+    margin: 0;
+    font-size: var(--t-sm);
     line-height: 1.5;
+    text-align: right;
   }
 </style>

@@ -414,13 +414,13 @@ function mgOpenedBy(name) {
 
 <style>
   /* Heaven Gates — compact cards, common site system: paper-raised
-     cards, rule edge, radius-card, space-4 padding, space-3 gaps
+     cards, rule edge, radius-card, card padding and gaps
      (as .letter-card). Colour in bold Hebrew, icons, labels. */
-  .gates-intro { max-width: 42rem; line-height: 1.6; margin-bottom: var(--space-3); }
+  .gates-intro { max-width: var(--intro-max); margin-inline: auto; line-height: 1.6; margin-bottom: var(--space-3); }
   .jump-row, .chip-row { margin-top: var(--space-3); }
   .gates-list { margin-top: var(--space-5); display: grid; gap: var(--space-6); }
   .gates-list [hidden] { display: none !important; }
-  .gates-group { min-width: 0; display: grid; gap: var(--space-3); align-content: start; }
+  .gates-group { min-width: 0; display: grid; gap: var(--card-gap); align-content: start; }
   .gates-group > h2 {
     font-family: var(--font-heading); font-size: var(--t-2xl); font-weight: 600;
     margin: 0 0 var(--space-1); padding-bottom: var(--space-2);
@@ -434,7 +434,7 @@ function mgOpenedBy(name) {
   }
   .gate-entry, .gate-sefirah, .mg-entry, .locked-card { min-width: 0;
     background: var(--paper-raised); border: 1px solid var(--rule);
-    border-radius: var(--radius-card); padding: var(--space-4); margin: 0;
+    border-radius: var(--radius-card); padding: var(--card-pad); margin: 0;
     transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), border-color 300ms var(--ease-out);
   }
   .gate-entry:hover, .mg-entry:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.20); }
