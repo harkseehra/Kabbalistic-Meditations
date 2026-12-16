@@ -691,9 +691,9 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
   font-family: var(--font-sans); font-size: var(--t-label); font-weight: 600;
   letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim);
 }
-.section-head { scroll-margin-top: 76px; }
+.section-head { scroll-margin-top: 118px; }
 .contents-strip {
-  position: sticky; top: 52px; z-index: 9;
+  position: sticky; top: 68px; z-index: 9; /* below the 68px header, never under it */
   display: flex; gap: var(--space-4); overflow-x: auto; white-space: nowrap;
   padding: 10px 2px; margin: var(--space-4) 0 0;
   background: var(--paper); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
@@ -703,4 +703,5 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
 .contents-strip::-webkit-scrollbar { display: none; }
 .contents-strip a { color: var(--ink-dim); text-decoration: none; background-image: none; }
 .contents-strip a:hover { color: var(--accent); background-image: none; }
-@media (max-width: 1023px) { .contents-strip { top: 48px; } }
+@media (max-width: 1023px) { .contents-strip { top: 65px; } }
+@media (max-width: 640px) { .contents-strip { top: 62px; } }

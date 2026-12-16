@@ -460,11 +460,11 @@ const MOTHER_DATA = {
       .prose-col { grid-column: span var(--prose-span); line-height: var(--leading-prose); }
       .margin-note { grid-column: 9 / span var(--note-span); font-size: var(--text-sm); color: var(--ink-soft); line-height: 1.55; border-top: 1px solid var(--line); padding-top: var(--space-3); align-self: start; }
       .margin-note .note-label { display: block; font-family: "Oswald", sans-serif; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); margin-bottom: var(--space-2); }
-      .section-head { margin-top: var(--section-gap); margin-bottom: var(--section-head-gap); scroll-margin-top: 76px; }
+      .section-head { margin-top: var(--section-gap); margin-bottom: var(--section-head-gap); scroll-margin-top: 118px; }
       .section-head .section-rule { border-top: 1px solid var(--line); padding-top: var(--space-3); }
       .section-head h2 { margin: var(--space-2) 0 0; }
       .section-label { font-family: "Oswald", sans-serif; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
-      .contents-strip { position: sticky; top: 52px; z-index: 9; display: flex; gap: var(--space-4); overflow-x: auto; white-space: nowrap; padding: 10px 2px; margin: var(--space-4) 0 0; background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-family: "Oswald", sans-serif; font-size: var(--text-sm); letter-spacing: 0.06em; text-transform: uppercase; scrollbar-width: none; }
+      .contents-strip { position: sticky; top: 68px; /* header is 68px: 43px toggle row + 24px padding + 1px rule */ z-index: 9; display: flex; gap: var(--space-4); overflow-x: auto; white-space: nowrap; padding: 10px 2px; margin: var(--space-4) 0 0; background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-family: "Oswald", sans-serif; font-size: var(--text-sm); letter-spacing: 0.06em; text-transform: uppercase; scrollbar-width: none; }
       .contents-strip::-webkit-scrollbar { display: none; }
       .contents-strip a { color: var(--ink-soft); text-decoration: none; background-image: none; }
       .contents-strip a:hover { color: var(--accent); }
@@ -476,14 +476,28 @@ const MOTHER_DATA = {
       .lv-facts { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
       /* This week: open rows, whole information visible. */
       .week-rows { display: flex; flex-direction: column; gap: 12px; margin-bottom: var(--space-4); }
-      .week-row { display: grid; grid-template-columns: 230px 300px 1fr; gap: var(--grid-gutter); padding: 16px 24px; align-items: start; }
-      .week-row .card-head { flex-direction: column; align-items: flex-start; gap: 8px; }
-      .week-row .week-pair { justify-content: flex-start; gap: var(--space-3); }
-      .week-row .week-letter { flex: none; }
+      /* Blueprint (General screenshot, Dec 16): three clear zones inside
+         the 1440 container — date 190 | letters 400 (two 188 cells +
+         plus) | facts remainder (~750, four ~170 columns). Letter text
+         wraps inside its own cell (minmax(0,1fr)); nothing may spill
+         into the facts zone. Below 1600 the facts fold to two columns
+         rather than squeeze. */
+      .week-row { display: grid; grid-template-columns: 190px 400px minmax(0, 1fr); gap: var(--grid-gutter); padding: 20px 24px; align-items: start; }
+      .week-row .card-head { flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+      .week-row .week-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 12px; min-width: 0; }
+      .week-row .week-letter { flex: none; min-width: 0; }
+      .week-row .lv-english { overflow-wrap: break-word; }
+      .week-row .week-plus { padding-top: 4px; }
       .week-row .heb-big { font-size: var(--text-xl); }
       .week-row .shape-wrap svg { width: 40px; height: 40px; }
       .week-row-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-      .week-row .facts { grid-template-columns: repeat(4, 1fr); gap: 12px 20px; }
+      .week-row .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 20px; }
+      .week-row .fact { min-width: 0; }
+      .week-row .fact-value { overflow-wrap: break-word; }
+      @media (max-width: 1599px) {
+        .week-row { grid-template-columns: 180px 360px minmax(0, 1fr); }
+        .week-row .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
       .week-row .reading { padding-top: 12px; }
       /* Courses: one open table of rows. */
       .course-table { border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; margin-bottom: var(--space-4); }
@@ -493,6 +507,7 @@ const MOTHER_DATA = {
       .course-cell { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
       .course-cell .fact-label { display: none; }
       @media (max-width: 1023px) {
+        .contents-strip { top: 65px; }
         .grid12 > * { grid-column: 1 / -1; }
         .week-row { grid-template-columns: 1fr 1fr; }
         .week-row-main { grid-column: 1 / -1; }
@@ -513,7 +528,7 @@ const MOTHER_DATA = {
         .week-row .facts { grid-template-columns: 1fr 1fr; }
         .course-row { grid-template-columns: 1fr; padding: 16px 20px; gap: 12px; }
         .letter-verse-card { padding: 20px; }
-        .contents-strip { top: 48px; }
+        .contents-strip { top: 62px; }
         .planet-card { gap: 16px; }
         .reading { padding-top: 16px; }
         .letter-verse-card { gap: 16px; }
