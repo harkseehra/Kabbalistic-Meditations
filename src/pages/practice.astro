@@ -175,8 +175,8 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
       {LETTERS.map((l) => (
         <tr>
           <td class="hebrew">{l.glyph} {l.pointed} — {DISPLAY[l.name]}</td>
-          <td><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS[l.sign]})`} aria-hidden="true"></span>{l.sign}<div class="dim small">{rangeOf(l)}</div></td>
-          <td><span class="organ-icon" style={`--icon-src: url(${ORGAN_ICONS[l.organ]})`} aria-hidden="true"></span>{l.organ}</td>
+          <td><span class={`sign-icon ${SIGN_ICONS[l.sign]}`} aria-hidden="true"></span>{l.sign}<div class="dim small">{rangeOf(l)}</div></td>
+          <td><span class={`organ-icon ${ORGAN_ICONS[l.organ]}`} aria-hidden="true"></span>{l.organ}</td>
           <td>{l.sense}</td>
           <td set:html={motherPills(l.name)} />
         </tr>
@@ -194,10 +194,10 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
       <article class="letter-card">
         <div class="practice-row">
           <p class="card-letter">{l.glyph} {l.pointed} — {DISPLAY[l.name]}</p>
-          <p class="practice-right"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS[l.sign]})`} aria-hidden="true"></span>{l.sign} <span class="dim small">{rangeOf(l)}</span></p>
+          <p class="practice-right"><span class={`sign-icon ${SIGN_ICONS[l.sign]}`} aria-hidden="true"></span>{l.sign} <span class="dim small">{rangeOf(l)}</span></p>
         </div>
         <div class="practice-row">
-          <p><span class="organ-icon" style={`--icon-src: url(${ORGAN_ICONS[l.organ]})`} aria-hidden="true"></span>{l.organ} <span class="dim">{l.sense}</span></p>
+          <p><span class={`organ-icon ${ORGAN_ICONS[l.organ]}`} aria-hidden="true"></span>{l.organ} <span class="dim">{l.sense}</span></p>
           <p class="practice-right" set:html={motherPills(l.name)} />
         </div>
       </article>

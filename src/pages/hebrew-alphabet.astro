@@ -88,7 +88,7 @@ const letters = ORDER.map((name) => ({
           </p>
           <ul class="alphabet-gates">
             {l.gates.map((g) => (
-              <li>{g.display} <span class="heb" lang="he">{g.pointed}</span> — {g.sign ? (<>{ORGAN_ICONS[g.organ] && (<span class="organ-icon" style={`--icon-src: url(${ORGAN_ICONS[g.organ]})`} aria-hidden="true"></span>)}{g.organ} · <span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS[g.sign]})`} aria-hidden="true"></span>{g.month}</>) : g.titles}</li>
+              <li>{g.display} <span class="heb" lang="he">{g.pointed}</span> — {g.sign ? (<>{ORGAN_ICONS[g.organ] && (<span class={`organ-icon ${ORGAN_ICONS[g.organ]}`} aria-hidden="true"></span>)}{g.organ} · <span class={`sign-icon ${SIGN_ICONS[g.sign]}`} aria-hidden="true"></span>{g.month}</>) : g.titles}</li>
             ))}
           </ul>
         </section>

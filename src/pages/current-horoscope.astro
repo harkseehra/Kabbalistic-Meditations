@@ -41,6 +41,7 @@ const MOTHER_DATA = {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../icons.css" />
     <title>Current Horoscope</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -669,7 +670,7 @@ const MOTHER_DATA = {
            renders nothing; the name beside the icon carries the meaning. */
         var ICONS = JSON.parse(document.getElementById('icons-data').textContent);
         function iconSpan(cls, src) {
-          return src ? '<span class="' + cls + '" style="--icon-src:url(' + src + ')" aria-hidden="true"></span>' : '';
+          return src ? '<span class="' + cls + ' ' + src + '" aria-hidden="true"></span>' : '';
         }
         function signIcon(name) { return iconSpan('sign-icon', ICONS.signs[name]); }
         function organIcon(organ) { return iconSpan('organ-icon', ICONS.organs[organ.toLowerCase()]); }

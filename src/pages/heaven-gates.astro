@@ -13,7 +13,7 @@ import { ORGAN_ICONS } from '../lib/icons-organs.js';
 // mask. margin-inline-end keeps the gap between icon and name in
 // either writing direction.
 const iconBeside = (cls, src, text) => src
-  ? `<span class="${cls}" style="--icon-src: url(${src}); width: 1.25rem; height: 1.25rem; margin-right: 0; margin-inline-end: 0.5rem" aria-hidden="true"></span>${text}`
+  ? `<span class="${cls} ${src}" style="width: 1.25rem; height: 1.25rem; margin-right: 0; margin-inline-end: 0.5rem" aria-hidden="true"></span>${text}`
   : text;
 
 const GROUP = (cls) => cls.split(' ')[0].toLowerCase();
