@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { GATES, GLYPHS, pointedOf, letterRecord } from '../lib/letters.js';
 import { DISPLAY } from '../lib/mothers.js';
+import { PICTOGRAMS } from '../lib/pictograms.js';
 
 // The foundation only: the twenty-two letters in order, each
 // with its full name spelled in Hebrew, pointed, and the letters
@@ -33,6 +34,7 @@ const letters = ORDER.map((name) => ({
   glyph: glyphOf[name],
   pointed: pointedOf(name),
   spelling: GATES[name],
+  pictogram: PICTOGRAMS[name],
   gates: GATES[name].map((g) => ({
     display: DISPLAY[g],
     pointed: pointedOf(g),
@@ -45,11 +47,14 @@ const letters = ORDER.map((name) => ({
   <div class="alphabet-page">
     <h1>The Hebrew Alphabet</h1>
 
-    <p>The twenty-two letters, in order — each letter, its name, and its name spelled out in Hebrew.</p>
+    <p>The twenty-two letters, in order — each letter with its Proto-Sinaitic ancestor picture and the noun it was named for, its name, and its name spelled out in Hebrew.</p>
 
     <div class="alphabet-grid">
       {letters.map((l) => (
         <section class="alphabet-letter">
+          <svg class="alphabet-pictogram" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label={`Proto-Sinaitic ${l.pictogram.noun}`} set:html={l.pictogram.svg} />
+          <p class="alphabet-noun">{l.pictogram.noun}{l.pictogram.reconstructed ? ' · reconstructed' : ''}</p>
+          <div class="alphabet-arrow" aria-hidden="true">↓</div>
           <div class="alphabet-glyph" lang="he">{l.glyph}</div>
           <h2>{l.display} <span class="heb" lang="he">{l.pointed}</span></h2>
           <p class="alphabet-spelling">
@@ -84,6 +89,29 @@ const letters = ORDER.map((name) => ({
     padding: var(--space-4);
     text-align: center;
     min-width: 0;
+  }
+  /* The ancestor picture: hand-cut stroke in the site's ink,
+     chalkboard character, each sign at its own small angle. */
+  .alphabet-pictogram {
+    width: 4rem;
+    height: 4rem;
+    color: var(--ink);
+    transform: rotate(-1.2deg);
+  }
+  .alphabet-letter:nth-child(4n+2) .alphabet-pictogram { transform: rotate(0.8deg); }
+  .alphabet-letter:nth-child(4n+3) .alphabet-pictogram { transform: rotate(-0.6deg); }
+  .alphabet-letter:nth-child(4n) .alphabet-pictogram { transform: rotate(1deg); }
+  .alphabet-noun {
+    font-family: var(--font-sans);
+    font-size: var(--t-sm);
+    font-style: italic;
+    color: var(--ink-dim);
+    margin: var(--space-1) 0 0;
+  }
+  .alphabet-arrow {
+    color: var(--ink-dim);
+    opacity: 0.5;
+    line-height: 1.2;
   }
   .alphabet-glyph {
     font-family: var(--font-hebrew);
@@ -131,6 +159,10 @@ const letters = ORDER.map((name) => ({
   @media (max-width: 480px) {
     .alphabet-grid {
       grid-template-columns: repeat(2, 1fr);
+    }
+    .alphabet-pictogram {
+      width: 3.25rem;
+      height: 3.25rem;
     }
     .alphabet-glyph {
       font-size: 2.75rem;
