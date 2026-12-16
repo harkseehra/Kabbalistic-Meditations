@@ -539,9 +539,15 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
    Cards stay plain; the colour lives in the bold Hebrew, the icons,
    labels and active states. Day is untouched. Mother pills,
    pictogram frames and sefirah tints keep their own colours. */
-[data-theme="night"] #site-header {
-  border-bottom: 1px solid rgba(34, 197, 94, 0.35);
-}
+/* Night menu bar carries the Deep Emerald accent (General):
+   brand, active link, hover underline, toggle and bar edge. */
+[data-theme="night"] #site-header { border-bottom: 1px solid rgba(34, 197, 94, 0.55); }
+[data-theme="night"] #site-header .site-wordmark { color: #22C55E; }
+[data-theme="night"] #site-header .site-wordmark .cursor { color: #22C55E; }
+[data-theme="night"] #site-header nav a:hover { color: #4ADE80; border-bottom-color: rgba(34, 197, 94, 0.65); }
+[data-theme="night"] #site-header nav a.active { color: #22C55E; border-bottom-color: #22C55E; }
+[data-theme="night"] #site-header #theme-toggle { color: #22C55E; }
+[data-theme="night"] #site-header .nav-toggle { color: #22C55E; }
 [data-theme="night"] .letter-card,
 [data-theme="night"] .holy-name {
   border-color: var(--rule);

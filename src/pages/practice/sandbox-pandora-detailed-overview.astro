@@ -197,6 +197,16 @@ const MOTHER_DATA = {
       #site-header nav a:hover { background: none; background-image: none; color: var(--header-ink); opacity: 1; border-bottom-color: rgba(255, 255, 255, 0.55); }
       #site-header nav a.active { opacity: 1; border-bottom-color: #ffffff; }
       [data-theme="night"] #site-header nav a.active { border-bottom-color: #22C55E; }
+/* Night menu bar carries the Deep Emerald accent (General):
+   brand, active link, hover underline, toggle and bar edge. */
+[data-theme="night"] #site-header { border-bottom: 1px solid rgba(34, 197, 94, 0.55); }
+[data-theme="night"] #site-header .site-wordmark { color: #22C55E; }
+[data-theme="night"] #site-header .site-wordmark .cursor { color: #22C55E; }
+[data-theme="night"] #site-header nav a:hover { color: #4ADE80; border-bottom-color: rgba(34, 197, 94, 0.65); }
+[data-theme="night"] #site-header nav a.active { color: #22C55E; border-bottom-color: #22C55E; }
+[data-theme="night"] #site-header #theme-toggle { color: #22C55E; }
+[data-theme="night"] #site-header .nav-toggle { color: #22C55E; }
+
       #site-header nav a:focus-visible { outline: 2px solid var(--header-ink); outline-offset: 2px; }
       .nav-toggle {
         display: none; flex-direction: column; align-items: center; justify-content: center;
