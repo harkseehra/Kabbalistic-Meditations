@@ -1,6 +1,7 @@
 ---
 import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
 import { DISPLAY, motherHtmlMap, motherTextMap, motherPillMap } from '../../lib/mothers.js';
+import { SIGN_ICONS } from '../../lib/icons-signs.js';
 
 // The mothers, as the author's own definitions, for the client
 // scripts: the mother line as HTML, as plain text, and the British
@@ -116,6 +117,26 @@ const MOTHER_DATA = {
           --header-active-ink: #0B1F12;
       }
       html { font-size: 1.35rem; -webkit-font-smoothing: antialiased; }
+      /* No page-level horizontal overflow, desktop or phone:
+         wide strips and the table scroll inside their own boxes.
+         clip (not hidden) keeps the sticky header working. */
+      html, body { overflow-x: clip; }
+      .sign-icon {
+        display: inline-block;
+        width: 1.25rem;
+        height: 1.25rem;
+        vertical-align: middle;
+        margin-right: 0.35rem;
+        background-color: var(--accent);
+        -webkit-mask-image: var(--icon-src);
+        mask-image: var(--icon-src);
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+      }
 
       /* Letter shapes — a letter's gematria drawn as points on a circle:
          small numbers join into their polygon, big numbers read as a ring
@@ -162,7 +183,7 @@ const MOTHER_DATA = {
       #site-header .site-name:hover { background-image: none; color: var(--header-ink); }
       #site-header .site-wordmark { font-family: var(--font-wordmark, "Redaction 10", "Cormorant Garamond", Georgia, serif); font-size: 15px; letter-spacing: 0.06em; color: var(--header-ink); white-space: nowrap; }
       #site-header .site-wordmark .cursor { color: var(--header-ink); }
-      #site-header nav { display: flex; flex-wrap: nowrap; align-items: center; gap: clamp(0.7rem, 1.4vw, 1.35rem); justify-self: end; }
+      #site-header nav { display: flex; flex-wrap: nowrap; align-items: center; gap: clamp(0.7rem, 1.4vw, 1.35rem); justify-self: end; min-width: 0; }
       #site-header nav a {
         font-family: var(--font-heading, "Teko", "Oswald", sans-serif);
         font-size: 16.5px; font-weight: 600; line-height: 1.2;
@@ -223,21 +244,25 @@ const MOTHER_DATA = {
         *, *::before, *::after { transition-duration: 0.001ms !important; }
       }
 
-      .wrap { width: min(75vw, 1440px); margin: 0 auto; padding: 48px 0 64px; }
+      .wrap { width: min(75vw, 1440px); max-width: 100%; margin: 0 auto; padding: 48px 0 64px; }
       @media (max-width: 1023px) { .wrap { width: calc(100vw - 32px); } }
       h1, h2, h3 { font-family: "Teko", "Oswald", "Arial Narrow", sans-serif; letter-spacing: .01em; word-spacing: normal; }
       h1 { font-size: var(--text-3xl); font-weight: 600; letter-spacing: .01em; line-height: 1.2; margin: 0 0 1rem; }
-      h2 { font-size: var(--text-2xl); font-weight: 600; margin: var(--space-6) 0 var(--space-3); }
-      h3 { font-size: var(--text-xl); font-weight: 600; line-height: 1.2; margin: var(--space-6) 0 var(--space-2); }
-      p { margin: 0 auto var(--space-3); max-width: 760px; }
-      .lede { color: var(--ink-soft); font-size: var(--text-lg);  max-width: 880px; margin-inline: auto; }
+      h2 { font-size: var(--text-2xl); font-weight: 600; margin: 72px 0 24px; }
+      h3 { font-size: var(--text-xl); font-weight: 600; line-height: 1.2; margin: 48px 0 24px; }
+      p { margin: 0 0 var(--space-3); }
+      ul, ol { margin: 0 0 var(--space-3); padding-left: 1.2em; }
+      li { margin-bottom: 8px; }
+      li:last-child { margin-bottom: 0; }
+      .lede { color: var(--ink-soft); font-size: var(--text-lg); }
       .heb { font-family: "Frank Ruhl Libre", serif; color: var(--heb); font-weight: 500; letter-spacing: 0; word-spacing: normal; }
       .heb-big { font-size: var(--text-2xl); line-height: 1; }
       .heb-md { font-size: var(--text-lg); line-height: 1; }
 
       /* Week strip */
-      .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-2); margin: var(--space-3) 0 var(--space-4); }
+      .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 32px; margin: 0 0 var(--space-4); }
       .day {
+        min-width: 0;
         background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card);
         padding: 32px; text-align: center;
         /* Card lift: MD3 medium2 (300ms) on the site's one ease-out. */
@@ -263,28 +288,28 @@ const MOTHER_DATA = {
       .week > :nth-child(6) { animation-delay: 300ms; }
       .week > :nth-child(7) { animation-delay: 360ms; }
       .day .dname { font-family: "Oswald", sans-serif; font-size: var(--text-sm); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); display: block; }
-      .day .pname { display: block; font-size: 1rem; margin-top: var(--space-1); }
-      .day .gate { display: block; font-size: var(--text-sm); color: var(--ink-soft); margin-top: var(--space-1); }
+      .day .pname { display: block; font-size: 1rem; margin-top: var(--space-2); }
+      .day .gate { display: block; font-size: var(--text-sm); color: var(--ink-soft); margin-top: var(--space-2); }
       .day .heb-big { display: block; margin-top: var(--space-2); }
       @media (max-width: 640px) {
-        .week { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--space-2); }
-        .week .day { flex: 0 0 auto; min-width: 72px; scroll-snap-align: start; }
+        .week { display: flex; gap: 20px; max-width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--space-2); }
+        .week .day { flex: 0 0 auto; min-width: 96px; scroll-snap-align: start; }
       }
 
       /* Today */
-      .today-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); margin: var(--space-3) 0 var(--space-4); }
-      @media (max-width: 640px) { .today-grid { grid-template-columns: repeat(2, 1fr); } }
+      .today-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin: 0 0 var(--space-4); }
+      @media (max-width: 640px) { .today-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
 
       /* Three mothers */
-      .mothers { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin: var(--space-3) 0 var(--space-4); }
-      @media (max-width: 640px) { .mothers { grid-template-columns: 1fr; } }
+      .mothers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 0 0 var(--space-4); }
+      @media (max-width: 640px) { .mothers { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
 
       /* Filters */
-      .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-5) 0 var(--space-4); align-items: center; }
+      .filters { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 var(--space-4); align-items: center; }
       .filters span { font-family: "Oswald", sans-serif; font-size: var(--text-sm); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); margin-right: var(--space-1); }
       .chip {
         font-family: "Oswald", sans-serif; font-size: var(--text-sm); letter-spacing: .03em;
-        padding: var(--space-2) var(--space-3); border-radius: 999px; cursor: pointer;
+        padding: 8px 14px; border-radius: 999px; cursor: pointer;
         border: 1px solid var(--line); background: var(--surface); color: var(--ink);
         min-height: 2.5rem;
         transition: transform 150ms var(--ease-out), border-color 200ms var(--ease-out), background-color 200ms var(--ease-out);
@@ -295,40 +320,40 @@ const MOTHER_DATA = {
       [data-theme="night"] .chip[aria-pressed="true"] { color: #18181F; }
 
       /* Table */
-      .table-scroll { border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; background: var(--surface); }
+      .table-scroll { border: 1px solid var(--line); border-radius: var(--radius-card); max-width: 100%; min-width: 0; overflow-x: auto; background: var(--surface); }
       table { width: 100%; border-collapse: collapse; }
       thead th {
         font-family: "Oswald", sans-serif; font-weight: 500; font-size: var(--text-sm); letter-spacing: .09em; text-transform: uppercase;
         text-align: left; color: var(--ink-soft); background: var(--surface-2);
-        padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line);
+        padding: 12px 16px; border-bottom: 1px solid var(--line);
       }
       tr.planet-row td {
-        background: var(--accent-soft); padding: var(--space-3); border-top: 2px solid var(--line);
+        background: var(--accent-soft); padding: 12px 16px; border-top: 2px solid var(--line);
       }
       tr.planet-row:first-child td { border-top: none; }
       .planet-name { font-family: "Teko", "Oswald", sans-serif; font-size: var(--text-lg); font-weight: 600; letter-spacing: .02em; }
       .planet-day { color: var(--ink-soft); font-size: var(--text-sm); }
-      .planet-letter-cell { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+      .planet-letter-cell { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
       .planet-letter-cell .lname { font-size: 1rem; }
       .planet-gate { color: var(--ink-soft); font-size: var(--text-sm); }
       .planet-mother { color: var(--ink-soft); font-size: var(--text-sm); }
-      tr.sign-row td { padding: var(--space-2) var(--space-3); border-top: 1px solid var(--line); vertical-align: middle; }
+      tr.sign-row td { padding: 12px 16px; border-top: 1px solid var(--line); vertical-align: middle; }
       tr.sign-row td:first-child { padding-left: var(--space-5); }
       .sign-name { font-size: 1rem; }
-      .sign-letter-cell { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+      .sign-letter-cell { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
       .elem {
         display: inline-block; font-family: "Oswald", sans-serif; font-size: var(--text-xs); letter-spacing: .07em; text-transform: uppercase;
-        padding: var(--space-1) 0.75rem; border-radius: 999px; white-space: nowrap;
+        padding: 8px 14px; border-radius: 999px; white-space: nowrap;
       }
       .elem-fire { background: var(--fire-bg); color: var(--fire); }
       .elem-earth { background: var(--earth-bg); color: var(--earth); }
       .elem-air { background: var(--air-bg); color: var(--air); }
       .elem-water { background: var(--water-bg); color: var(--water); }
 
-      .mother-pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 4px 12px; border-radius: 999px; font-family: "Oswald", sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; vertical-align: middle; }
+      .mother-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-family: "Oswald", sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; vertical-align: middle; }
       .mother-pill .heb { font-size: 16px; line-height: 1; color: inherit; }
-      .mother-pill-sm { height: 24px; padding: 2px 10px; }
-      .mother-pill-lg { height: 36px; padding: 6px 16px; font-size: 0.85rem; }
+      .mother-pill-sm { padding: 8px 14px; }
+      .mother-pill-lg { padding: 8px 14px; font-size: 0.85rem; }
       .mother-pill-lg .heb { font-size: 20px; }
       .mother-pill-solid.mother-pill-shin { background: #B91C1C; color: #fff; }
       .mother-pill-solid.mother-pill-alef { background: #15803D; color: #fff; }
@@ -356,19 +381,21 @@ const MOTHER_DATA = {
       .dimmed { opacity: .35; }
 
       .note { color: var(--ink-soft); font-size: var(--text-sm); }
-      .src { border-top: 1px solid var(--line); margin-top: var(--space-7); padding-top: var(--space-3); color: var(--ink-soft); font-size: var(--text-sm); }
+      .src { border-top: 1px solid var(--line); margin-top: 72px; padding-top: 24px; color: var(--ink-soft); font-size: var(--text-sm); }
       .src p { margin-bottom: var(--space-2); }
 
       /* Mobile: table becomes stacked blocks */
       @media (max-width: 640px) {
         html { font-size: 1.15rem; }
         .wrap { padding: var(--space-5) 0 var(--space-6); }
-        h2 { margin-top: var(--space-5); }
+        h2 { margin-top: 48px; }
+        h3 { margin-top: 32px; }
+        .day { padding: 20px; }
         table, thead, tbody, tr, td { display: block; width: 100%; }
         thead { display: none; }
         tr.planet-row td { border-top: 2px solid var(--line); }
-        tr.sign-row { border-top: 1px solid var(--line); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); }
-        tr.sign-row td { border-top: none; padding: var(--space-1) 0; }
+        tr.sign-row { border-top: 1px solid var(--line); padding: 12px 16px; }
+        tr.sign-row td { border-top: none; padding: 8px 0; overflow-wrap: anywhere; }
         tr.sign-row td:first-child { padding-left: 0; }
         tr.sign-row td::before {
           content: attr(data-label); display: inline-block; min-width: 6.2rem;
@@ -510,26 +537,29 @@ const MOTHER_DATA = {
               <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Beth, the double</span><span class="heb heb-big">ב</span><span class="planet-gate">Gate — right eye</span><span class="planet-mother">Mother — <span set:html={MOTHER_DATA.pill['Bet']} /></span></span></td>
             </tr>
             <tr class="sign-row" data-element="earth">
-              <td class="cell-sign"><span class="sign-name">Capricorn</span></td>
+              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Capricorn})`} aria-hidden="true"></span><span class="sign-name">Capricorn</span></td>
               <td data-label="Dates">Dec 22 – Jan 19</td>
               <td data-label="Letter"><span class="sign-letter-cell">Ayin <span class="heb heb-md">ע</span></span></td>
               <td data-label="Body part">First stomach</td>
               <td data-label="Sense">Play</td>
               <td data-label="Element"><span class="elem elem-earth">Earth</span></td>
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.pill['Ayin']} /></span></td>
-              <td class="cell-sign"><span class="sign-name">Aquarius</span></td>
+            </tr>
+            <tr class="sign-row" data-element="air">
+              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Aquarius})`} aria-hidden="true"></span><span class="sign-name">Aquarius</span></td>
               <td data-label="Dates">Jan 20 – Feb 18</td>
               <td data-label="Letter"><span class="sign-letter-cell">Tzaddi <span class="heb heb-md">צ</span></span></td>
               <td data-label="Body part">Stomach</td>
               <td data-label="Sense">Contemplation</td>
               <td data-label="Element"><span class="elem elem-air">Air</span></td>
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.pill['Tzadi']} /></span></td>
+            </tr>
             <tr class="planet-row" data-planet="jupiter">
               <td colspan="4"><span class="planet-name">Jupiter</span> &nbsp;<span class="planet-day">— day: Monday</span></td>
               <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Gimel, the double</span><span class="heb heb-big">ג</span><span class="planet-gate">Gate — left eye</span><span class="planet-mother">Mother — <span set:html={MOTHER_DATA.pill['Mem']} /> first, <span set:html={MOTHER_DATA.pill['Alef']} /> second</span></span></td>
             </tr>
             <tr class="sign-row" data-element="fire">
-              <td class="cell-sign"><span class="sign-name">Sagittarius</span></td>
+              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Sagittarius})`} aria-hidden="true"></span><span class="sign-name">Sagittarius</span></td>
               <td data-label="Dates">Nov 22 – Dec 21</td>
               <td data-label="Letter"><span class="sign-letter-cell">Samekh <span class="heb heb-md">ס</span></span></td>
               <td data-label="Body part">Bile</td>
@@ -538,7 +568,7 @@ const MOTHER_DATA = {
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.pill['Mem']} />&nbsp;<span class="heb heb-md">מֵם</span>&nbsp;<span class="gem-inline"> · 40</span></span></td>
             </tr>
             <tr class="sign-row" data-element="water">
-              <td class="cell-sign"><span class="sign-name">Pisces</span></td>
+              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Pisces})`} aria-hidden="true"></span><span class="sign-name">Pisces</span></td>
               <td data-label="Dates">Feb 19 – Mar 20</td>
               <td data-label="Letter"><span class="sign-letter-cell">Qoph <span class="heb heb-md">ק</span></span></td>
               <td data-label="Body part">Gizzard</td>
@@ -553,7 +583,7 @@ const MOTHER_DATA = {
               <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Daleth, the double</span><span class="heb heb-big">ד</span><span class="planet-gate">Gate — right ear</span><span class="planet-mother">Mother — <span set:html={MOTHER_DATA.pill['Alef']} /></span></span></td>
             </tr>
             <tr class="sign-row" data-element="fire">
-              <td class="cell-sign"><span class="sign-name">Aries</span></td>
+              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Aries})`} aria-hidden="true"></span><span class="sign-name">Aries</span></td>
               <td data-label="Dates">Mar 21 – Apr 19</td>
               <td data-label="Letter"><span class="sign-letter-cell">He <span class="heb heb-md">ה</span></span></td>
               <td data-label="Body part">Right hand</td>
@@ -562,7 +592,7 @@ const MOTHER_DATA = {
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.pill['Alef']} />&nbsp;<span class="heb heb-md">אָלֶף</span>&nbsp;<span class="gem-inline"> · 1</span></span></td>
             </tr>
             <tr class="sign-row" data-element="water">
-              <td class="cell-sign"><span class="sign-name">Scorpio</span></td>
+              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Scorpio})`} aria-hidden="true"></span><span class="sign-name">Scorpio</span></td>
               <td data-label="Dates">Oct 23 – Nov 21</td>
               <td data-label="Letter"><span class="sign-letter-cell">Nun <span class="heb heb-md">נ</span></span></td>
               <td data-label="Body part">Spleen</td>
@@ -577,7 +607,7 @@ const MOTHER_DATA = {
               <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Kaph, the double</span><span class="heb heb-big">כ</span><span class="planet-gate">Gate — left ear</span><span class="planet-mother">Mother — <span set:html={MOTHER_DATA.pill['Alef']} /></span></span></td>
             </tr>
             <tr class="sign-row" data-element="fire">
-              <td class="cell-sign"><span class="sign-name">Leo</span></td>
+              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Leo})`} aria-hidden="true"></span><span class="sign-name">Leo</span></td>
               <td data-label="Dates">Jul 23 – Aug 22</td>
               <td data-label="Letter"><span class="sign-letter-cell">Teth <span class="heb heb-md">ט</span></span></td>
               <td data-label="Body part">Right kidney</td>
@@ -592,7 +622,7 @@ const MOTHER_DATA = {
               <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Pe, the double</span><span class="heb heb-big">פ</span><span class="planet-gate">Gate — right nostril</span><span class="planet-mother">Mother — <span set:html={MOTHER_DATA.pill['Alef']} /></span></span></td>
             </tr>
             <tr class="sign-row" data-element="earth">
-              <td class="cell-sign"><span class="sign-name">Taurus</span></td>
+              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Taurus})`} aria-hidden="true"></span><span class="sign-name">Taurus</span></td>
               <td data-label="Dates">Apr 20 – May 20</td>
               <td data-label="Letter"><span class="sign-letter-cell">Vav <span class="heb heb-md">ו</span></span></td>
               <td data-label="Body part">Left hand</td>
@@ -601,7 +631,7 @@ const MOTHER_DATA = {
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.pill['Vav']} /></span></td>
             </tr>
             <tr class="sign-row" data-element="air">
-              <td class="cell-sign"><span class="sign-name">Libra</span></td>
+              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Libra})`} aria-hidden="true"></span><span class="sign-name">Libra</span></td>
               <td data-label="Dates">Sep 23 – Oct 22</td>
               <td data-label="Letter"><span class="sign-letter-cell">Lamed <span class="heb heb-md">ל</span></span></td>
               <td data-label="Body part">Liver</td>
@@ -616,7 +646,7 @@ const MOTHER_DATA = {
               <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Resh, the double</span><span class="heb heb-big">ר</span><span class="planet-gate">Gate — left nostril</span><span class="planet-mother">Mother — <span set:html={MOTHER_DATA.pill['Shin']} /></span></span></td>
             </tr>
             <tr class="sign-row" data-element="air">
-              <td class="cell-sign"><span class="sign-name">Gemini</span></td>
+              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Gemini})`} aria-hidden="true"></span><span class="sign-name">Gemini</span></td>
               <td data-label="Dates">May 21 – Jun 20</td>
               <td data-label="Letter"><span class="sign-letter-cell">Zayn <span class="heb heb-md">ז</span></span></td>
               <td data-label="Body part">Right leg</td>
@@ -625,7 +655,7 @@ const MOTHER_DATA = {
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.pill['Zayin']} /></span></td>
             </tr>
             <tr class="sign-row" data-element="earth">
-              <td class="cell-sign"><span class="sign-name">Virgo</span></td>
+              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Virgo})`} aria-hidden="true"></span><span class="sign-name">Virgo</span></td>
               <td data-label="Dates">Aug 23 – Sep 22</td>
               <td data-label="Letter"><span class="sign-letter-cell">Yod <span class="heb heb-md">י</span></span></td>
               <td data-label="Body part">Left kidney</td>
@@ -640,7 +670,7 @@ const MOTHER_DATA = {
               <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Tav, the double</span><span class="heb heb-big">ת</span><span class="planet-gate">Gate — mouth</span><span class="planet-mother">Mother — own dimension</span></span></td>
             </tr>
             <tr class="sign-row" data-element="water">
-              <td class="cell-sign"><span class="sign-name">Cancer</span></td>
+              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Cancer})`} aria-hidden="true"></span><span class="sign-name">Cancer</span></td>
               <td data-label="Dates">Jun 21 – Jul 22</td>
               <td data-label="Letter"><span class="sign-letter-cell">Cheth <span class="heb heb-md">ח</span></span></td>
               <td data-label="Body part">Left leg</td>
@@ -678,7 +708,7 @@ const MOTHER_DATA = {
       <p>So when you look at any one sign, you can read the whole stack at once. Its element tells you its nature, and its mother tells you its temperament — which of the three mothers it answers to. Its letter tells you its dates, its body part, and its sense. And its parent planet — with that planet's own double letter and its Sefer Yetzirah day — tells you whose house it sits in, and on which day of the week that house is doubled.</p>
 
       <div class="src">
-        <p><strong>Sources.</strong> All letter assignments follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. The three mothers and their temperaments: chapter 3 — Alef air, trunk in the soul; Mem water, belly in the soul; Shin fire, head in the soul; and the earth created from water. The mothers of the letters are the author's own definitions, set out on the Three Mothers page. Planet letters, days, and gates in the soul: chapter 4 — each double made king over a planet in the world, a day in the year, and a gate in the soul, the week beginning on Sunday. Sign letters, body parts, and senses: chapter 5. The dates shown for each sign are the conventional English calendar ranges of the signs, standing in place of the Hebrew months named in the text. Sign rulerships: the traditional assignments — Saturn over Capricorn and Aquarius, Jupiter over Sagittarius and Pisces, Mars over Aries and Scorpio, the Sun over Leo, Venus over Taurus and Libra, Mercury over Gemini and Virgo, the Moon over Cancer. Elements: the classical four, three signs each.</p>
+        <p><strong>Sources.</strong> Sefer Yetzirah via <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a>. The mothers of the letters are the author's own definitions.</p>
       </div>
     </main>
 
