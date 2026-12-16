@@ -574,7 +574,7 @@ function birthOptionsHtml(chart) {
   let h = '';
   for (const p of chart.planets) {
     h += `<button type="button" class="tree-birth-opt" data-kind="planet" data-planet="${p.planet}" aria-pressed="false">`
-      + `<span class="tree-birth-opt-main">${p.planet} in <span class="sign-icon" style="--icon-src: url(${SIGN_ICONS[p.signName]})" aria-hidden="true"></span>${p.signName}</span>`
+      + `<span class="tree-birth-opt-main">${p.planet} in <span class="sign-icon ${SIGN_ICONS[p.signName]}" aria-hidden="true"></span>${p.signName}</span>`
       + `<span class="tree-birth-opt-letters">${DISPLAY[p.double]} ${BIRTH_HEB(p.double)} · ${DISPLAY[p.signLetter]} ${BIRTH_HEB(p.signLetter)}</span></button>`;
   }
   h += `<button type="button" class="tree-birth-opt" data-kind="day" aria-pressed="false">`
@@ -2189,7 +2189,7 @@ function mobileTreeSvg() {
           let html = '';
           for (const p of chart.planets) {
             html += '<button type="button" class="tree-birth-opt" data-kind="planet" data-planet="' + p.planet + '" aria-pressed="false">'
-              + '<span class="tree-birth-opt-main">' + p.planet + ' in <span class="sign-icon" style="--icon-src: url(' + data.signIcons[p.signName] + ')" aria-hidden="true"></span>' + p.signName + '</span>'
+              + '<span class="tree-birth-opt-main">' + p.planet + ' in <span class="sign-icon ' + data.signIcons[p.signName] + '" aria-hidden="true"></span>' + p.signName + '</span>'
               + '<span class="tree-birth-opt-letters">' + data.display[p.double] + ' ' + birthHeb(p.double) + ' · ' + data.display[p.signLetter] + ' ' + birthHeb(p.signLetter) + '</span></button>';
           }
           html += '<button type="button" class="tree-birth-opt" data-kind="day" aria-pressed="false">'

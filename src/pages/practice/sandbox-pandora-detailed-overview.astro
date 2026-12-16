@@ -22,6 +22,7 @@ const MOTHER_DATA = {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../../icons.css" />
     <title>Kabbalistic Pokedox</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -552,7 +553,7 @@ const MOTHER_DATA = {
               <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Beth, the double</span><span class="heb heb-big">ב</span><span class="planet-gate">Gate — right eye</span><span class="planet-mother">Mother — <span set:html={MOTHER_DATA.pill['Bet']} /></span></span></td>
             </tr>
             <tr class="sign-row" data-element="earth">
-              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Capricorn})`} aria-hidden="true"></span><span class="sign-name">Capricorn</span></td>
+              <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Capricorn}`} aria-hidden="true"></span><span class="sign-name">Capricorn</span></td>
               <td data-label="Dates">Dec 22 – Jan 19</td>
               <td data-label="Letter"><span class="sign-letter-cell">Ayin <span class="heb heb-md">ע</span></span></td>
               <td data-label="Body part">First stomach</td>
@@ -561,7 +562,7 @@ const MOTHER_DATA = {
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.pill['Ayin']} /></span></td>
             </tr>
             <tr class="sign-row" data-element="air">
-              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Aquarius})`} aria-hidden="true"></span><span class="sign-name">Aquarius</span></td>
+              <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Aquarius}`} aria-hidden="true"></span><span class="sign-name">Aquarius</span></td>
               <td data-label="Dates">Jan 20 – Feb 18</td>
               <td data-label="Letter"><span class="sign-letter-cell">Tzaddi <span class="heb heb-md">צ</span></span></td>
               <td data-label="Body part">Stomach</td>
@@ -574,7 +575,7 @@ const MOTHER_DATA = {
               <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Gimel, the double</span><span class="heb heb-big">ג</span><span class="planet-gate">Gate — left eye</span><span class="planet-mother">Mother — <span set:html={MOTHER_DATA.pill['Mem']} /> first, <span set:html={MOTHER_DATA.pill['Alef']} /> second</span></span></td>
             </tr>
             <tr class="sign-row" data-element="fire">
-              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Sagittarius})`} aria-hidden="true"></span><span class="sign-name">Sagittarius</span></td>
+              <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Sagittarius}`} aria-hidden="true"></span><span class="sign-name">Sagittarius</span></td>
               <td data-label="Dates">Nov 22 – Dec 21</td>
               <td data-label="Letter"><span class="sign-letter-cell">Samekh <span class="heb heb-md">ס</span></span></td>
               <td data-label="Body part">Bile</td>
@@ -583,7 +584,7 @@ const MOTHER_DATA = {
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.pill['Mem']} />&nbsp;<span class="heb heb-md">מֵם</span>&nbsp;<span class="gem-inline"> · 40</span></span></td>
             </tr>
             <tr class="sign-row" data-element="water">
-              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Pisces})`} aria-hidden="true"></span><span class="sign-name">Pisces</span></td>
+              <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Pisces}`} aria-hidden="true"></span><span class="sign-name">Pisces</span></td>
               <td data-label="Dates">Feb 19 – Mar 20</td>
               <td data-label="Letter"><span class="sign-letter-cell">Qoph <span class="heb heb-md">ק</span></span></td>
               <td data-label="Body part">Gizzard</td>
@@ -598,7 +599,7 @@ const MOTHER_DATA = {
               <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Daleth, the double</span><span class="heb heb-big">ד</span><span class="planet-gate">Gate — right ear</span><span class="planet-mother">Mother — <span set:html={MOTHER_DATA.pill['Alef']} /></span></span></td>
             </tr>
             <tr class="sign-row" data-element="fire">
-              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Aries})`} aria-hidden="true"></span><span class="sign-name">Aries</span></td>
+              <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Aries}`} aria-hidden="true"></span><span class="sign-name">Aries</span></td>
               <td data-label="Dates">Mar 21 – Apr 19</td>
               <td data-label="Letter"><span class="sign-letter-cell">He <span class="heb heb-md">ה</span></span></td>
               <td data-label="Body part">Right hand</td>
@@ -607,7 +608,7 @@ const MOTHER_DATA = {
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.pill['Alef']} />&nbsp;<span class="heb heb-md">אָלֶף</span>&nbsp;<span class="gem-inline"> · 1</span></span></td>
             </tr>
             <tr class="sign-row" data-element="water">
-              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Scorpio})`} aria-hidden="true"></span><span class="sign-name">Scorpio</span></td>
+              <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Scorpio}`} aria-hidden="true"></span><span class="sign-name">Scorpio</span></td>
               <td data-label="Dates">Oct 23 – Nov 21</td>
               <td data-label="Letter"><span class="sign-letter-cell">Nun <span class="heb heb-md">נ</span></span></td>
               <td data-label="Body part">Spleen</td>
@@ -622,7 +623,7 @@ const MOTHER_DATA = {
               <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Kaph, the double</span><span class="heb heb-big">כ</span><span class="planet-gate">Gate — left ear</span><span class="planet-mother">Mother — <span set:html={MOTHER_DATA.pill['Alef']} /></span></span></td>
             </tr>
             <tr class="sign-row" data-element="fire">
-              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Leo})`} aria-hidden="true"></span><span class="sign-name">Leo</span></td>
+              <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Leo}`} aria-hidden="true"></span><span class="sign-name">Leo</span></td>
               <td data-label="Dates">Jul 23 – Aug 22</td>
               <td data-label="Letter"><span class="sign-letter-cell">Teth <span class="heb heb-md">ט</span></span></td>
               <td data-label="Body part">Right kidney</td>
@@ -637,7 +638,7 @@ const MOTHER_DATA = {
               <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Pe, the double</span><span class="heb heb-big">פ</span><span class="planet-gate">Gate — right nostril</span><span class="planet-mother">Mother — <span set:html={MOTHER_DATA.pill['Alef']} /></span></span></td>
             </tr>
             <tr class="sign-row" data-element="earth">
-              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Taurus})`} aria-hidden="true"></span><span class="sign-name">Taurus</span></td>
+              <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Taurus}`} aria-hidden="true"></span><span class="sign-name">Taurus</span></td>
               <td data-label="Dates">Apr 20 – May 20</td>
               <td data-label="Letter"><span class="sign-letter-cell">Vav <span class="heb heb-md">ו</span></span></td>
               <td data-label="Body part">Left hand</td>
@@ -646,7 +647,7 @@ const MOTHER_DATA = {
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.pill['Vav']} /></span></td>
             </tr>
             <tr class="sign-row" data-element="air">
-              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Libra})`} aria-hidden="true"></span><span class="sign-name">Libra</span></td>
+              <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Libra}`} aria-hidden="true"></span><span class="sign-name">Libra</span></td>
               <td data-label="Dates">Sep 23 – Oct 22</td>
               <td data-label="Letter"><span class="sign-letter-cell">Lamed <span class="heb heb-md">ל</span></span></td>
               <td data-label="Body part">Liver</td>
@@ -661,7 +662,7 @@ const MOTHER_DATA = {
               <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Resh, the double</span><span class="heb heb-big">ר</span><span class="planet-gate">Gate — left nostril</span><span class="planet-mother">Mother — <span set:html={MOTHER_DATA.pill['Shin']} /></span></span></td>
             </tr>
             <tr class="sign-row" data-element="air">
-              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Gemini})`} aria-hidden="true"></span><span class="sign-name">Gemini</span></td>
+              <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Gemini}`} aria-hidden="true"></span><span class="sign-name">Gemini</span></td>
               <td data-label="Dates">May 21 – Jun 20</td>
               <td data-label="Letter"><span class="sign-letter-cell">Zayn <span class="heb heb-md">ז</span></span></td>
               <td data-label="Body part">Right leg</td>
@@ -670,7 +671,7 @@ const MOTHER_DATA = {
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.pill['Zayin']} /></span></td>
             </tr>
             <tr class="sign-row" data-element="earth">
-              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Virgo})`} aria-hidden="true"></span><span class="sign-name">Virgo</span></td>
+              <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Virgo}`} aria-hidden="true"></span><span class="sign-name">Virgo</span></td>
               <td data-label="Dates">Aug 23 – Sep 22</td>
               <td data-label="Letter"><span class="sign-letter-cell">Yod <span class="heb heb-md">י</span></span></td>
               <td data-label="Body part">Left kidney</td>
@@ -685,7 +686,7 @@ const MOTHER_DATA = {
               <td colspan="3"><span class="planet-letter-cell"><span class="lname">Planet letter — Tav, the double</span><span class="heb heb-big">ת</span><span class="planet-gate">Gate — mouth</span><span class="planet-mother">Mother — own dimension</span></span></td>
             </tr>
             <tr class="sign-row" data-element="water">
-              <td class="cell-sign"><span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS.Cancer})`} aria-hidden="true"></span><span class="sign-name">Cancer</span></td>
+              <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Cancer}`} aria-hidden="true"></span><span class="sign-name">Cancer</span></td>
               <td data-label="Dates">Jun 21 – Jul 22</td>
               <td data-label="Letter"><span class="sign-letter-cell">Cheth <span class="heb heb-md">ח</span></span></td>
               <td data-label="Body part">Left leg</td>

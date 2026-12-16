@@ -178,7 +178,7 @@ const SEASONS = {
           <p><strong>Children — {children.length === 1 ? '1 sign' : children.length + ' signs'}</strong></p>
           {children.map((c) => (
             <p class="planet-child">
-              <span class="child-glyph">{c.glyph}</span> <span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS[c.sign]})`} aria-hidden="true"></span>{c.sign} — {DISPLAY[c.name]} — {pointedOf(c.name)} · {englishDates(c.sign)} · <span set:html={motherPills(c.name)} />
+              <span class="child-glyph">{c.glyph}</span> <span class={`sign-icon ${SIGN_ICONS[c.sign]}`} aria-hidden="true"></span>{c.sign} — {DISPLAY[c.name]} — {pointedOf(c.name)} · {englishDates(c.sign)} · <span set:html={motherPills(c.name)} />
             </p>
           ))}
         </article>
