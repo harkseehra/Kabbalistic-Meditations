@@ -7,7 +7,6 @@ import { LETTERS } from '../lib/transits.js';
 import { SIGN_ICONS } from '../lib/icons-signs.js';
 import { ORGAN_ICONS } from '../lib/icons-organs.js';
 import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
-import EntryRow from '../components/EntryRow.astro';
 
 // Sign / organ icon beside its name in a fact row, sized to the
 // fact text (the global .sign-icon / .organ-icon mask, tinted by
@@ -301,49 +300,57 @@ function mgOpenedBy(name) {
       }
       const lines = throughLines(rec);
       if (section.id === 'doubles') {
-        // Agenda task 2 sample: Doubles as compact entry rows
-        // (Diagram B). The full card content stands in the opened
-        // detail — nothing removed. Other sections unchanged.
+        // Doubles sample, corrected direction: open compact cards.
+        // Whole information visible, no expand button. Two cards
+        // across on desktop (span 6 of the 12-column grid each),
+        // facts in tight columns, chips / through-the-gates /
+        // verse all open. Other sections unchanged.
         const dayIcon = rec.planet === 'Sun' ? SUN_ICON : rec.planet === 'Moon' ? MOON_ICON : null;
-        const factsInline =
-          '<span class="fact-label">Planet</span> ' + iconBeside('sign-icon', dayIcon, rec.planet) +
-          ' · <span class="fact-label">Day</span> ' + rec.day +
-          ' · <span class="fact-label">Face gate</span> ' + rec.gate +
-          ' · <span class="fact-label">Foundation</span> ' + rec.foundation;
+        const compactFacts = facts.map(([label, value]) =>
+          label === 'Planet' ? [label, iconBeside('sign-icon', dayIcon, rec.planet)] : [label, value]);
         return (
-          <EntryRow
-            id={'gate-' + rec.name}
-            dataClass={group}
-            locked={rec.locked}
-            glyph={rec.glyph}
-            name={DISPLAY[rec.name]}
-            pointed={rec.pointed}
-            meta={rec.translit + ' · Double · Gematria ' + rec.gematria + ' · ' + rec.shape}
-            factsHtml={factsInline}
-            gates={rec.gates.map((g) => ({
-              glyph: letterRecord(g).glyph,
-              name: DISPLAY[g],
-              href: rec.locked ? null : base + 'heaven-gates/#gate-' + g,
-            }))}
-          >
-            <div class="gate-shape row-detail-shape"><span set:html={shapeSVG(rec.name, 36)} /></div>
-            <div class="gate-through">
-              <p class="gate-label">Through the gates — {lines.length}</p>
-              <ol class="gate-through-list">
-                {lines.map((html) => (
-                  <li set:html={html} />
-                ))}
-              </ol>
+          <article class="gate-entry gate-entry-compact" data-class={group} data-locked={rec.locked ? 'true' : 'false'} id={'gate-' + rec.name}>
+            <div class="gate-head">
+              <div class="gate-glyph">{rec.glyph}</div>
+              <div class="gate-shape"><span set:html={shapeSVG(rec.name, 36)} /></div>
+              <div class="gate-title">
+                <p class="gate-name">{DISPLAY[rec.name]} — {rec.pointed}</p>
+                <p class="gate-meta">{rec.translit} · Double · Gematria {rec.gematria} · {rec.shape}</p>
+              </div>
             </div>
-            <p class="gate-verse">Prayer — “{r.act}”</p>
+            <div class="gate-mid">
+              <p class="gate-label">Gates — {rec.gates.length}</p>
+              <div class="gate-chips">
+                {rec.gates.map((g) => {
+                  const grec = letterRecord(g);
+                  return rec.locked ? (
+                    <span class="gate-chip gate-chip-locked"><span class="gate-chip-heb">{grec.glyph}</span> {DISPLAY[g]}</span>
+                  ) : (
+                    <a class="gate-chip" href={base + 'heaven-gates/#gate-' + g}><span class="gate-chip-heb">{grec.glyph}</span> {DISPLAY[g]}</a>
+                  );
+                })}
+              </div>
+              {rec.locked && (
+                <p class="gate-locked-note">Locked — its own dimension. This letter's gates open nowhere else.</p>
+              )}
+              <div class="gate-through">
+                <p class="gate-label">Through the gates — {lines.length}</p>
+                <ol class="gate-through-list">
+                  {lines.map((html) => (
+                    <li set:html={html} />
+                  ))}
+                </ol>
+              </div>
+              <p class="gate-verse">Prayer — “{r.act}”</p>
+            </div>
             <div class="gate-facts-col">
               <dl class="gate-facts">
-                {facts.map(([label, value]) => (
+                {compactFacts.map(([label, value]) => (
                   <div class="gate-fact"><dt>{label}</dt><dd set:html={value} /></div>
                 ))}
               </dl>
             </div>
-          </EntryRow>
+          </article>
         );
       }
       return (
@@ -507,11 +514,28 @@ function mgOpenedBy(name) {
     #mothers, #elementals, #mother-gates { grid-template-columns: 1fr 1fr; }
     #mothers > h2, #elementals > h2, #mother-gates > h2 { grid-column: 1 / -1; }
   }
-  /* Task 2 sample: Doubles rows run the full container width
-     (Diagram B), hairline-separated, no card gap between rows. */
-  #doubles { grid-template-columns: 1fr; gap: 0; }
-  #doubles > h2 { margin-bottom: 0; }
-  .row-detail-shape { margin-top: 4px; }
+  /* Doubles sample, corrected: open compact cards, whole
+     information visible, no expand. Two across on desktop —
+     span 6 of the 12-column grid each — tight inside rhythm. */
+  @media (min-width: 1024px) {
+    #doubles { grid-template-columns: 1fr 1fr; }
+    #doubles > h2 { grid-column: 1 / -1; }
+  }
+  .gate-entry-compact { padding: 24px; }
+  .gate-entry-compact .gate-head { gap: 16px; }
+  .gate-entry-compact .gate-glyph { font-size: 2.25rem; }
+  .gate-entry-compact .gate-meta { margin-top: 4px; }
+  .gate-entry-compact .gate-mid,
+  .gate-entry-compact .gate-through,
+  .gate-entry-compact .gate-facts-col { margin-top: 16px; }
+  .gate-entry-compact .gate-locked-note,
+  .gate-entry-compact .gate-verse { margin-top: 16px; }
+  .gate-entry-compact .gate-chips { gap: 8px; }
+  .gate-entry-compact .gate-chip { padding: 6px 12px; min-height: 34px; }
+  .gate-entry-compact .gate-through-list li { padding: 8px 0; line-height: 1.5; }
+  .gate-entry-compact .gate-facts { gap: 16px; }
+  .gate-entry-compact .gate-fact { padding: 8px 0; }
+  .gate-entry-compact .gate-fact dd { margin-top: 4px; }
   .gate-entry, .gate-sefirah, .mg-entry, .locked-card { min-width: 0;
     background: var(--paper-raised); border: 1px solid var(--rule);
     border-radius: var(--radius-card); padding: var(--card-pad); margin: 0;
@@ -589,5 +613,7 @@ function mgOpenedBy(name) {
     .gate-facts { grid-template-columns: 1fr 1fr; }
     #sefirot { grid-template-columns: 1fr 1fr; }
     .gate-glyph { font-size: 2.5rem; }
+    .gate-entry-compact { padding: 20px; }
+    .gate-entry-compact .gate-glyph { font-size: 2rem; }
   }
 </style>
