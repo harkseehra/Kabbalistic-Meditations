@@ -133,16 +133,16 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
       if (night.nearCusp) {
         document.getElementById('cusp-note').hidden = false;
       }
+      // Week strip (Diagram A): seven compact day cells, Sunday first,
+      // today marked — the week's doubles and holy names at a glance.
+      document.getElementById('week-strip').innerHTML = DOUBLES.map((d, i) => `
+        <div class="week-cell${i === now.getDay() ? ' is-today' : ''}">
+          <span class="week-cell-day">${d.day.slice(0, 3)}</span>
+          <span class="week-cell-glyph">${d.glyph}</span>
+          <span class="week-cell-name">${DISPLAY[d.name] || d.name} <span class="pointed">${d.pointed}</span></span>
+          <span class="week-cell-holy">${HOLY_NAMES[i].name} <span class="pointed">${HOLY_NAMES[i].pointed}</span></span>
+        </div>`).join('');
     }
-    // Week strip (Diagram A): seven compact day cells, Sunday first,
-    // today marked — the week's doubles and holy names at a glance.
-    document.getElementById('week-strip').innerHTML = DOUBLES.map((d, i) => `
-      <div class="week-cell${i === now.getDay() ? ' is-today' : ''}">
-        <span class="week-cell-day">${d.day.slice(0, 3)}</span>
-        <span class="week-cell-glyph">${d.glyph}</span>
-        <span class="week-cell-name">${DISPLAY[d.name] || d.name} <span class="pointed">${d.pointed}</span></span>
-        <span class="week-cell-holy">${HOLY_NAMES[i].name} <span class="pointed">${HOLY_NAMES[i].pointed}</span></span>
-      </div>`).join('');
     renderToday();
     document.addEventListener('astro:page-load', renderToday);
   </script>
