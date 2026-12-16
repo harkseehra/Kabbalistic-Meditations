@@ -12,6 +12,8 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
 <BaseLayout title="How to practice">
   <h1>How to practice</h1>
 
+  <div class="grid12">
+  <div class="prose-col">
   <p class="page-intro">
     Picture a letter not as ink on a page, but as something alive standing in front of you.
   </p>
@@ -24,9 +26,19 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
     No background, no prior study. Just a letter, a breath, and a few quiet minutes.
   </p>
 
-  <p class="dim small"><strong>Sources.</strong> Sefer Yetzirah via <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a>. The practice itself is my own experience, not official teaching.</p>
+  </div>
+  <aside class="margin-note">
+    <span class="note-label">Sources</span>
+    <p><strong>Sources.</strong> Sefer Yetzirah via <a class="text-link" href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a>. The practice itself is my own experience, not official teaching.</p>
+  </aside>
+  </div>
 
-  <h2>The daily practice, in three parts</h2>
+  <nav class="contents-strip" aria-label="Contents">
+    <a href="#daily">Daily practice</a><a href="#sit">How to sit</a><a href="#letters">22 letters</a><a href="#mothers">Three mothers</a><a href="#days">Seven days</a><a href="#twelve">Twelve letters</a><a href="#holy-names">Holy names</a><a href="#unification">Unification</a>
+  </nav>
+
+  <div class="section-head" id="daily"><div class="section-rule"><span class="section-label">By day · by night</span><h2>The daily practice, in three parts</h2></div></div>
+  <div class="grid12"><div class="prose-col">
 
   <p>
     <strong>By day, the sun's letter.</strong> The sun moves through one sign each month,
@@ -47,7 +59,17 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
     and heart. Never spoken aloud with the mouth — only thought, quietly, inside.
   </p>
 
-  <h2>How to sit with a letter</h2>
+  </div>
+  <aside class="margin-note">
+    <span class="note-label">Holy names of the week</span>
+    {HOLY_NAMES.map((h) => (
+      <p>{h.day} — {h.name} <span class="heb">{h.pointed}</span></p>
+    ))}
+  </aside>
+  </div>
+
+  <div class="section-head" id="sit"><div class="section-rule"><span class="section-label">The sitting</span><h2>How to sit with a letter</h2></div></div>
+  <div class="grid12"><div class="prose-col">
 
   <p>
     Find a quiet chair. Sit the way you would sit with an old friend — no hurry,
@@ -71,7 +93,8 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
     Do not chase the memory. Do not push it away either. Let it pass through like a
     scene in a film — it arrives, it plays, it goes.
   </p>
-  <p>
+  </div></div>
+  <div class="grid12"><p class="pull-line">
     The letter is a tool, not an idol. The point is the Creator himself — not power,
     wealth, or status from the letters. The moment a letter becomes something you worship
     for what it can give you, it has stopped being a tool.
@@ -81,7 +104,17 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
     each letter has its own memory — as our body parts, and as our main sefirot points.
   </p>
 
-  <h2>The 22 letters, in three groups</h2>
+  </div>
+  <aside class="margin-note">
+    <span class="note-label">The three mothers</span>
+    {MOTHERS.map((m) => (
+      <p>{m.name} <span class="heb">{m.pointed}</span> — {m.element}, {m.place}</p>
+    ))}
+  </aside>
+  </div>
+
+  <div class="section-head" id="letters"><div class="section-rule"><span class="section-label">The order</span><h2>The 22 letters, in three groups</h2></div></div>
+  <div class="grid12"><div class="prose-col">
 
   <p>
     There are 22 letters, and they come in a set order. First the 3 mothers.
@@ -95,94 +128,56 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
     <a href={`${import.meta.env.BASE_URL}prayer/`}>prayer</a> section.
   </p>
 
-  <section class="letter-card">
+  </div>
+  <aside class="margin-note">
+    <span class="note-label">The order</span>
+    <p>3 mothers · 7 doubles · 12 commons. That order is the manner of it — do not skip ahead.</p>
+  </aside>
+  </div>
+
+  <section class="letter-card pokedox-band">
     <p class="label dim small">FULL OVERVIEW</p>
-    <p class="name"><a href={`${import.meta.env.BASE_URL}practice/sandbox-pandora-detailed-overview/`}>Kabbalistic Pokedox</a></p>
+    <p class="name"><a class="text-link" href={`${import.meta.env.BASE_URL}practice/sandbox-pandora-detailed-overview/`}>Kabbalistic Pokedox</a></p>
     <p>The whole system on one page — planets, days, signs, letters, organs, senses, elements, and mothers, with today's values.</p>
   </section>
 
-  <h2>The three mothers</h2>
+  <div class="section-head" id="mothers"><div class="section-rule"><span class="section-label">Reference</span><h2>The three mothers</h2></div></div>
 
-  <table class="mothers-table">
-    <thead>
-      <tr><th>Letter</th><th>Element</th><th>Place</th></tr>
-    </thead>
-    <tbody>
-      {MOTHERS.map((m) => (
-        <tr>
-          <td class="hebrew">{m.glyph} {m.pointed} — {m.name}</td>
-          <td>{m.element}</td>
-          <td>{m.place}</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
 
   <div class="mothers-cards">
     {MOTHERS.map((m) => (
       <article class="letter-card">
         <div class="practice-row">
           <p class="card-letter">{m.glyph} {m.pointed} — {m.name}</p>
-          <p class="practice-right">{m.element}</p>
+          <p class="practice-right"><span class="dim small">Element</span> {m.element}</p>
         </div>
         <div class="practice-row">
-          <p class="dim">{m.place}</p>
+          <p class="dim"><span class="small">Place</span> {m.place}</p>
         </div>
       </article>
     ))}
   </div>
 
-  <h2>The seven days</h2>
+  <div class="section-head" id="days"><div class="section-rule"><span class="section-label">Reference</span><h2>The seven days</h2></div></div>
 
-  <table class="doubles-table">
-    <thead>
-      <tr><th>Day</th><th>Letter</th><th>Planet</th><th>Mother</th></tr>
-    </thead>
-    <tbody>
-      {DOUBLES.map((d) => (
-        <tr>
-          <td>{d.day}</td>
-          <td class="hebrew">{d.glyph} {d.pointed} — {DISPLAY[d.name]}</td>
-          <td>{d.planet}</td>
-          <td set:html={motherPills(d.name)} />
-        </tr>
-      ))}
-    </tbody>
-  </table>
 
   <div class="doubles-cards">
     {DOUBLES.map((d) => (
       <article class="letter-card">
         <div class="practice-row">
           <p class="card-letter">{d.glyph} {d.pointed} — {DISPLAY[d.name]}</p>
-          <p class="practice-right dim">{d.planet}</p>
+          <p class="practice-right dim"><span class="small">Planet</span> {d.planet}</p>
         </div>
         <div class="practice-row">
-          <p class="dim small">{d.day}</p>
-          <p class="practice-right" set:html={motherPills(d.name)} />
+          <p class="dim small">Day {d.day} · Gate {d.gate}</p>
+          <p class="practice-right"><span class="dim small">Mother</span> <span set:html={motherPills(d.name)} /></p>
         </div>
       </article>
     ))}
   </div>
 
-  <h2>The twelve letters</h2>
+  <div class="section-head" id="twelve"><div class="section-rule"><span class="section-label">Reference</span><h2>The twelve letters</h2></div></div>
 
-  <table class="letters-table">
-    <thead>
-      <tr><th>Letter</th><th>Sign</th><th>Organ</th><th>Sense</th><th>Mother</th></tr>
-    </thead>
-    <tbody>
-      {LETTERS.map((l) => (
-        <tr>
-          <td class="hebrew">{l.glyph} {l.pointed} — {DISPLAY[l.name]}</td>
-          <td><span class={`sign-icon ${SIGN_ICONS[l.sign]}`} aria-hidden="true"></span>{l.sign}<div class="dim small">{rangeOf(l)}</div></td>
-          <td><span class={`organ-icon ${ORGAN_ICONS[l.organ]}`} aria-hidden="true"></span>{l.organ}</td>
-          <td>{l.sense}</td>
-          <td set:html={motherPills(l.name)} />
-        </tr>
-      ))}
-    </tbody>
-  </table>
 
   <p class="dim small">
     The organs use plain words here — first stomach is the rumen, bile is the gall,
@@ -194,48 +189,35 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
       <article class="letter-card">
         <div class="practice-row">
           <p class="card-letter">{l.glyph} {l.pointed} — {DISPLAY[l.name]}</p>
-          <p class="practice-right"><span class={`sign-icon ${SIGN_ICONS[l.sign]}`} aria-hidden="true"></span>{l.sign} <span class="dim small">{rangeOf(l)}</span></p>
+          <p class="practice-right"><span class={`sign-icon ${SIGN_ICONS[l.sign]}`} aria-hidden="true"></span><span class="dim small">Sign</span> {l.sign} <span class="dim small">{rangeOf(l)}</span></p>
         </div>
         <div class="practice-row">
-          <p><span class={`organ-icon ${ORGAN_ICONS[l.organ]}`} aria-hidden="true"></span>{l.organ} <span class="dim">{l.sense}</span></p>
-          <p class="practice-right" set:html={motherPills(l.name)} />
+          <p><span class={`organ-icon ${ORGAN_ICONS[l.organ]}`} aria-hidden="true"></span><span class="dim small">Organ</span> {l.organ} <span class="dim"><span class="small">Sense</span> {l.sense}</span></p>
+          <p class="practice-right"><span class="dim small">Mother</span> <span set:html={motherPills(l.name)} /></p>
         </div>
       </article>
     ))}
   </div>
 
-  <h2>The holy names of the week</h2>
+  <div class="section-head" id="holy-names"><div class="section-rule"><span class="section-label">Reference</span><h2>The holy names of the week</h2></div></div>
 
-  <table class="holy-names-table">
-    <thead>
-      <tr><th>Day</th><th>Name</th><th>Sefirah</th></tr>
-    </thead>
-    <tbody>
-      {HOLY_NAMES.map((h) => (
-        <tr>
-          <td>{h.day}</td>
-          <td class="hebrew">{h.pointed} — {h.name}</td>
-          <td>{h.sefirah}</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
 
   <div class="holy-names-cards">
     {HOLY_NAMES.map((h) => (
       <article class="letter-card">
         <div class="practice-row">
           <p class="card-letter">{h.pointed} — {h.name}</p>
-          <p class="practice-right dim">{h.sefirah}</p>
+          <p class="practice-right dim"><span class="small">Sefirah</span> {h.sefirah}</p>
         </div>
         <div class="practice-row">
-          <p class="dim small">{h.day}</p>
+          <p class="dim small">Day {h.day}</p>
         </div>
       </article>
     ))}
   </div>
 
-  <h2>Unification of the Sefirot</h2>
+  <div class="section-head" id="unification"><div class="section-rule"><span class="section-label">The Name</span><h2>Unification of the Sefirot</h2></div></div>
+  <div class="grid12"><div class="prose-col">
 
   <p>There are many levels. A soul moves level to level. An angel stays bound to its own plane.</p>
 
@@ -244,38 +226,51 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
   <p>The apex of Yud is Keter. Yud itself is Chokhmah. The first Heh is Binah. Vav is six — Chesed, Gevurah, Tiferet, Netzach, Hod, Yesod. The final Heh is Malkhut.</p>
 
   <p>Write the Name on a piece of paper and the letters sit together. That itself unifies the Sefirot.</p>
+  </div>
+  <aside class="margin-note">
+    <span class="note-label">The Name</span>
+    <p>Yud <span class="heb">יוּד</span> · Heh <span class="heb">הֵא</span> · Vav <span class="heb">וָו</span> · Heh <span class="heb">הֵא</span></p>
+    <p>Keter · Chokhmah · Binah · the six · Malkhut.</p>
+  </aside>
+  </div>
 </BaseLayout>
 
 <style>
-  /* Mobile-only card replacements: two-line rows instead of a full
-     vertical stack per letter — identity left, facts right. The
-     tables keep the desktop layout untouched. */
-  /* Tables take the standard cell padding; heading-to-table
-     sits at the heading-to-content measure. */
-  table { margin: 24px 0 var(--space-5); }
-  th, td { padding: 12px 16px; }
-  /* Fluid phone cards: the grid column and every card shrink to
-     the container instead of forcing it wider (26px overflow). */
+  /* Diagram D editorial + compact open reference cards at every
+     width. Tables are gone; the cards carry the whole reference,
+     nothing hidden. */
+  .prose-col p { margin-bottom: var(--space-3); }
+  .margin-note p { margin-bottom: var(--space-2); }
+  .pokedox-band { margin: var(--space-5) 0 0; padding: 24px 32px; }
   .mothers-cards, .doubles-cards, .letters-cards, .holy-names-cards {
-    grid-template-columns: minmax(0, 1fr);
+    display: grid; gap: 16px; margin: 0 0 var(--space-5);
   }
+  .mothers-cards { grid-template-columns: repeat(3, 1fr); }
+  .doubles-cards, .holy-names-cards { grid-template-columns: repeat(4, 1fr); }
+  .letters-cards { grid-template-columns: repeat(4, 1fr); }
   .mothers-cards .letter-card, .doubles-cards .letter-card,
   .letters-cards .letter-card, .holy-names-cards .letter-card {
-    min-width: 0;
-    max-width: 100%;
+    min-width: 0; max-width: 100%; padding: 20px 24px;
   }
+  .card-letter { font-family: var(--font-hebrew); font-size: 1.6rem; line-height: 1.3; }
   .practice-row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px 12px;
+    display: flex; flex-wrap: wrap; justify-content: space-between;
+    align-items: baseline; gap: 8px 12px;
   }
-  .practice-row > p { min-width: 0; overflow-wrap: break-word; }
+  .practice-row > p { min-width: 0; overflow-wrap: break-word; margin: 0; }
   .practice-right { text-align: right; }
-  .practice-row + .practice-row { margin-top: 16px; }
-  .letters-cards .practice-row p,
-  .holy-names-cards .practice-row p,
-  .mothers-cards .practice-row p,
-  .doubles-cards .practice-row p { margin: 0; }
+  .practice-row + .practice-row { margin-top: 12px; }
+  @media (max-width: 1023px) {
+    .letters-cards { grid-template-columns: repeat(2, 1fr); }
+    .doubles-cards, .holy-names-cards { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .mothers-cards { grid-template-columns: 1fr; }
+    .letters-cards, .doubles-cards, .holy-names-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .mothers-cards .letter-card, .doubles-cards .letter-card,
+    .letters-cards .letter-card, .holy-names-cards .letter-card { padding: 16px; }
+    .card-letter { font-size: 1.3rem; }
+    .practice-row { flex-direction: column; gap: 4px; }
+    .practice-right { text-align: left; }
+  }
 </style>

@@ -450,6 +450,57 @@ const MOTHER_DATA = {
       .src { border-top: 1px solid var(--line); margin-top: 72px; padding-top: 24px; color: var(--ink-soft); font-size: var(--text-sm); }
       .src p { margin-bottom: var(--space-2); }
 
+
+      /* Agenda task 3 — Diagram A on the standalone duplicate:
+         grid spans, section heads, sticky contents strip, open
+         week rows and course rows. Same values as global.css. */
+      .grid12 { display: grid; grid-template-columns: repeat(var(--grid-cols), 1fr); gap: var(--grid-gutter); }
+      .span-12 { grid-column: span 12; }
+      .intro-col { grid-column: span var(--intro-span); }
+      .prose-col { grid-column: span var(--prose-span); line-height: var(--leading-prose); }
+      .margin-note { grid-column: 9 / span var(--note-span); font-size: var(--text-sm); color: var(--ink-soft); line-height: 1.55; border-top: 1px solid var(--line); padding-top: var(--space-3); align-self: start; }
+      .margin-note .note-label { display: block; font-family: "Oswald", sans-serif; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); margin-bottom: var(--space-2); }
+      .section-head { margin-top: var(--section-gap); margin-bottom: var(--section-head-gap); scroll-margin-top: 76px; }
+      .section-head .section-rule { border-top: 1px solid var(--line); padding-top: var(--space-3); }
+      .section-head h2 { margin: var(--space-2) 0 0; }
+      .section-label { font-family: "Oswald", sans-serif; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+      .contents-strip { position: sticky; top: 52px; z-index: 9; display: flex; gap: var(--space-4); overflow-x: auto; white-space: nowrap; padding: 10px 2px; margin: var(--space-4) 0 0; background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-family: "Oswald", sans-serif; font-size: var(--text-sm); letter-spacing: 0.06em; text-transform: uppercase; scrollbar-width: none; }
+      .contents-strip::-webkit-scrollbar { display: none; }
+      .contents-strip a { color: var(--ink-soft); text-decoration: none; background-image: none; }
+      .contents-strip a:hover { color: var(--accent); }
+      .text-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+      .text-link:hover { color: var(--accent); }
+      /* Today's letters: glyph left, facts right, open. */
+      .letter-verse-card { flex-direction: row; gap: var(--space-4); align-items: flex-start; padding: 24px 32px; }
+      .lv-glyph-col { text-align: center; flex: none; min-width: 92px; }
+      .lv-facts { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+      /* This week: open rows, whole information visible. */
+      .week-rows { display: flex; flex-direction: column; gap: 12px; margin-bottom: var(--space-4); }
+      .week-row { display: grid; grid-template-columns: 230px 300px 1fr; gap: var(--grid-gutter); padding: 16px 24px; align-items: start; }
+      .week-row .card-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .week-row .week-pair { justify-content: flex-start; gap: var(--space-3); }
+      .week-row .week-letter { flex: none; }
+      .week-row .heb-big { font-size: var(--text-xl); }
+      .week-row .shape-wrap svg { width: 40px; height: 40px; }
+      .week-row-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+      .week-row .facts { grid-template-columns: repeat(4, 1fr); gap: 12px 20px; }
+      .week-row .reading { padding-top: 12px; }
+      /* Courses: one open table of rows. */
+      .course-table { border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; margin-bottom: var(--space-4); }
+      .course-row { display: grid; grid-template-columns: 240px 1.4fr 1fr 1.2fr; gap: var(--grid-gutter); padding: 14px 24px; align-items: start; border-top: 1px solid var(--line); }
+      .course-row:first-child { border-top: none; }
+      .course-row-head { font-family: "Oswald", sans-serif; font-size: var(--t-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); padding: 14px 24px; background: var(--surface-2); }
+      .course-cell { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+      .course-cell .fact-label { display: none; }
+      @media (max-width: 1023px) {
+        .grid12 > * { grid-column: 1 / -1; }
+        .week-row { grid-template-columns: 1fr 1fr; }
+        .week-row-main { grid-column: 1 / -1; }
+        .course-row { grid-template-columns: 1fr 1fr; }
+        .course-row-head { display: none; }
+        .course-cell .fact-label { display: block; }
+      }
+
       /* Mobile: single column, tighter card padding, same scale */
       @media (max-width: 640px) {
         html { font-size: 1.15rem; }
@@ -457,7 +508,12 @@ const MOTHER_DATA = {
         .cards { grid-template-columns: 1fr; gap: 20px; }
         .card { padding: 20px; }
         h2 { margin-top: 48px; }
-        .facts { grid-template-columns: 1fr; gap: 16px; }
+        .facts { grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+        .week-row { grid-template-columns: 1fr; padding: 16px 20px; gap: 12px; }
+        .week-row .facts { grid-template-columns: 1fr 1fr; }
+        .course-row { grid-template-columns: 1fr; padding: 16px 20px; gap: 12px; }
+        .letter-verse-card { padding: 20px; }
+        .contents-strip { top: 48px; }
         .planet-card { gap: 16px; }
         .reading { padding-top: 16px; }
         .letter-verse-card { gap: 16px; }
@@ -487,11 +543,18 @@ const MOTHER_DATA = {
     <main class="wrap">
 
       <h1>Current Horoscope</h1>
-      <p class="lede">The seven planets as they stand right now — each one in its sign, with its letters, its body part, its sense, and its temperament. The Sun drives the month. The Sun's own day is the month's strongest day — the day for meditating the Sun's letters. Each planet's two letters are meditated on its own day.</p>
+      <div class="grid12">
+        <p class="lede intro-col">The seven planets as they stand right now — each one in its sign, with its letters, its body part, its sense, and its temperament. The Sun drives the month. The Sun's own day is the month's strongest day — the day for meditating the Sun's letters. Each planet's two letters are meditated on its own day.</p>
+        <aside class="margin-note">
+          <span class="note-label">The stack</span>
+          <p>Every planet stacks in layers — its double, its sign's letter, its body part, its sense and its mother; the full stack is set out on the <a class="text-link" href="../practice/">Practice</a> page.</p>
+        </aside>
+      </div>
+      <nav class="contents-strip" aria-label="Contents">
+        <a href="#today">Today</a><a href="#strongest">Strongest day</a><a href="#todays-letters">Today's letters</a><a href="#this-week">This week</a><a href="#courses">Courses</a><a href="#mothers">Three mothers</a><a href="#sources">Sources</a>
+      </nav>
 
-      <p>Every planet stacks in layers — its double, its sign's letter, its body part, its sense and its mother; the full stack is set out on the <a href="../practice/">Practice</a> page.</p>
-
-      <h2>Today</h2>
+      <div class="section-head" id="today"><div class="section-rule"><span class="section-label">The day</span><h2>Today</h2></div></div>
       <p id="today-date" class="note">Today's values, worked out from the date on your device.</p>
       <div class="today-grid" aria-label="Today's horoscopic values">
         <div class="day card">
@@ -521,30 +584,34 @@ const MOTHER_DATA = {
       </div>
       <p class="note">The day letter follows the weekday, Sunday first, as in chapter 4. The sun letter is the letter of the sign the sun is in today. The moon letter is the letter of the sign the moon is in, worked out from the moon's position right now — close to a sign's edge, it can fall on either side. The holy name belongs to the weekday.</p>
 
-      <h2>This month's strongest day</h2>
+      <div class="section-head" id="strongest"><div class="section-rule"><span class="section-label">The month</span><h2>This month's strongest day</h2></div></div>
       <div class="strongest card" id="strongest-panel" aria-label="This month's strongest day">
         <p class="chain" id="strongest-chain">—</p>
         <p id="strongest-note">—</p>
       </div>
 
-      <h2>Today's letters</h2>
+      <div class="section-head" id="todays-letters"><div class="section-rule"><span class="section-label">The letters</span><h2>Today's letters</h2></div></div>
       <p id="todays-letters-intro">—</p>
       <div class="today-letters-grid" id="todays-letters" aria-live="polite"></div>
 
-      <h2>This week</h2>
-      <p class="note">Seven days from today. Each day, the day's planet receives the sign it stands in on that day — the day's double plus the simple of that sign, with its organ, its sense, and its mother. The Moon is worked out fresh for each day; the other planets move slowly, so they hold their sign across the week unless one crosses a cusp.</p>
+      <div class="section-head" id="this-week"><div class="section-rule"><span class="section-label">Seven days</span><h2>This week</h2></div></div>
+      <div class="grid12"><p class="note prose-col">Seven days from today. Each day, the day's planet receives the sign it stands in on that day — the day's double plus the simple of that sign, with its organ, its sense, and its mother. The Moon is worked out fresh for each day; the other planets move slowly, so they hold their sign across the week unless one crosses a cusp.</p></div>
       <div id="week-chart" aria-live="polite"></div>
 
-      <h2>The courses of the planets</h2>
-      <p class="note">How long each planet takes on its course through the twelve signs, how long it stays in one sign, where it stands now, and the day it next changes sign — worked out live from the same reckoning as the week above. Mercury, Venus and Mars sometimes move backwards for a while, so their next change is the next true crossing, whenever it falls.</p>
+      <div class="section-head" id="courses"><div class="section-rule"><span class="section-label">The long course</span><h2>The courses of the planets</h2></div></div>
+      <div class="grid12"><p class="note prose-col">How long each planet takes on its course through the twelve signs, how long it stays in one sign, where it stands now, and the day it next changes sign — worked out live from the same reckoning as the week above. Mercury, Venus and Mars sometimes move backwards for a while, so their next change is the next true crossing, whenever it falls.</p></div>
       <div id="courses-chart" aria-live="polite"></div>
 
-      <h2>The three mothers</h2>
-      <p>Above the doubles and the simples stand the three mothers of chapter 3 — Alef, Mem, and Shin. Each mother is a temperament: Alef is air, Mem is water, Shin is fire, and in chapter 3 the earth was created from water. Which mother holds which letter is the author's own definition, set out on the <a href="../mothers/">Three Mothers</a> page.</p>
+      <div class="section-head" id="mothers"><div class="section-rule"><span class="section-label">Temperament</span><h2>The three mothers</h2></div></div>
+      <div class="grid12">
+        <p class="prose-col">Above the doubles and the simples stand the three mothers of chapter 3 — Alef, Mem, and Shin. Each mother is a temperament: Alef is air, Mem is water, Shin is fire, and in chapter 3 the earth was created from water. Which mother holds which letter is the author's own definition, set out on the <a class="text-link" href="../mothers/">Three Mothers</a> page.</p>
+        <aside class="margin-note">
+          <span class="note-label">Body parts, plainly</span>
+          <p>The body parts are named here in plain words. In the language of the text itself: the first stomach, under Ayin and Capricorn, is the rumen; the stomach, under Tzaddi and Aquarius, is the abomasum, the true stomach; the gizzard, under Qoph and Pisces, is the craw, the grinding chamber; and the bile, under Samekh and Sagittarius, is the gall.</p>
+        </aside>
+      </div>
 
-      <p class="note" style="margin-top:1rem;">The body parts are named here in plain words. In the language of the text itself: the first stomach, under Ayin and Capricorn, is the rumen; the stomach, under Tzaddi and Aquarius, is the abomasum, the true stomach; the gizzard, under Qoph and Pisces, is the craw, the grinding chamber; and the bile, under Samekh and Sagittarius, is the gall.</p>
-
-      <div class="src">
+      <div class="src" id="sources">
         <p><strong>Sources.</strong> Sefer Yetzirah via <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a>. The mothers of the letters are the author's own definitions.</p>
         <p>Positions are worked out live in the browser from the date on your device. The Sun and the Moon follow the site's own reckoning; the five wandering planets — Mercury, Venus, Mars, Jupiter, Saturn — are placed by a low-precision planetary calculation, good to a few minutes of arc. That is enough to place the sign, except within about a degree of a cusp, where either side is possible.</p>
       </div>
@@ -758,16 +825,16 @@ const MOTHER_DATA = {
         };
         function letterCard(label, letterName, heb, verse) {
           return '<article class="letter-verse-card card">'
+            + '<div class="lv-glyph-col"><span class="heb heb-big">' + heb + '</span>' + shapeSVG(letterName) + '</div>'
+            + '<div class="lv-facts">'
             + '<span class="lv-label">' + label + '</span>'
-            + '<span class="heb heb-big">' + heb + '</span>'
             + '<span class="lv-name">' + POINTED[letterName] + '</span>'
             + '<span class="lv-english">' + DISPLAY[letterName] + '</span>'
             + '<span class="lv-mother">' + MOTHER_PILL[letterName] + '</span>'
-            + shapeSVG(letterName)
             + '<div class="lv-div"></div>'
             + '<span class="lv-verse">' + verse + '</span>'
             + '<span class="lv-src">From the prayer — Genesis 1</span>'
-            + '</article>';
+            + '</div></article>';
         }
         var dayPlanetEntry = null;
         for (var k = 0; k < planets.length; k++) if (planets[k].planet === day.planet) dayPlanetEntry = planets[k];
@@ -793,7 +860,7 @@ const MOTHER_DATA = {
         function fact(label, valueHtml) {
           return '<div class="fact"><span class="fact-label">' + label + '</span><span class="fact-value">' + valueHtml + '</span></div>';
         }
-        var weekHtml = '<div class="cards">';
+        var weekHtml = '<div class="week-rows">';
         for (var wi = 0; wi < 7; wi++) {
           var wdate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + wi);
           var wday = DAYS[wdate.getDay()];
@@ -804,14 +871,14 @@ const MOTHER_DATA = {
           var wCusp = (wdeg < 1 || wdeg > 29);
           var wMother = MOTHERS.tint[wsign.letter];
           var wDateStr = wdate.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
-          weekHtml += '<article class="planet-card card mother-' + wMother + '">';
+          weekHtml += '<article class="week-row card mother-' + wMother + '">';
           weekHtml += '<div class="card-head"><span class="planet-name">' + dayIcon(wday.planet) + wDateStr + (wi === 0 ? ' — Today' : '') + '</span></div>';
           weekHtml += '<div class="week-pair">'
             + '<div class="week-letter"><span class="heb heb-big">' + wday.heb + '</span><span class="lv-name">' + POINTED[wday.letter] + '</span><span class="lv-english">' + DISPLAY[wday.letter] + ' — day letter</span>' + shapeSVG(wday.letter) + '</div>'
             + '<span class="week-plus">+</span>'
             + '<div class="week-letter"><span class="heb heb-big">' + wsign.heb + '</span><span class="lv-name">' + POINTED[wsign.letter] + '</span><span class="lv-english">' + DISPLAY[wsign.letter] + ' — sign letter</span>' + shapeSVG(wsign.letter) + '</div>'
             + '</div>';
-          weekHtml += '<div class="card-div"></div>';
+          weekHtml += '<div class="week-row-main">';
           weekHtml += '<div class="sign-row"><span class="sign-name">' + wday.planet + ' in ' + signIcon(wsign.name) + wsign.name + ' ' + wdeg.toFixed(0) + '°</span>'
             + '<span class="sign-dates">' + wsign.dates + '</span>'
             + (wAtHome ? '<span class="athome">At home — doubled</span>' : '')
@@ -830,7 +897,7 @@ const MOTHER_DATA = {
           if (wday.planet === 'Saturn' && wsign.name === 'Aries') {
             weekHtml += '<div class="reading">Reading — my own experience, not the teaching: speech is deciding life and death in this transit.</div>';
           }
-          weekHtml += '</article>';
+          weekHtml += '</div></article>';
         }
         weekHtml += '</div>';
         document.getElementById('week-chart').innerHTML = weekHtml;
@@ -892,28 +959,26 @@ const MOTHER_DATA = {
           if (days < 730) return 'in ' + Math.round(days / 30.44) + ' months';
           return 'in ' + (days / 365.25).toFixed(1) + ' years';
         }
-        var coursesHtml = '<div class="cards courses">';
+        var coursesHtml = '<div class="course-table">'
+          + '<div class="course-row course-row-head"><span>Planet</span><span>Now</span><span>Course</span><span>Next change</span></div>';
         planets.forEach(function (p) {
           var c = COURSES[p.planet];
           var ing = nextIngress(p.planet, now.getTime());
           var ingDate = ing ? new Date(ing.ms).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : '—';
           var pct = Math.min(100, Math.max(0, p.deg / 30 * 100));
-          coursesHtml += '<article class="planet-card card mother-' + MOTHERS.tint[p.sign.letter] + '">';
-          coursesHtml += '<div class="card-head"><span class="planet-name">' + dayIcon(p.planet) + p.planet + ' <span class="heb heb-md">' + c.hebName + '</span></span>'
-            + '<span class="course-day">' + p.dbl.weekday + '</span></div>';
-          coursesHtml += '<div class="course-letter"><span class="heb heb-big">' + p.dbl.heb + '</span>'
-            + '<span>' + DISPLAY[p.dbl.letter] + ' <span class="heb">' + POINTED[p.dbl.letter] + '</span> — ' + c.translit + '</span>'
-            + shapeSVG(p.dbl.letter) + '</div>';
-          coursesHtml += '<div class="card-div"></div>';
-          coursesHtml += '<div class="sign-row"><span class="sign-name">Now in ' + signIcon(p.sign.name) + p.sign.name + ' ' + p.deg.toFixed(0) + '°</span>'
-            + '<span>' + DISPLAY[p.sign.letter] + ' <span class="heb">' + POINTED[p.sign.letter] + '</span></span>'
-            + '<span class="sign-dates">' + motionNote(p.planet, now.getTime()) + '</span></div>';
-          coursesHtml += '<div class="course-progress"><div class="course-bar"><div class="course-bar-fill" style="width:' + pct.toFixed(1) + '%"></div></div>'
+          coursesHtml += '<article class="course-row mother-' + MOTHERS.tint[p.sign.letter] + '">';
+          coursesHtml += '<div class="course-cell"><span class="planet-name">' + dayIcon(p.planet) + p.planet + ' <span class="heb heb-md">' + c.hebName + '</span></span>'
+            + '<span><span class="heb heb-md">' + p.dbl.heb + '</span> ' + DISPLAY[p.dbl.letter] + ' <span class="heb">' + POINTED[p.dbl.letter] + '</span> — ' + c.translit + '</span>'
+            + '<span class="course-day">' + p.dbl.weekday + '</span>' + shapeSVG(p.dbl.letter) + '</div>';
+          coursesHtml += '<div class="course-cell"><span class="fact-label">Now</span>'
+            + '<span class="sign-name">Now in ' + signIcon(p.sign.name) + p.sign.name + ' ' + p.deg.toFixed(0) + '°</span>'
+            + '<span>' + DISPLAY[p.sign.letter] + ' <span class="heb">' + POINTED[p.sign.letter] + '</span> · ' + motionNote(p.planet, now.getTime()) + '</span>'
+            + '<div class="course-progress"><div class="course-bar"><div class="course-bar-fill" style="width:' + pct.toFixed(1) + '%"></div></div>'
             + '<div class="course-progress-label"><span>' + p.deg.toFixed(0) + '° of 30° through ' + p.sign.name + '</span>'
-            + (ing ? '<span>enters ' + ing.sign.name + ' ' + untilText(ing.ms) + '</span>' : '') + '</div></div>';
-          coursesHtml += '<div class="course-facts">'
-            + fact('Full course', c.course)
-            + fact('In one sign', c.stay)
+            + (ing ? '<span>enters ' + ing.sign.name + ' ' + untilText(ing.ms) + '</span>' : '') + '</div></div></div>';
+          coursesHtml += '<div class="course-cell"><span class="fact-label">Course</span>'
+            + fact('Full course', c.course) + fact('In one sign', c.stay) + '</div>';
+          coursesHtml += '<div class="course-cell"><span class="fact-label">Next change</span>'
             + fact('Next change', ingDate)
             + fact('Enters', ing ? '<span>' + signIcon(ing.sign.name) + ing.sign.name + ' — ' + DISPLAY[ing.sign.letter] + ' <span class="heb">' + POINTED[ing.sign.letter] + '</span></span>' : '—')
             + '</div>';
