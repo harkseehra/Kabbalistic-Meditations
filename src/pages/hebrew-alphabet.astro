@@ -60,7 +60,9 @@ const letters = ORDER.map((name) => ({
     <div class="alphabet-grid">
       {letters.map((l) => (
         <section class="alphabet-letter">
-          <svg class="alphabet-pictogram" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label={`Proto-Sinaitic ${l.pictogram.noun}`} set:html={l.pictogram.svg} />
+          <div class="alphabet-frame">
+            <svg class="alphabet-pictogram" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label={`Proto-Sinaitic ${l.pictogram.noun}`} set:html={l.pictogram.svg} />
+          </div>
           <p class="alphabet-noun">{l.pictogram.noun}{l.pictogram.reconstructed ? ' · reconstructed' : ''}</p>
           <div class="alphabet-arrow" aria-hidden="true">↓</div>
           <div class="alphabet-glyph" lang="he">{l.glyph}</div>
@@ -101,15 +103,38 @@ const letters = ORDER.map((name) => ({
   }
   /* The ancestor picture: hand-cut stroke in the site's ink,
      chalkboard character, each sign at its own small angle. */
-  .alphabet-pictogram {
-    width: 4rem;
-    height: 4rem;
-    color: var(--ink);
-    transform: rotate(-1.2deg);
+  /* The frame: the ancestor picture stands in its own world,
+     distinguished from the plain letter below. By day the frame
+     is bright sunlight; by night, pure dark — actual night,
+     not the theme's royal ink. */
+  .alphabet-frame {
+    background: #fffdf4;
+    border: 1px solid #e3b94e;
+    border-radius: 50%;
+    width: 6.75rem;
+    height: 8.1rem;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(8deg);
   }
-  .alphabet-letter:nth-child(4n+2) .alphabet-pictogram { transform: rotate(0.8deg); }
-  .alphabet-letter:nth-child(4n+3) .alphabet-pictogram { transform: rotate(-0.6deg); }
-  .alphabet-letter:nth-child(4n) .alphabet-pictogram { transform: rotate(1deg); }
+  :global([data-theme="night"]) .alphabet-frame {
+    background: #000000;
+    border-color: #2a2a2a;
+  }
+  .alphabet-pictogram {
+    width: 3.9rem;
+    height: 3.9rem;
+    color: #1c1e26;
+    transform: rotate(-9.2deg);
+  }
+  :global([data-theme="night"]) .alphabet-pictogram {
+    color: #f2ecdc;
+  }
+  .alphabet-letter:nth-child(4n+2) .alphabet-pictogram { transform: rotate(-7.2deg); }
+  .alphabet-letter:nth-child(4n+3) .alphabet-pictogram { transform: rotate(-8.6deg); }
+  .alphabet-letter:nth-child(4n) .alphabet-pictogram { transform: rotate(-7deg); }
   .alphabet-noun {
     font-family: var(--font-sans);
     font-size: var(--t-sm);
