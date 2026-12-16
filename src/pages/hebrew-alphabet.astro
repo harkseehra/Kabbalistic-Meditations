@@ -28,7 +28,15 @@ function gateTitles(name) {
   const day = rec.day === 'Saturday' ? 'Shabbat' : rec.day;
   return [day, rec.foundation];
 }
+// Gematria values, the standard reckoning: units, tens, hundreds.
+const GEMATRIA = {
+  Alef: 1, Bet: 2, Gimel: 3, Dalet: 4, He: 5, Vav: 6, Zayin: 7,
+  Chet: 8, Tet: 9, Yud: 10, Kaf: 20, Lamed: 30, Mem: 40, Nun: 50,
+  Samekh: 60, Ayin: 70, Peh: 80, Tzadi: 90, Kuf: 100, Resh: 200,
+  Shin: 300, Tav: 400,
+};
 const letters = ORDER.map((name) => ({
+  gematria: GEMATRIA[name],
   name,
   display: DISPLAY[name],
   glyph: glyphOf[name],
@@ -56,6 +64,7 @@ const letters = ORDER.map((name) => ({
           <p class="alphabet-noun">{l.pictogram.noun}{l.pictogram.reconstructed ? ' · reconstructed' : ''}</p>
           <div class="alphabet-arrow" aria-hidden="true">↓</div>
           <div class="alphabet-glyph" lang="he">{l.glyph}</div>
+          <p class="alphabet-gematria">{l.gematria}</p>
           <h2>{l.display} <span class="heb" lang="he">{l.pointed}</span></h2>
           <p class="alphabet-spelling">
             {l.spelling.map((s) => DISPLAY[s]).join(' → ')}
@@ -118,6 +127,12 @@ const letters = ORDER.map((name) => ({
     color: var(--hebrew-color);
     font-size: 3.5rem;
     line-height: 1.2;
+  }
+  .alphabet-gematria {
+    font-family: var(--font-sans);
+    font-size: var(--t-sm);
+    color: var(--ink-dim);
+    margin: 0;
   }
   .alphabet-letter h2 {
     font-size: var(--t-xl);
