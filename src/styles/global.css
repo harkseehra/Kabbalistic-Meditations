@@ -113,18 +113,27 @@ body {
 
 main {
   flex: 1;
-  max-width: var(--measure);
+  max-width: calc(var(--page-max) + 2 * var(--page-pad-x));
   margin: 0 auto;
-  padding: var(--space-6) var(--space-4) var(--space-7);
+  padding: var(--page-pad-top) var(--page-pad-x) var(--page-pad-bottom);
   width: 100%;
 }
 @media (max-width: 640px) {
-  main { padding: var(--space-5) var(--space-3) var(--space-6); }
+  main { padding-top: var(--space-5); padding-bottom: var(--space-6); }
 }
 
-/* Running text keeps a readable measure (MD3: body text ≤ ~70ch) — the
-   wider desktop measure is for grids and tables, not for prose. */
-main p { max-width: 31rem; }
+/* Running text keeps a readable measure; the page intro runs a
+   little wider. One element, same on every page. */
+main p { max-width: var(--text-max); }
+.page-head { max-width: var(--page-max); margin-inline: auto; }
+.page-intro, main p.page-intro {
+  max-width: var(--intro-max);
+  font-size: var(--t-lg);
+  line-height: 1.55;
+  color: var(--ink-dim);
+  margin-bottom: var(--space-3);
+}
+.page-intro a { color: var(--ink); }
 
 /* Night readability: body text runs semibold with slightly wider
    tracking — Cormorant Garamond now carries real 600, so this is a true

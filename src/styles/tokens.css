@@ -68,6 +68,15 @@
      --t-base is the html root size only. Every heading and card title
      on the site is one of these steps. */
   --measure: 40rem;
+  /* Page system — one container, one padding, one intro measure on
+     every page, so no page feels different from another. Content
+     column 1200px; side padding breathes with the screen. */
+  --page-max: 1200px;
+  --page-pad-x: clamp(16px, 3.5vw, 32px);
+  --page-pad-top: 48px;
+  --page-pad-bottom: 64px;
+  --intro-max: 880px;
+  --text-max: 760px;
   --leading: 1.6;
   --leading-tight: 1.25;
   --t-xs:   0.72rem;
