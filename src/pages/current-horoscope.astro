@@ -93,30 +93,30 @@ const MOTHER_DATA = {
          by the floating toggle. A manual choice always wins over the
          system theme. */
       :root[data-theme="night"] {
-          /* Royal Ink night — same palette as tokens.css, in this page's
+          /* Charcoal Ink C night — same palette as tokens.css, in this page's
              variable names. Element hues stay as they are: they are
              categorical (fire/earth/air/water identity), not theme. */
-          --bg: #0D1330;
-          --surface: #171E42;
-          --surface-2: #1C2450;
-          --ink: #E3E6F0;
-          --ink-soft: #AEB8D6;
-          --line: #2E3A6B;
-          --accent: #8AA5FF;
-          --accent-soft: #1B2452;
-          --heb: #F5F7FF;
-          --shape-ink: #AEBFFF;
+          --bg: #18181F;
+          --surface: #212129;
+          --surface-2: #26262F;
+          --ink: #EFEFF1;
+          --ink-soft: #B9B9C2;
+          --line: #3A3A44;
+          --accent: #B4C2FF;
+          --accent-soft: #26262F;
+          --heb: #F5F5F7;
+          --shape-ink: #C3CEFF;
           --fire: #eda27c; --fire-bg: #3a2a22;
           --earth: #d9c48a; --earth-bg: #37321f;
           --air: #9fd3e0; --air-bg: #22383d;
           --water: #a9c2f5; --water-bg: #232f47;
-          /* Header — flat royal blue by night. */
-          --header-bg: #1E40AF;
+          /* Header — flat charcoal by night. */
+          --header-bg: #212129;
           --header-ink: #ffffff;
           --header-btn-bg: rgba(255, 255, 255, 0.12);
           --header-btn-border: rgba(255, 255, 255, 0.35);
           --header-active-bg: #ffffff;
-          --header-active-ink: #1E40AF;
+          --header-active-ink: #212129;
       }
       html { font-size: 1.35rem; -webkit-font-smoothing: antialiased; }
       body {
@@ -349,7 +349,7 @@ const MOTHER_DATA = {
       .chip:hover { border-color: var(--ink); transform: translateY(-1px); }
       .chip:active { transition-duration: 100ms; transform: scale(0.97); }
       .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-      [data-theme="night"] .chip[aria-pressed="true"] { color: #0D1330; }
+      [data-theme="night"] .chip[aria-pressed="true"] { color: #18181F; }
 
       /* Planet card grid */
       .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); align-items: stretch; margin-bottom: var(--space-4); }
@@ -380,7 +380,7 @@ const MOTHER_DATA = {
         padding: var(--space-1) 0.75rem; border-radius: 999px; white-space: nowrap;
         background: var(--accent); color: #fff;
       }
-      [data-theme="night"] .athome { color: #0D1330; }
+      [data-theme="night"] .athome { color: #18181F; }
       .day-pill {
         font-family: "Oswald", sans-serif; font-size: var(--text-xs); letter-spacing: .07em; text-transform: uppercase;
         padding: var(--space-1) 0.75rem; border-radius: 999px; white-space: nowrap;

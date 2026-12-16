@@ -88,33 +88,32 @@
 }
 
 [data-theme="night"] {
-  /* Royal Ink — night. A deep royal-blue ink family: the background is
-     blue ink, cards and rules are tints of it, and the accent is a light
-     royal blue. Text is a cool off-white, not near-white: near-white on
+  /* Charcoal Ink lightened (palette C) — night. Charcoal ground,
+     raised surfaces and rules are tints of it, accent light blue. Text is a cool off-white, not near-white: near-white on
      dark glows and blurs (halation), which is what made it unreadable.
      Body text 14.6:1, dim text 9.2:1, accent 7.7:1 on the background.
      Hebrew letters are the exception: they are large display glyphs, so
-     they take a near-white blue-white (#F5F7FF, 17.0:1) for maximum
+     they take a near-white blue-white (#F5F5F7, 17.0:1) for maximum
      legibility; body text stays off-white. */
-  --ink:        #E3E6F0;
-  --ink-dim:    #AEB8D6;
+  --ink:        #EFEFF1;
+  --ink-dim:    #B9B9C2;
   --ink-bright: #ffffff;
-  --paper:      #0D1330;
-  --paper-raised: #171E42;
-  --rule:       #2E3A6B;
-  --accent:     #8AA5FF;
-  --accent-ink: #0D1330;
-  --paper-glass: rgba(13, 19, 48, 0.82);
-  --icon-color: #AEBFFF;
-  --hebrew-color: #F5F7FF;
+  --paper:      #18181F;
+  --paper-raised: #212129;
+  --rule:       #3A3A44;
+  --accent:     #B4C2FF;
+  --accent-ink: #18181F;
+  --paper-glass: rgba(24, 24, 31, 0.82);
+  --icon-color: #C3CEFF;
+  --hebrew-color: #F5F5F7;
 
-  /* Header — flat royal blue by night. */
-  --header-bg: #1E40AF;
+  /* Header — flat charcoal by night. */
+  --header-bg: #212129;
   --header-ink: #ffffff;
   --header-btn-bg: rgba(255, 255, 255, 0.12);
   --header-btn-border: rgba(255, 255, 255, 0.35);
   --header-active-bg: #ffffff;
-  --header-active-ink: #1E40AF;
+  --header-active-ink: #212129;
 }
 
 /* Desktop only: the wider measure is for grids and tables (MD3 large
