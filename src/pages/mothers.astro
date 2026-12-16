@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PRAYER_ROWS } from '../lib/prayer.js';
 import { LETTERS, DOUBLES, MOTHERS } from '../lib/transits.js';
+import { SIGN_ICONS } from '../lib/icons-signs.js';
 import {
   gematriaOf,
   pointedOf,
@@ -177,7 +178,7 @@ const SEASONS = {
           <p><strong>Children — {children.length === 1 ? '1 sign' : children.length + ' signs'}</strong></p>
           {children.map((c) => (
             <p class="planet-child">
-              <span class="child-glyph">{c.glyph}</span> {c.sign} — {DISPLAY[c.name]} — {pointedOf(c.name)} · {englishDates(c.sign)} · <span set:html={motherPills(c.name)} />
+              <span class="child-glyph">{c.glyph}</span> <span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS[c.sign]})`} aria-hidden="true"></span>{c.sign} — {DISPLAY[c.name]} — {pointedOf(c.name)} · {englishDates(c.sign)} · <span set:html={motherPills(c.name)} />
             </p>
           ))}
         </article>
@@ -185,7 +186,7 @@ const SEASONS = {
     })}
   </div>
 
-  <p><strong>Sources.</strong> The letters and their correspondences follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. Mothers: chapter 3. Doubles, their planets and days: chapter 4, the week beginning on Sunday. Simples, their signs: chapter 5. The children of the mothers on this page are the author's own definitions, and the seasons of the mothers are his own reading — not the text of Sefer Yetzirah. The prayer is Genesis 1, act by act, as on the prayer page.</p>
+  <p><strong>Sources.</strong> Sefer Yetzirah via <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a>. The children and seasons of the mothers are the author's own.</p>
 
   <script>
     // Sort and mother filter for the alphabet list: re-bind on every
@@ -243,13 +244,28 @@ const SEASONS = {
      a letter by its shape before it reads a word. */
   .mothers-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-4);
-    margin: 2rem 0 3rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--card-gap);
+    margin: var(--space-5) 0 0;
   }
   @media (max-width: 640px) {
-    .mothers-grid { grid-template-columns: 1fr; }
+    .mothers-grid { grid-template-columns: minmax(0, 1fr); }
   }
+  /* Fluid cards everywhere on this page: a card never forces its
+     grid column wider than the container on a phone. */
+  .mother-card, .alpha-entry, .prayer-item, .transit-grid .letter-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .transit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prayer-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 820px) {
+    .prayer-list { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .transit-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  :global(.mother-pill) { max-width: 100%; }
   .mothers-label {
     font-family: var(--font-sans);
     font-size: var(--t-xs);
@@ -257,41 +273,43 @@ const SEASONS = {
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--ink-dim);
-    margin: 1.5rem 0 0;
+    margin: var(--space-4) 0 0;
   }
   .mothers-label + .chip-row {
-    margin-top: var(--space-2);
+    margin-top: 12px;
   }
+  .chip-row { gap: 12px; }
+  .chip { padding: 8px 14px; }
   /* Horizontal mother cards: the glyph holds the left, the pill,
      name, element, season and children run down the right. */
   .mother-card {
     display: flex;
-    gap: var(--space-4);
+    gap: var(--card-inner-gap);
     align-items: flex-start;
   }
   .mother-card-glyph { flex: none; }
   .mother-card-glyph .glyph { margin: 0; }
   .mother-card-body { flex: 1; min-width: 0; }
-  .mother-card-pill { margin: 0 0 var(--space-2); }
+  .mother-card-pill { margin: 0 0 var(--card-inner-gap); }
   /* Compact alphabet: two columns of one-line rows — shape left,
      glyph + name + pointed + mother pill in one line, gematria
      right-aligned, translit and shape below. */
   .alpha-list {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--card-gap);
-    margin-top: 2rem;
+    margin-top: var(--space-5);
   }
   @media (max-width: 640px) {
-    .alpha-list { grid-template-columns: 1fr; }
+    .alpha-list { grid-template-columns: minmax(0, 1fr); }
   }
   .alpha-entry {
-    padding: var(--space-3) 0;
+    padding: 12px 0;
   }
   .alpha-head {
     display: flex;
     align-items: flex-start;
-    gap: var(--space-3);
+    gap: var(--card-inner-gap);
   }
   .alpha-shape {
     flex: none;
@@ -330,7 +348,7 @@ const SEASONS = {
     font-style: italic;
     color: var(--ink-dim);
     line-height: 1.5;
-    margin: 0.25rem 0 0;
+    margin: 8px 0 0;
   }
   .alpha-gem {
     flex: none;
@@ -343,9 +361,10 @@ const SEASONS = {
   .prayer-head {
     display: flex;
     align-items: flex-start;
-    gap: var(--space-4);
-    margin-bottom: 1.25rem;
+    gap: var(--card-inner-gap);
+    margin-bottom: var(--card-inner-gap);
   }
+  .prayer-head > div { min-width: 0; }
   .prayer-shape {
     flex: none;
     padding-top: 0.25rem;
@@ -359,7 +378,7 @@ const SEASONS = {
   .prayer-name {
     font-size: var(--t-lg);
     line-height: 1.6;
-    margin: 0.5rem 0 0.25rem;
+    margin: 12px 0 8px;
   }
   .prayer-mother {
     font-size: var(--t-base);
@@ -375,7 +394,14 @@ const SEASONS = {
   .planet-child {
     font-size: var(--t-base);
     line-height: 1.6;
-    margin: 0.75rem 0 0;
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+  /* Sign icon beside the sign name, sized to the compact row. */
+  .planet-child :global(.sign-icon) {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-right: 0.35rem;
   }
   .child-glyph {
     font-family: var(--font-hebrew);

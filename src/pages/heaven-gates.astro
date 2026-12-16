@@ -4,6 +4,17 @@ import { PRAYER_ROWS } from '../lib/prayer.js';
 import { letterFromGlyph, letterRecord, shapeSVG } from '../lib/letters.js';
 import { DISPLAY, HIS_MOTHERS, MOTHER_CHILDREN, isSpecial } from '../lib/mothers.js';
 import { LETTERS } from '../lib/transits.js';
+import { SIGN_ICONS } from '../lib/icons-signs.js';
+import { ORGAN_ICONS } from '../lib/icons-organs.js';
+
+// Sign / organ icon beside its name in a fact row, sized to the
+// fact text (the global .sign-icon / .organ-icon mask, tinted by
+// --icon-color). A missing key renders the name alone — no broken
+// mask. margin-inline-end keeps the gap between icon and name in
+// either writing direction.
+const iconBeside = (cls, src, text) => src
+  ? `<span class="${cls}" style="--icon-src: url(${src}); width: 1.25rem; height: 1.25rem; margin-right: 0; margin-inline-end: 0.5rem" aria-hidden="true"></span>${text}`
+  : text;
 
 const GROUP = (cls) => cls.split(' ')[0].toLowerCase();
 const base = import.meta.env.BASE_URL;
@@ -282,7 +293,7 @@ function mgOpenedBy(name) {
       if (rec.group === 'double') {
         facts.push(['Planet', rec.planet], ['Day', rec.day], ['Face gate', rec.gate], ['Foundation', rec.foundation], ['Mother', rec.motherPillSm], ['Strongest', rec.strongest.text]);
       } else if (rec.group === 'simple') {
-        facts.push(['Sign', rec.sign], ['Hebrew month', rec.month], ['English dates', rec.dates], ['Weather', rec.weather], ['Sense', rec.sense], ['Organ', rec.organ], ['Ruled by', rec.planet + ' — ' + rec.rulerDay], ['Mother', rec.motherPillSm]);
+        facts.push(['Sign', iconBeside('sign-icon', SIGN_ICONS[rec.sign], rec.sign)], ['Hebrew month', rec.month], ['English dates', rec.dates], ['Weather', rec.weather], ['Sense', rec.sense], ['Organ', iconBeside('organ-icon', ORGAN_ICONS[rec.organ], rec.organ)], ['Ruled by', rec.planet + ' — ' + rec.rulerDay], ['Mother', rec.motherPillSm]);
       } else {
         facts.push(['Element', rec.element], ['Place', rec.place], ['Year', rec.year]);
       }
@@ -370,7 +381,11 @@ function mgOpenedBy(name) {
     </section>
   </section>
 
-  <details class="note"><summary>Sources</summary><p> Letters and their correspondences follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. Mothers: chapter 3. Doubles, their planets, days, face gates and foundations: chapter 4, the week beginning on Sunday. Simples, their signs, senses and organs: chapter 5. The gates are drawn from the letters' full names as pointed on the prayer page. The locked letters — Vav, Mem and Nun, each its own dimension — are this page's own statement. The prayer verse is the letter's act in the prayer, Genesis 1. The English dates are the conventional calendar ranges of the signs. The weather is the usual daytime high for Mississauga, from the Toronto Pearson 1991–2020 climate normals (Environment and Climate Change Canada). The strongest days and rulers follow the Pokedox: a day is strongest when the Sun stands in the signs its planet rules. The mothers are the author's own definitions, set out on the Three Mothers page. The “Through the gates” block draws each companion's correspondences from the same chapters named above.</p></details>
+  <div class="note">
+    <p>Sources: Sefer Yetzirah via <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a>.</p>
+    <p>Weather: Environment and Climate Change Canada climate normals.</p>
+    <p>Mothers: author's own definitions.</p>
+  </div>
 
   <script>
     // Chip filter, same pattern as the prayer page: re-bind on every
@@ -416,14 +431,26 @@ function mgOpenedBy(name) {
   /* Heaven Gates — compact cards, common site system: paper-raised
      cards, rule edge, radius-card, card padding and gaps
      (as .letter-card). Colour in bold Hebrew, icons, labels. */
-  .gates-intro { max-width: var(--intro-max); margin-inline: auto; line-height: 1.6; margin-bottom: var(--space-3); }
-  .jump-row, .chip-row { margin-top: var(--space-3); }
-  .gates-list { margin-top: var(--space-5); display: grid; gap: var(--space-6); }
+  /* Intro runs the full container width, edges shared with the cards
+     (overrides the global centred .page-intro measure). */
+  .gates-intro { max-width: none; margin-inline: 0; line-height: 1.6; margin-bottom: 24px; }
+  .jump-row { margin: 0; gap: 12px; }
+  .chip-row { margin: 16px 0 0; gap: 12px; }
+  .chip-row .chip { padding: 8px 14px; }
+  /* Section separation is the h2 margin-top alone — no list gap on
+     top of it. When a filter hides the headings, the list keeps a
+     plain gap below the chips instead. */
+  .gates-list { margin-top: 0; display: grid; gap: 0; }
+  .gates-list:has(> .gates-group > h2[hidden]) { margin-top: 24px; }
   .gates-list [hidden] { display: none !important; }
+  /* Card text runs the full card width, never the centred measure. */
+  .gates-list p { max-width: none; margin-inline: 0; }
   .gates-group { min-width: 0; display: grid; gap: var(--card-gap); align-content: start; }
   .gates-group > h2 {
     font-family: var(--font-heading); font-size: var(--t-2xl); font-weight: 600;
-    margin: 0 0 var(--space-1); padding-bottom: var(--space-2);
+    /* margin-top 72; heading-to-content 28 = padding-bottom 4 +
+       margin-bottom 0 + the 24px card-gap row below. */
+    margin: 72px 0 0; padding-bottom: 4px;
     border-bottom: 2px solid var(--accent);
   }
   #sefirot { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
@@ -438,26 +465,31 @@ function mgOpenedBy(name) {
     transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), border-color 300ms var(--ease-out);
   }
   .gate-entry:hover, .mg-entry:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.20); }
-  .gate-head { display: flex; align-items: center; gap: var(--space-3); }
+  /* Inside-card rhythm: blocks 24px apart (16 phone, below);
+     labels sit 8px above what they name. */
+  .gate-head { display: flex; align-items: center; gap: 20px; }
   .gate-glyph { font-family: var(--font-hebrew); font-weight: 700; font-size: 3rem; line-height: 1.1; color: var(--hebrew-color); }
   .gate-shape { color: var(--icon-color); flex: none; }
   .gate-title { min-width: 0; }
   .gate-name { font-size: var(--t-lg); line-height: 1.3; margin: 0; }
-  .gate-meta { font-size: var(--t-sm); color: var(--ink-dim); margin: 0.15rem 0 0; }
-  .gate-mid { margin-top: var(--space-3); }
-  .gate-facts-col { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--rule); }
-  .gate-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2) var(--space-3); margin: 0; }
+  .gate-meta { font-size: var(--t-sm); color: var(--ink-dim); margin: 8px 0 0; }
+  .gate-mid { margin-top: 24px; }
+  /* The hairline sits at the top of the facts block; the first fact
+     row's own 12px padding gives the space below it. */
+  .gate-facts-col { margin-top: 24px; padding-top: 0; border-top: 1px solid var(--rule); }
+  .gate-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 0; }
+  .gate-fact { padding: 12px 0; border-bottom: 1px solid var(--rule); }
   .gate-fact dt { font-family: var(--font-sans); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); }
-  .gate-fact dd { margin: 0.1rem 0 0; font-size: var(--t-sm); line-height: 1.45; overflow-wrap: anywhere; }
+  .gate-fact dd { margin: 6px 0 0; font-size: var(--t-sm); line-height: 1.45; overflow-wrap: anywhere; }
   .gate-sefirah { text-align: center; }
   .gate-sefirah-hebrew { font-family: var(--font-hebrew); font-weight: 700; font-size: var(--t-2xl); line-height: 1.35; color: var(--hebrew-color); }
-  .gate-sefirah-name { font-size: var(--t-sm); color: var(--ink-dim); margin: var(--space-1) 0 0; }
-  .gate-label { font-family: var(--font-sans); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); margin: 0 0 var(--space-2); }
+  .gate-sefirah-name { font-size: var(--t-sm); color: var(--ink-dim); margin: 20px 0 0; }
+  .gate-label { font-family: var(--font-sans); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); margin: 0 0 8px; }
   [data-theme="night"] .gate-label, [data-theme="night"] .mg-label { color: var(--accent); }
-  .gate-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .gate-chips { display: flex; flex-wrap: wrap; gap: 12px; }
   .gate-chip {
     display: inline-flex; align-items: center; gap: 0.45rem;
-    padding: 0.3rem 0.8rem; min-height: 38px;
+    padding: 8px 14px; min-height: 38px;
     border: 1px solid var(--rule); border-radius: 999px;
     color: var(--ink); text-decoration: none; font-size: var(--t-sm);
     transition: border-color 200ms var(--ease-out), transform 150ms var(--ease-out);
@@ -465,24 +497,42 @@ function mgOpenedBy(name) {
   a.gate-chip:hover { border-color: var(--accent); transform: translateY(-1px); }
   .gate-chip-locked { border-style: dashed; color: var(--ink-dim); }
   .gate-chip-heb { font-family: var(--font-hebrew); font-weight: 700; font-size: 1.2em; line-height: 1; color: var(--hebrew-color); }
-  .gate-locked-note { font-size: var(--t-sm); color: var(--ink-dim); margin: var(--space-2) 0 0; }
-  .gate-through { margin-top: var(--space-3); }
-  .gate-through-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); }
-  .gate-through-list li { font-size: var(--t-sm); line-height: 1.55; padding: var(--space-1) 0; border-bottom: 1px solid var(--rule); }
-  .gate-through-list li:last-child { border-bottom: none; }
-  .gate-verse { margin: var(--space-3) 0 0; font-style: italic; font-size: var(--t-sm); line-height: 1.55; }
+  .gate-locked-note { font-size: var(--t-sm); color: var(--ink-dim); margin: 24px 0 0; }
+  .gate-through { margin-top: 24px; }
+  /* Through-the-gates lines are proper rows: 12px pad-y, hairline
+     above the first and below every row, no extra list margin. */
+  .gate-through-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; border-top: 1px solid var(--rule); }
+  .gate-through-list li { font-size: var(--t-sm); line-height: 1.55; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .gate-verse { margin: 24px 0 0; font-style: italic; font-size: var(--t-sm); line-height: 1.55; }
   .locked-card { line-height: 1.6; max-width: none; }
-  .mg-head { font-size: var(--t-lg); line-height: 1.35; margin: 0 0 var(--space-2); }
+  .mg-head { font-size: var(--t-lg); line-height: 1.35; margin: 0 0 24px; }
   .mg-head a { color: var(--ink); text-decoration: none; }
   .mg-head .heb { font-weight: 700; color: var(--hebrew-color); }
-  .mg-line { font-size: var(--t-sm); line-height: 1.55; margin: 0 0 var(--space-1); }
+  .mg-line { font-size: var(--t-sm); line-height: 1.55; margin: 0 0 24px; }
   .mg-label { font-family: var(--font-sans); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); }
-  .mg-gates { margin: 0 0 var(--space-2); padding-left: 1.1rem; display: grid; gap: 2px; }
-  .mg-gates li { font-size: var(--t-sm); line-height: 1.55; }
-  .note { margin-top: var(--space-5); font-size: var(--t-sm); line-height: 1.65; color: var(--ink-dim); }
-  .note summary { cursor: pointer; font-family: var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
-  .note p { max-width: none; margin-top: var(--space-2); }
+  .mg-gates { margin: 0 0 24px; padding-left: 1.1rem; display: grid; gap: 0; }
+  .mg-gates li { font-size: var(--t-sm); line-height: 1.55; margin: 0 0 8px; }
+  .mg-gates li:last-child { margin-bottom: 0; }
+  .mg-entry > :last-child { margin-bottom: 0; }
+  .note { margin-top: 72px; font-size: var(--t-sm); line-height: 1.65; color: var(--ink-dim); }
+  .note p { max-width: none; margin: 0 0 8px; margin-inline: 0; }
+  .note p:last-child { margin-bottom: 0; }
+  /* Below the desktop breakpoint the card-gap token is 16, so the h2
+     takes 8px more margin-bottom: heading-to-content stays 28. */
+  @media (max-width: 1023px) {
+    .gates-group > h2 { margin-bottom: 8px; }
+  }
   @media (max-width: 640px) {
+    .gates-intro { margin-bottom: 16px; }
+    .gates-list:has(> .gates-group > h2[hidden]) { margin-top: 16px; }
+    .gates-group > h2 { margin-top: 48px; }
+    .gate-head { gap: 16px; }
+    .gate-mid, .gate-through, .gate-facts-col { margin-top: 16px; }
+    .gate-locked-note, .gate-verse { margin-top: 16px; }
+    .gate-sefirah-name { margin-top: 16px; }
+    .mg-head, .mg-line, .mg-gates { margin-bottom: 16px; }
+    .mg-entry > :last-child { margin-bottom: 0; }
+    .note { margin-top: 48px; }
     .gate-facts { grid-template-columns: 1fr 1fr; }
     #sefirot { grid-template-columns: 1fr 1fr; }
     .gate-glyph { font-size: 2.5rem; }

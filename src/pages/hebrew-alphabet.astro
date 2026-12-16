@@ -3,6 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { GATES, GLYPHS, pointedOf, letterRecord } from '../lib/letters.js';
 import { DISPLAY } from '../lib/mothers.js';
 import { PICTOGRAMS } from '../lib/pictograms.js';
+import { SIGN_ICONS } from '../lib/icons-signs.js';
+import { ORGAN_ICONS } from '../lib/icons-organs.js';
 
 // The foundation only: the twenty-two letters in order, each
 // with its full name spelled in Hebrew, pointed, and the letters
@@ -43,11 +45,21 @@ const letters = ORDER.map((name) => ({
   pointed: pointedOf(name),
   spelling: GATES[name],
   pictogram: PICTOGRAMS[name],
-  gates: GATES[name].map((g) => ({
-    display: DISPLAY[g],
-    pointed: pointedOf(g),
-    titles: gateTitles(g).join(' · '),
-  })),
+  gates: GATES[name].map((g) => {
+    const rec = letterRecord(g);
+    const simple = rec.group === 'simple';
+    return {
+      display: DISPLAY[g],
+      pointed: pointedOf(g),
+      titles: gateTitles(g).join(' · '),
+      // A simple's titles are its organ and its month; the sign
+      // itself is not named here, so its icon stands beside the
+      // month, the sign's own title on this page.
+      organ: simple ? rec.organ : null,
+      sign: simple ? rec.sign : null,
+      month: simple ? rec.month : null,
+    };
+  }),
 }));
 ---
 
@@ -76,7 +88,7 @@ const letters = ORDER.map((name) => ({
           </p>
           <ul class="alphabet-gates">
             {l.gates.map((g) => (
-              <li>{g.display} <span class="heb" lang="he">{g.pointed}</span> — {g.titles}</li>
+              <li>{g.display} <span class="heb" lang="he">{g.pointed}</span> — {g.sign ? (<>{ORGAN_ICONS[g.organ] && (<span class="organ-icon" style={`--icon-src: url(${ORGAN_ICONS[g.organ]})`} aria-hidden="true"></span>)}{g.organ} · <span class="sign-icon" style={`--icon-src: url(${SIGN_ICONS[g.sign]})`} aria-hidden="true"></span>{g.month}</>) : g.titles}</li>
             ))}
           </ul>
         </section>
@@ -90,7 +102,7 @@ const letters = ORDER.map((name) => ({
      grid of letters, nothing more for the starters. */
   .alphabet-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
     gap: var(--card-gap);
     margin: var(--space-5) 0;
   }
@@ -100,6 +112,7 @@ const letters = ORDER.map((name) => ({
     padding: var(--card-pad);
     text-align: center;
     min-width: 0;
+    max-width: 100%;
   }
   /* The ancestor picture: hand-cut stroke in the site's ink,
      chalkboard character, each sign at its own small angle. */
@@ -140,7 +153,7 @@ const letters = ORDER.map((name) => ({
     font-size: var(--t-sm);
     font-style: italic;
     color: var(--ink-dim);
-    margin: var(--space-1) 0 0;
+    margin: 8px 0 0;
   }
   .alphabet-arrow {
     color: var(--ink-dim);
@@ -161,7 +174,8 @@ const letters = ORDER.map((name) => ({
   }
   .alphabet-letter h2 {
     font-size: var(--t-xl);
-    margin: var(--space-2) 0;
+    /* No local margin: the global h2 measure stands — 72px top
+       on desktop, 48px below that, 24px bottom. */
   }
   .alphabet-spelling {
     font-family: var(--font-sans);
@@ -177,14 +191,14 @@ const letters = ORDER.map((name) => ({
     text-align: center;
     font-family: var(--font-hebrew);
     color: var(--hebrew-color);
-    margin: var(--space-1) 0 0;
+    margin: 8px 0 0;
   }
   /* The compact connections: one small line per gate letter,
      titles only, left-aligned so the eye runs down them. */
   .alphabet-gates {
     list-style: none;
-    margin: var(--space-3) 0 0;
-    padding: var(--space-2) 0 0;
+    margin: var(--card-inner-gap) 0 0;
+    padding: 12px 0 0;
     border-top: 1px solid var(--rule);
     text-align: left;
     font-family: var(--font-sans);
@@ -193,12 +207,21 @@ const letters = ORDER.map((name) => ({
     overflow-wrap: break-word;
   }
   .alphabet-gates li {
-    margin: var(--space-1) 0;
+    margin: 0 0 8px;
     min-width: 0;
+  }
+  .alphabet-gates li:last-child { margin-bottom: 0; }
+  /* Organ and sign icons beside their titles, sized to the
+     compact connection rows. */
+  .alphabet-gates :global(.sign-icon),
+  .alphabet-gates :global(.organ-icon) {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-right: 0.3rem;
   }
   @media (max-width: 480px) {
     .alphabet-grid {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .alphabet-pictogram {
       width: 3.25rem;

@@ -171,7 +171,7 @@ function motherHtml(name) {
 
     <p><em>The author's reading — Tzaddi <span class="heb">צָדִי</span>:</em> Tzaddi → Yod → Daleth → Tav → Vav, in order of importance and order: <strong>sex</strong> — <strong>wisdom and folly</strong> — <strong>hearing</strong>. Contemplation itself, Tzaddi's own sense, standing on those three. The other simples' readings are still being worked.</p>
 
-    <p class="note"><strong>Sources.</strong> The continuation chains, the five kinds, the enhancifiers, the Tav–Vav rule, the hierarchy and every reading on this page are the author's own initiation, not Sefer Yetzirah teaching. The full-name spellings the chains bounce through are the site's own gates spellings. Doubles — planets, days, face gates, foundations: Sefer Yetzirah chapter 4, Warsaw 1884 Hebrew on Sefaria, Community Translation, the week beginning on Sunday. Simples — signs, senses, organs: chapter 5; element and ruler are standard astrology, as stated elsewhere on the site. The mothers named beside the simples are the author's own definitions. Shin <span class="heb">שִׁין</span> between Binah <span class="heb">בִּינָה</span> and Chakhmah <span class="heb">חָכְמָה</span> is the path as drawn on the Tree.</p>
+    <p class="note"><strong>Sources.</strong> Sefer Yetzirah via <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a>. The chains and readings are the author's own initiation.</p>
   </div>
 </BaseLayout>
 
@@ -182,25 +182,28 @@ function motherHtml(name) {
     margin-bottom: var(--space-5);
   }
   .chains-kind h3, .chains-double h3 {
-    margin-bottom: var(--space-2);
+    margin: 0 0 24px;
   }
   .chains-list {
     list-style: none;
     padding-left: 0;
+    margin: 0;
   }
   .chains-list li {
-    padding: var(--space-1) 0;
+    padding: 12px 0;
+    margin-bottom: 8px;
     border-bottom: 1px solid var(--rule);
   }
+  .chains-list li:last-child { margin-bottom: 0; }
   .chains-facts {
     font-family: var(--font-sans);
     font-size: var(--t-sm);
     color: var(--ink-dim);
-    margin-bottom: var(--space-2);
+    margin-bottom: 12px;
   }
   .chains-chain {
     font-size: var(--t-lg);
-    margin-bottom: var(--space-2);
+    margin-bottom: var(--card-inner-gap);
   }
   /* Global: the Hebrew chain line is injected with set:html, so
      scoped styles would not reach it. */
@@ -208,14 +211,15 @@ function motherHtml(name) {
     display: block;
     direction: rtl;
     text-align: right;
-    margin-top: 0.3rem;
+    margin-top: 8px;
     font-family: var(--font-hebrew);
     color: var(--hebrew-color);
     letter-spacing: 0;
   }
   .chains-table-wrap {
     overflow-x: auto;
-    margin-bottom: var(--space-4);
+    max-width: 100%;
+    margin-bottom: var(--space-5);
   }
   .chains-table {
     border-collapse: collapse;
@@ -223,7 +227,7 @@ function motherHtml(name) {
   }
   .chains-table th, .chains-table td {
     text-align: left;
-    padding: var(--space-2) var(--space-3);
+    padding: 12px 16px;
     border-bottom: 1px solid var(--rule);
     vertical-align: top;
   }

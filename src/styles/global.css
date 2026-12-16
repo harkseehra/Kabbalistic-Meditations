@@ -74,10 +74,10 @@ html {
 
 /* Mother filter chips (mothers page): soft tint at rest, solid when
    active. The glyph inside a chip takes the chip's text colour. */
-.chip[data-mother-filter="alef"] { background: #E7F5EB; color: #15803D; border-color: transparent; min-height: 0; height: 28px; }
-.chip[data-mother-filter="mem"] { background: #E8EEFB; color: #1D4ED8; border-color: transparent; min-height: 0; height: 28px; }
-.chip[data-mother-filter="shin"] { background: #FDECEC; color: #B91C1C; border-color: transparent; min-height: 0; height: 28px; }
-.chip[data-mother-filter="own"] { background: transparent; color: var(--ink-dim); min-height: 0; height: 28px; }
+.chip[data-mother-filter="alef"] { background: #E7F5EB; color: #15803D; border-color: transparent; min-height: 0; height: auto; padding: 8px 14px; }
+.chip[data-mother-filter="mem"] { background: #E8EEFB; color: #1D4ED8; border-color: transparent; min-height: 0; height: auto; padding: 8px 14px; }
+.chip[data-mother-filter="shin"] { background: #FDECEC; color: #B91C1C; border-color: transparent; min-height: 0; height: auto; padding: 8px 14px; }
+.chip[data-mother-filter="own"] { background: transparent; color: var(--ink-dim); min-height: 0; height: auto; padding: 8px 14px; }
 .chip[data-mother-filter="alef"].is-active { background: #15803D; color: #fff; }
 .chip[data-mother-filter="mem"].is-active { background: #1D4ED8; color: #fff; }
 .chip[data-mother-filter="shin"].is-active { background: #B91C1C; color: #fff; }
@@ -91,13 +91,13 @@ html {
    Mothers). Links, not filter chips, so the chip filter scripts never
    bind them. */
 .jump-row {
-  display: flex; flex-wrap: wrap; gap: var(--space-2);
-  margin: var(--space-4) 0 var(--space-3);
+  display: flex; flex-wrap: wrap; gap: 12px;
+  margin: var(--space-4) 0 var(--space-4);
 }
 .jump-row a {
   font-family: var(--font-sans); font-size: var(--t-xs); font-weight: 600;
   letter-spacing: 0.06em; text-transform: uppercase;
-  padding: 0.5rem 1rem; min-height: 44px; display: inline-flex; align-items: center;
+  padding: 8px 14px; min-height: 44px; display: inline-flex; align-items: center;
   border: 1px solid var(--rule); border-radius: var(--radius-sm);
   background: transparent; color: var(--ink); background-image: none;
 }
@@ -124,18 +124,17 @@ main {
   main { padding-top: var(--space-5); padding-bottom: var(--space-6); }
 }
 
-/* Running text keeps a readable measure, centred within the
-   container — never left-hanging against the card edges. The page
-   intro runs a little wider, also centred. */
-main p { max-width: var(--text-max); margin-inline: auto; }
-main p.page-intro, .page-intro { margin-inline: auto; }
-.page-head { max-width: var(--page-max); margin-inline: auto; }
+/* Text runs the full container width, edges shared with the
+   cards — no centred narrow column wasting the width and
+   stretching the page downward (General, Dec 16). */
+main p { max-width: none; margin-inline: 0; }
+.page-head { max-width: none; margin-inline: 0; }
 .page-intro, main p.page-intro {
-  max-width: var(--intro-max);
+  max-width: none;
   font-size: var(--t-lg);
   line-height: 1.55;
   color: var(--ink-dim);
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 .page-intro a { color: var(--ink); }
 
@@ -165,14 +164,15 @@ p { margin-bottom: 1.5rem; }
 
 h1, h2, h3 { font-family: var(--font-heading); line-height: var(--leading-tight); margin-bottom: 1rem; letter-spacing: -0.01em; word-spacing: normal; }
 h1 { font-size: var(--t-3xl); font-weight: 700; }
-h2 { font-size: var(--t-2xl); font-weight: 600; margin: var(--space-6) 0 var(--space-3); }
+h2 { font-size: var(--t-2xl); font-weight: 600; margin: 48px 0 24px; }
+@media (min-width: 1024px) { h2 { margin-top: 72px; } }
 /* Headings step down on a narrow screen, so they never read oversized on a phone. */
 @media (max-width: 640px) {
   html { font-size: 1.15rem; line-height: 1.6; word-spacing: 0.05em; }
   h1 { font-size: var(--t-2xl); }
-  h2 { margin-top: var(--space-5); }
+  h2 { margin-top: 48px; }
 }
-h3 { font-size: var(--t-xl); font-weight: 500; margin-top: 2rem; }
+h3 { font-size: var(--t-xl); font-weight: 500; margin: 48px 0 24px; }
 
 .dim { color: var(--ink-dim); }
 .small { font-size: var(--t-sm); }
@@ -275,9 +275,9 @@ footer {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--card-gap);
-  margin: 2rem 0 3rem;
+  margin: 32px 0 48px;
 }
-@media (max-width: 640px) { .transit-grid { grid-template-columns: 1fr; gap: 12px; } }
+@media (max-width: 640px) { .transit-grid { grid-template-columns: 1fr; } }
 
 .letter-card {
   border: 1px solid var(--rule);
@@ -306,7 +306,7 @@ footer {
 .letter-card .name { font-size: var(--t-lg); }
 .letter-card .pointed { font-family: var(--font-hebrew); color: var(--hebrew-color); }
 .letter-card .meta { color: var(--ink-dim); font-size: var(--t-sm); }
-.letter-card p { margin-bottom: 0.5rem; }
+.letter-card p { margin-bottom: var(--card-inner-gap); }
 .letter-card p:last-child { margin-bottom: 0; }
 
 .holy-name {
@@ -314,7 +314,7 @@ footer {
   border-radius: var(--radius-card);
   padding: var(--card-pad);
   text-align: center;
-  margin: 2.5rem 0;
+  margin: 48px 0;
   /* Card lift: MD3 medium2 (300ms) on the site's one ease-out. */
   transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background 300ms var(--ease-out), border-color 300ms var(--ease-out);
 }
@@ -345,8 +345,9 @@ footer {
 .epigraph-block { text-align: center; margin-bottom: 2rem; }
 .epigraph { font-style: italic; color: var(--ink-dim); }
 
-table { width: 100%; border-collapse: collapse; margin: 2rem 0; font-size: var(--t-sm); }
-th, td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--rule); }
+table { width: 100%; border-collapse: collapse; margin: 32px 0; font-size: var(--t-sm); }
+main li, .wrap li { margin-bottom: 8px; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--rule); }
 th { color: var(--ink-dim); font-family: var(--font-sans); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; font-size: var(--t-xs); }
 td.hebrew { font-family: var(--font-hebrew); font-size: 1.75rem; }
 
@@ -387,7 +388,7 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
    Two cards across on desktop, one on phone. No pronunciation
    anywhere on this page. Class chips filter the list. */
 .prayer-list {
-  margin-top: 2rem;
+  margin-top: 32px;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: var(--card-gap);
@@ -418,12 +419,12 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
   font-size: var(--t-2xl);
   line-height: 1.4;
   letter-spacing: 0;
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--card-inner-gap);
 }
 .prayer-act {
   font-size: var(--t-lg);
   line-height: 1.6;
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--card-inner-gap);
 }
 .prayer-meta {
   font-size: var(--t-sm);
@@ -440,7 +441,7 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin-top: 0.75rem;
+  margin-top: var(--card-inner-gap);
 }
 .prayer-gem-text {
   font-size: var(--t-sm);
@@ -450,8 +451,8 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
 .chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 1.5rem 0 0.5rem;
+  gap: 12px;
+  margin: 24px 0 12px;
 }
 .chip {
   font-family: var(--font-sans);
@@ -459,7 +460,7 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 0.5rem 1rem;
+  padding: 8px 14px;
   min-height: 44px;
   display: inline-flex;
   align-items: center;

@@ -21,12 +21,24 @@ import { letterFromGlyph, gematriaOf, shapeSVG, shapeCaption, pointedOf } from '
 import { SHAPES_3D, SHAPE_3D_CAPTION } from '../../lib/shapes3d.js';
 import { DISPLAY, motherPills } from '../../lib/mothers.js';
 import { PA_TITLE, PA_HEADING, paVerse } from '../../lib/pa.js';
+import { SIGN_ICONS } from '../../lib/icons-signs.js';
+import { ORGAN_ICONS } from '../../lib/icons-organs.js';
+
+// Sign / organ icon beside its name in a fact row, sized to the
+// fact text (the global .sign-icon / .organ-icon mask, tinted by
+// --icon-color). A missing key renders the name alone — no broken
+// mask. margin-inline-end keeps the gap between icon and name on
+// this RTL page as on the English one.
+const iconBeside = (cls, src, text) => src
+  ? `<span class="${cls}" style="--icon-src: url(${src}); width: 1.25rem; height: 1.25rem; margin-right: 0; margin-inline-end: 0.5rem" aria-hidden="true"></span>${text}`
+  : text;
 
 const GROUP = (cls) => cls.split(' ')[0].toLowerCase();
 
 // The facts a letter row carries, beyond its verse and gematria:
 // its mother, its planet and its day — the doubles their own, the
-// simples their ruler's — and its organ or its face gate. Sefirot
+// simples their ruler's — and, for a simple, its sign and organ,
+// or, for a double, its face gate. Sefirot
 // rows carry none of these; they are not letters. The three mother
 // letters carry none either: they are mothers themselves, and the
 // class line already says so.
@@ -47,7 +59,8 @@ function rowFacts(letter) {
       ['Mother', motherPills(letter, { size: 'sm' })],
       ['Planet', simple.planet],
       ['Day', ruler ? ruler.day : ''],
-      ['Organ', simple.organ],
+      ['Sign', iconBeside('sign-icon', SIGN_ICONS[simple.sign], simple.sign)],
+      ['Organ', iconBeside('organ-icon', ORGAN_ICONS[simple.organ], simple.organ)],
     ];
   }
   return [];
@@ -140,7 +153,7 @@ function rowFacts(letter) {
   /* Compact fact rows inside the card: label left, value right,
      hairline between — gematria/day/planet read at a glance. */
   .prayer-facts {
-    margin: 0.75rem 0 0;
+    margin: var(--card-inner-gap) 0 0;
     border-top: 1px solid var(--rule);
   }
   .prayer-fact {
@@ -148,7 +161,7 @@ function rowFacts(letter) {
     align-items: baseline;
     justify-content: space-between;
     gap: var(--space-3);
-    padding: 0.4rem 0;
+    padding: var(--fact-pad-y) 0;
     border-bottom: 1px solid var(--rule);
   }
   .prayer-fact dt {

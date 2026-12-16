@@ -24,11 +24,7 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
     No background, no prior study. Just a letter, a breath, and a few quiet minutes.
   </p>
 
-  <p class="dim small">
-    A note before anything else: the correspondences below come from Sefer Yetzirah,
-    chapters 3, 4 and 5. The practice itself — how the letters are
-    used here, and what they open up — is my own experience, not official teaching.
-  </p>
+  <p class="dim small"><strong>Sources.</strong> Sefer Yetzirah via <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a>. The practice itself is my own experience, not official teaching.</p>
 
   <h2>The daily practice, in three parts</h2>
 
@@ -254,15 +250,30 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
   /* Mobile-only card replacements: two-line rows instead of a full
      vertical stack per letter — identity left, facts right. The
      tables keep the desktop layout untouched. */
+  /* Tables take the standard cell padding; heading-to-table
+     sits at the heading-to-content measure. */
+  table { margin: 24px 0 var(--space-5); }
+  th, td { padding: 12px 16px; }
+  /* Fluid phone cards: the grid column and every card shrink to
+     the container instead of forcing it wider (26px overflow). */
+  .mothers-cards, .doubles-cards, .letters-cards, .holy-names-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mothers-cards .letter-card, .doubles-cards .letter-card,
+  .letters-cards .letter-card, .holy-names-cards .letter-card {
+    min-width: 0;
+    max-width: 100%;
+  }
   .practice-row {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: baseline;
-    gap: var(--space-3);
+    gap: 8px 12px;
   }
-  .practice-row > p { min-width: 0; }
+  .practice-row > p { min-width: 0; overflow-wrap: break-word; }
   .practice-right { text-align: right; }
-  .practice-row + .practice-row { margin-top: 0.5rem; }
+  .practice-row + .practice-row { margin-top: 16px; }
   .letters-cards .practice-row p,
   .holy-names-cards .practice-row p,
   .mothers-cards .practice-row p,

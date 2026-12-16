@@ -76,11 +76,17 @@
   --page-pad-x: 16px;
   /* Cards breathe: one padding, one gap, everywhere. */
   --card-pad: 20px;
-  --card-gap: 16px;
+  --card-gap: 20px;
+  /* Inside-card rhythm: blocks apart, fact rows padded — the
+     interior breathes at the same measure as the card edge. */
+  --card-inner-gap: 16px;
+  --fact-pad-y: 12px;
   --page-pad-top: 48px;
   --page-pad-bottom: 64px;
-  --intro-max: 880px;
-  --text-max: 760px;
+  /* Text runs the full container width — no centred narrow
+     measure wasting the width (General, Dec 16). */
+  --intro-max: none;
+  --text-max: none;
   --leading: 1.6;
   --leading-tight: 1.25;
   --t-xs:   0.72rem;
@@ -143,6 +149,7 @@
     --measure: 56rem;
     --page-max: min(75vw, 1440px);
     --card-pad: 32px;
-    --card-gap: 24px;
+    --card-gap: 32px;
+    --card-inner-gap: 24px;
   }
 }
