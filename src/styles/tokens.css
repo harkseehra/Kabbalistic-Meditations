@@ -107,6 +107,33 @@
   /* Radius — 10px for buttons and chips, 16px for cards and panels. */
   --radius-sm: 10px;
   --radius-card: 16px;
+
+  /* Agenda task 1 (site study, Dec 16): the chart. A 12-column grid
+     inside the existing container — at 1440px a column is 96px with a
+     24px gutter. Variety comes from spans, never new widths: prose
+     spans 7–8, margin notes 3–4, cards and tables all 12. Full width
+     divided, never the centred narrow column. */
+  --grid-cols: 12;
+  --grid-gutter: 16px;
+  --prose-span: 7;
+  --intro-span: 8;
+  --note-span: 4;
+  --rail-span: 4;
+  /* Type: one large step above the existing scale, for the one large
+     moment per page. Existing steps unchanged. */
+  --t-display: 2.75rem;
+  --t-label: 0.72rem;
+  --leading-display: 1.1;
+  --leading-prose: 1.65;
+  /* Link style: ink text, quiet underline at rest, accent on hover.
+     Emerald is rationed — one thing that matters per screen. */
+  --link-underline: color-mix(in srgb, currentColor 35%, transparent);
+  --link-hover: var(--accent);
+  /* Section furniture: rule + small label + heading, breaks you can
+     feel, so a long page reads as chapters. */
+  --section-gap: 72px;
+  --section-head-gap: 24px;
+  --rail-top: 88px;
 }
 
 [data-theme="night"] {
@@ -151,5 +178,6 @@
     --card-pad: 32px;
     --card-gap: 32px;
     --card-inner-gap: 24px;
+    --grid-gutter: 24px;
   }
 }

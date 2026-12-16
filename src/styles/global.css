@@ -560,3 +560,84 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
 }
 [data-theme="night"] .letter-card .label { color: var(--accent); }
 [data-theme="night"] footer { border-top-color: var(--rule); }
+
+/* Agenda task 1 — grid, type, link and section furniture.
+   Additive only: no existing page uses these classes yet, so nothing
+   already built changes. Tasks 2+ adopt them page by page. */
+.grid12 {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols), 1fr);
+  gap: var(--grid-gutter);
+}
+.span-3 { grid-column: span 3; } .span-4 { grid-column: span 4; }
+.span-6 { grid-column: span 6; } .span-7 { grid-column: span 7; }
+.span-8 { grid-column: span 8; } .span-9 { grid-column: span 9; }
+.span-12 { grid-column: span 12; }
+.col-9 { grid-column-start: 9; } .col-10 { grid-column-start: 10; }
+/* Prose measure by span: 7 columns ≈ 66 characters at body size,
+   margin notes beside it in the last 4. Edges shared with cards. */
+.prose-col { grid-column: span var(--prose-span); line-height: var(--leading-prose); }
+.intro-col { grid-column: span var(--intro-span); }
+.margin-note {
+  grid-column: 9 / span var(--note-span);
+  font-size: var(--t-sm); color: var(--ink-dim); line-height: 1.55;
+  border-top: 1px solid var(--rule); padding-top: var(--space-3);
+  align-self: start;
+}
+.margin-note .note-label {
+  display: block; font-family: var(--font-sans); font-size: var(--t-label);
+  font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink); margin-bottom: var(--space-2);
+}
+.type-display {
+  font-family: var(--font-heading); font-size: var(--t-display);
+  font-weight: 600; line-height: var(--leading-display); letter-spacing: -0.01em;
+}
+.type-label {
+  font-family: var(--font-sans); font-size: var(--t-label); font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim);
+}
+.pull-line {
+  grid-column: 2 / span 10; text-align: center;
+  font-size: var(--t-2xl); line-height: 1.35; font-style: italic;
+  margin: var(--space-6) 0;
+}
+/* Text link: quiet underline at rest, accent on hover — no fill sweep. */
+.text-link {
+  background-image: none; color: inherit;
+  text-decoration: underline; text-decoration-color: var(--link-underline);
+  text-underline-offset: 3px; text-decoration-thickness: 1px;
+  transition: color 0.15s var(--ease-out), text-decoration-color 0.15s var(--ease-out);
+}
+.text-link:hover { background-image: none; color: var(--link-hover); text-decoration-color: var(--link-hover); }
+/* Section head: rule + small label + heading. */
+.section-head { margin-top: var(--section-gap); margin-bottom: var(--section-head-gap); }
+.section-head .section-rule { border-top: 1px solid var(--rule); padding-top: var(--space-3); }
+.section-head h2 { margin: var(--space-2) 0 0; }
+/* Contents rail: quiet index, sticky beside the content it indexes. */
+.contents-rail {
+  grid-column: span var(--rail-span); align-self: start;
+  position: sticky; top: var(--rail-top);
+  font-size: var(--t-sm); line-height: 1.9;
+}
+.contents-rail a { background-image: none; color: var(--ink-dim); display: block; }
+.contents-rail a:hover { background-image: none; color: var(--link-hover); }
+/* Entry row preview (task 2 builds the component; this is its measure):
+   glyph | name | facts | gates, hairline below, no tall card. */
+.entry-row {
+  display: grid; grid-template-columns: 72px 1fr auto; gap: var(--grid-gutter);
+  align-items: baseline; padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.entry-row .row-glyph { font-family: var(--font-hebrew); font-size: 2rem; line-height: 1; color: var(--hebrew-color); }
+.entry-row .row-name { font-size: var(--t-lg); }
+.entry-row .row-facts { color: var(--ink-dim); font-size: var(--t-sm); }
+/* Phone: single column, same order. Rail becomes a plain index block. */
+@media (max-width: 1023px) {
+  .grid12 > * { grid-column: 1 / -1; }
+  .contents-rail { position: static; }
+  .pull-line { grid-column: 1 / -1; }
+  .entry-row { grid-template-columns: 56px 1fr; }
+  .entry-row .row-facts { grid-column: 2; }
+  :root { --section-gap: 48px; }
+}
