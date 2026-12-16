@@ -6,6 +6,7 @@ import { letterRecord, letterFromGlyph, gatesOf, GATES, MONTHS } from '../lib/le
 import { DISPLAY, canonicalName } from '../lib/mothers.js';
 import { CHAINS, CHAIN_CATEGORIES } from '../lib/chains.js';
 import { PROPHET_GATES, DIVINE_NAME_GATES } from '../lib/prophets.js';
+import { SIGN_ICONS } from '../lib/icons-signs.js';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -573,7 +574,7 @@ function birthOptionsHtml(chart) {
   let h = '';
   for (const p of chart.planets) {
     h += `<button type="button" class="tree-birth-opt" data-kind="planet" data-planet="${p.planet}" aria-pressed="false">`
-      + `<span class="tree-birth-opt-main">${p.planet} in ${p.signName}</span>`
+      + `<span class="tree-birth-opt-main">${p.planet} in <span class="sign-icon" style="--icon-src: url(${SIGN_ICONS[p.signName]})" aria-hidden="true"></span>${p.signName}</span>`
       + `<span class="tree-birth-opt-letters">${DISPLAY[p.double]} ${BIRTH_HEB(p.double)} · ${DISPLAY[p.signLetter]} ${BIRTH_HEB(p.signLetter)}</span></button>`;
   }
   h += `<button type="button" class="tree-birth-opt" data-kind="day" aria-pressed="false">`
@@ -625,6 +626,9 @@ const TODAY_DATA = {
   planets: BIRTH_PLANETS,
   planetDouble: PLANET_DOUBLE,
   birthDefault: BIRTH_DEFAULT,
+  // Sign icons for the Birth Chart options, so the client
+  // re-render keeps the icon beside the sign name.
+  signIcons: SIGN_ICONS,
 };
 
 // The prayer row of each letter, for the verse on the doubles' cards.
@@ -1270,7 +1274,7 @@ function mobileTreeSvg() {
 
     <div class="tree-print-foot" id="tree-print-foot" hidden>
       <p class="tree-print-note" id="tree-print-note"></p>
-      <p class="tree-print-sources">Sources: Sefer Yetzirah on Sefaria (Warsaw 1884 Hebrew, Community Translation); spellings of the prophets and divine names from the Tanakh on Sefaria, with nikkud. Gates and chains are the author's own initiation.</p>
+      <p class="tree-print-sources">Sources: Sefer Yetzirah via Sefaria (https://www.sefaria.org/Sefer_Yetzirah). Colours Chesed חֶסֶד white, Gevurah גְּבוּרָה red, Tiferet תִּפְאֶרֶת green, Malkhut מַלְכוּת black — Zohar 1:15a. Gates and chains are the author's own initiation.</p>
     </div>
 
     <section class="tree-body" aria-label="The body of the sefirot">
@@ -1295,7 +1299,7 @@ function mobileTreeSvg() {
       <p class="tree-body-note">“Of You, there is no imagining, and there is no likeness” (Patach Eliyahu §21).</p>
     </section>
 
-    <p class="note"><strong>Sources.</strong> The path letters follow the Tree of Life diagram as drawn — which letter joins which two sefirot is read off the diagram itself. Letters and their correspondences follow Sefer Yetzirah on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. Mothers, their elements and places: chapter 3. Doubles, their planets, days and face gates: chapter 4, the week beginning on Sunday. Simples, their signs, senses and organs: chapter 5. The divine names of the sefirot follow the researched day→sefirah→name map (Sha'arei Orah); Keter, Chakhmah and Binah carry none there, and none is given here. The body of the sefirot follows Patach Eliyahu, Tikkunei Zohar 17a. The continuation chains in the Chains view — a letter handing over to the letter its full name ends with, Alef אָלֶף and Pe פֵּא continuous, Vav וָו, Mem מֵם and Nun נוּן enhancifiers — are the author's own initiation, not Sefer Yetzirah teaching; the full material is <a href={`${BASE}tree-of-life/chains/`}>The Chains of the Letters</a>. The gates of the prophets and the divine names in the Gates of the Prophets view — each name spelled out in its Hebrew letters as its gates — are likewise the author's own initiation; the spellings are the Tanakh's own, with nikkud, from Sefaria. The colours — Chesed חֶסֶד white, Gevurah גְּבוּרָה red, Tiferet תִּפְאֶרֶת green, Malkhut מַלְכוּת black — follow the reading of Zohar 1:15a; the other sefirot carry no colour there, and none is given here. The Hebrew on this page is set in the Torah's scribal hand — Stam Ashkenaz CLM for the letters, Taamey Frank CLM for the pointed names (Culmus, GPL v2 with the font-embedding exception).</p>
+    <p class="note"><strong>Sources.</strong> Sefer Yetzirah via <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a>. Colours Chesed חֶסֶד white, Gevurah גְּבוּרָה red, Tiferet תִּפְאֶרֶת green, Malkhut מַלְכוּת black — Zohar 1:15a. Gates and chains are the author's own initiation.</p>
 
     <script id="tree-today-data" type="application/json" set:html={JSON.stringify(TODAY_DATA)}></script>
     <script>
@@ -2185,7 +2189,7 @@ function mobileTreeSvg() {
           let html = '';
           for (const p of chart.planets) {
             html += '<button type="button" class="tree-birth-opt" data-kind="planet" data-planet="' + p.planet + '" aria-pressed="false">'
-              + '<span class="tree-birth-opt-main">' + p.planet + ' in ' + p.signName + '</span>'
+              + '<span class="tree-birth-opt-main">' + p.planet + ' in <span class="sign-icon" style="--icon-src: url(' + data.signIcons[p.signName] + ')" aria-hidden="true"></span>' + p.signName + '</span>'
               + '<span class="tree-birth-opt-letters">' + data.display[p.double] + ' ' + birthHeb(p.double) + ' · ' + data.display[p.signLetter] + ' ' + birthHeb(p.signLetter) + '</span></button>';
           }
           html += '<button type="button" class="tree-birth-opt" data-kind="day" aria-pressed="false">'
@@ -2727,8 +2731,8 @@ function mobileTreeSvg() {
   .tree-pillars {
     display: flex;
     justify-content: space-between;
-    gap: var(--space-2);
-    margin-top: var(--space-3);
+    gap: 12px;
+    margin-top: var(--space-4);
     font-size: var(--t-sm);
     color: var(--ink-dim);
   }
@@ -2736,25 +2740,29 @@ function mobileTreeSvg() {
   .tree-legend {
     font-size: var(--t-sm);
     color: var(--ink-dim);
-    margin-top: var(--space-2);
+    margin-top: 12px;
   }
   /* The Body of the Sefirot — Patach Eliyahu's body map, below the
      diagram. A plain table: the sefirah in English with its pointed
      Hebrew beside it, and the part of the body the passage gives
      it, in the order the passage gives them. The site's own tokens,
      so day and night both read. */
-  .tree-body { margin-top: var(--space-4); }
+  .tree-body { margin-top: 72px; }
+  .tree-body h2 { margin: 0 0 24px; }
+  @media (max-width: 640px) {
+    .tree-body { margin-top: 48px; }
+  }
   .tree-body-source {
     font-size: var(--t-sm);
     color: var(--ink-dim);
-    margin-top: var(--space-2);
+    margin-top: 0;
   }
   .tree-body-wrap {
     overflow-x: auto;
     background: var(--paper-raised);
     border: 1px solid var(--rule);
     border-radius: var(--radius-card);
-    margin-top: var(--space-3);
+    margin-top: var(--space-4);
   }
   .tree-body-table {
     width: 100%;
@@ -2762,7 +2770,7 @@ function mobileTreeSvg() {
   }
   .tree-body-table th,
   .tree-body-table td {
-    padding: var(--space-2) var(--space-3);
+    padding: 12px 16px;
     text-align: left;
     vertical-align: top;
     border-bottom: 1px solid var(--rule);
@@ -2790,7 +2798,7 @@ function mobileTreeSvg() {
   .tree-body-note {
     font-size: var(--t-sm);
     color: var(--ink-dim);
-    margin-top: var(--space-2);
+    margin-top: var(--space-4);
   }
   /* Direction focus — the selector above the diagram. Buttons are
      the site's own controls; the pressed one takes the accent. */
@@ -2798,7 +2806,7 @@ function mobileTreeSvg() {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2);
+    gap: 12px;
     margin-top: var(--space-4);
   }
   .tree-focus-label {
@@ -2817,7 +2825,7 @@ function mobileTreeSvg() {
     background: var(--paper-raised);
     border: 1px solid var(--rule);
     border-radius: var(--radius-sm);
-    padding: var(--space-2) var(--space-3);
+    padding: 8px 14px;
     cursor: pointer;
     transition: background var(--ease-out), color var(--ease-out), border-color var(--ease-out);
   }
@@ -2845,7 +2853,7 @@ function mobileTreeSvg() {
   .tree-today-picker, .tree-allgates-picker, .tree-gateext-picker, .tree-chains-picker, .tree-prophets-picker {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: 12px;
     margin-top: var(--space-3);
   }
   .tree-today-picker[hidden], .tree-allgates-picker[hidden], .tree-gateext-picker[hidden], .tree-chains-picker[hidden], .tree-prophets-picker[hidden] { display: none; }
@@ -2860,7 +2868,7 @@ function mobileTreeSvg() {
     background: var(--paper-raised);
     border: 1px solid var(--rule);
     border-radius: var(--radius-sm);
-    padding: var(--space-1) var(--space-3);
+    padding: 8px 14px;
     cursor: pointer;
     transition: background var(--ease-out), color var(--ease-out), border-color var(--ease-out);
   }
@@ -2884,7 +2892,7 @@ function mobileTreeSvg() {
     background: var(--paper-raised);
     border: 1px solid var(--rule);
     border-radius: var(--radius-sm);
-    padding: var(--space-2) var(--space-3);
+    padding: 8px 14px;
     cursor: pointer;
     transition: background var(--ease-out), color var(--ease-out), border-color var(--ease-out);
   }
@@ -2929,7 +2937,7 @@ function mobileTreeSvg() {
   .tree-birth-panel[hidden] { display: none; }
   .tree-birth-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
   .tree-birth-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); flex: 1 1 100%; }
-  .tree-birth-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+  .tree-birth-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .tree-birth-field > span {
     font-family: var(--font-sans);
     font-size: var(--t-sm);
@@ -2945,7 +2953,7 @@ function mobileTreeSvg() {
     background: var(--paper-raised);
     border: 1px solid var(--rule);
     border-radius: var(--radius-sm);
-    padding: var(--space-2) var(--space-2);
+    padding: 8px 12px;
     width: 100%;
   }
   .tree-birth-field input:focus-visible, .tree-birth-field select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -2957,7 +2965,7 @@ function mobileTreeSvg() {
     background: var(--accent);
     border: 1px solid var(--accent);
     border-radius: var(--radius-sm);
-    padding: var(--space-2) var(--space-3);
+    padding: 8px 14px;
     cursor: pointer;
   }
   .tree-birth-btn:hover { filter: brightness(1.15); }
@@ -2965,7 +2973,7 @@ function mobileTreeSvg() {
   .tree-birth-options {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: 12px;
     margin-top: var(--space-3);
   }
   .tree-birth-opt {
@@ -2980,7 +2988,7 @@ function mobileTreeSvg() {
     background: var(--paper-raised);
     border: 1px solid var(--rule);
     border-radius: var(--radius-sm);
-    padding: var(--space-2) var(--space-3);
+    padding: 8px 14px;
     cursor: pointer;
     transition: background var(--ease-out), color var(--ease-out), border-color var(--ease-out);
   }
@@ -2991,6 +2999,20 @@ function mobileTreeSvg() {
     color: var(--accent-ink);
   }
   .tree-birth-opt-letters { font-weight: 400; opacity: 0.85; }
+  /* Sign icon beside the sign name in the Birth Chart options —
+     the one uncrowded place a sign is named in HTML on this
+     page; the diagram cards are measured SVG and stay as drawn.
+     Sized to the compact button text; on the pressed button the
+     tint follows the button's ink so it never vanishes into
+     the accent ground. */
+  .tree-birth-opt .sign-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-right: 0.35rem;
+  }
+  .tree-birth-opt[aria-pressed="true"] .sign-icon {
+    background-color: var(--accent-ink);
+  }
   .tree-birth-heb { font-family: var(--font-hebrew); }
   /* The Hebrew chain line: right to left, first letter on the
      right, in the Hebrew face. */
@@ -2998,7 +3020,7 @@ function mobileTreeSvg() {
     display: block;
     direction: rtl;
     text-align: right;
-    margin-top: 0.35rem;
+    margin-top: 8px;
     font-family: var(--font-hebrew);
     font-size: 1.15em;
     letter-spacing: 0;
@@ -3032,7 +3054,7 @@ function mobileTreeSvg() {
   .tree-today-note, .tree-gates-note, .tree-allgates-note, .tree-gateext-note, .tree-chains-note, .tree-prophets-note {
     font-size: var(--t-sm);
     color: var(--ink-dim);
-    margin-top: var(--space-2);
+    margin-top: 12px;
   }
   /* Today, Today's Gates, All Gates and Birth Chart dim by a
      class the script sets — the letters change daily, or by the
@@ -3112,9 +3134,9 @@ function mobileTreeSvg() {
   }
   /* Print view — a paper study sheet. The same diagram, the same
      selection; only the layout changes. */
-  .tree-print-toolbar { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+  .tree-print-toolbar { display: flex; gap: 12px; margin-top: var(--space-3); }
   .tree-print-toggle, .tree-print-btn {
-    font: inherit; cursor: pointer; padding: 0.45rem 1rem;
+    font: inherit; cursor: pointer; padding: 8px 14px;
     border: 1px solid var(--rule); border-radius: 999px;
     background: var(--paper-raised); color: var(--ink);
   }
@@ -3163,5 +3185,7 @@ function mobileTreeSvg() {
     }
     html.tree-printing-mode .tree-print-title { font-size: 20pt; }
     html.tree-printing-mode .tree-print-note { font-size: 10pt; }
+    /* Print stays clean: no sign icons on the sheet. */
+    .sign-icon, .organ-icon { display: none !important; }
   }
 </style>
