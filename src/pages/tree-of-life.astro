@@ -1013,8 +1013,8 @@ function mobileTreeSvg() {
       <p class="tree-print-subtitle" id="tree-print-subtitle">All</p>
     </div>
 
-    <div class="tree-layout grid12" id="diagram">
-      <figure class="tree-frame span-9">
+    <div class="tree-layout" id="diagram">
+      <figure class="tree-frame">
         <div class="tree-diagram">
         <svg class="tree-svg tree-svg-desktop" viewBox="0 0 2700 5790" role="img" aria-label="The Tree of Life: ten sefirot joined by twenty-two paths, one for each Hebrew letter">
           {/* Soft radial shading for the sefirot — a highlight at the
@@ -1131,7 +1131,7 @@ function mobileTreeSvg() {
         </figcaption>
       </figure>
 
-      <aside class="tree-rail span-3" aria-label="Views and controls">
+      <aside class="tree-rail" aria-label="Views and controls">
     <div class="tree-focus" role="group" aria-label="Focus a view">
       <span class="tree-focus-label">View</span>
       <button type="button" class="tree-focus-btn" data-focus="all" aria-pressed="true">All</button>
@@ -2441,9 +2441,9 @@ function mobileTreeSvg() {
   main:has(> .tree-page) {
     max-width: 2400px;
   }
-  /* Header, intro, contents strip and the body table sit in the
-     common page container; the diagram and its rail divide the
-     same container 9 + 3 (blueprint Diagram E). */
+  /* Header, intro, contents strip, controls and the body table
+     sit in the common page container; the diagram stands wide
+     and centred below the controls (older view, restored). */
   .tree-page > .page-head,
   .tree-page > .contents-strip,
   .tree-page > .tree-print-head,
@@ -2514,61 +2514,23 @@ function mobileTreeSvg() {
   /* The Tree of Life — the diagram is the centrepiece, full width:
      the record lives on the cards now, so there is no panel beside
      it. */
-  /* Diagram first (blueprint Diagram E): the frame takes 9
-     columns, the view rail the last 3, sticky under the header
-     and the contents strip (68 + 41 + 16 air = 125). On a phone
-     the grid stacks — diagram first screen, rail below it. */
+  /* The older Tree view restored (General, Dec 16): controls
+     above the diagram in the common container, the diagram wide
+     and centred below them — the best view of the chart. Views,
+     pickers, print, routes and jewel colours untouched. */
   .tree-layout {
     margin-top: var(--space-4);
-    align-items: start;
+    display: flex; flex-direction: column;
     scroll-margin-top: 118px;
   }
-  .tree-frame { margin: 0; min-width: 0; }
+  .tree-rail { order: 1; min-width: 0; width: 100%; }
+  .tree-frame {
+    order: 2; margin: var(--space-4) 0 0; min-width: 0;
+    width: min(94vw, 1900px); align-self: center; flex: none;
+  }
   .tree-caption { padding-top: var(--space-3); }
   .tree-caption .tree-pillars { margin-top: 0; }
   .tree-caption .tree-legend { margin-bottom: 0; }
-  .tree-rail {
-    min-width: 0;
-    position: sticky;
-    top: 125px;
-    max-height: calc(100vh - 141px);
-    overflow-y: auto;
-    scrollbar-width: thin;
-    padding-right: 4px;
-  }
-  /* The quiet rail: views as a plain index, hairline-separated,
-     the pressed view in the accent. Every control the page had
-     stands in the rail — views, print, pickers, notes, birth
-     form — nothing removed, nothing hidden behind a tap. */
-  .tree-rail .tree-focus {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    margin-top: 0;
-  }
-  .tree-rail .tree-focus-label { margin-bottom: var(--space-2); }
-  .tree-rail .tree-focus-btn {
-    text-align: left;
-    min-height: 44px;
-    background: transparent;
-    border: none;
-    border-bottom: 1px solid var(--rule);
-    border-radius: 0;
-    padding: 8px 4px;
-  }
-  .tree-rail .tree-focus-btn[aria-pressed="true"] {
-    background: var(--accent);
-    border-bottom-color: var(--accent);
-    color: var(--accent-ink);
-  }
-  .tree-rail .tree-focus-note { margin-top: var(--space-3); line-height: 1.55; }
-  .tree-rail .tree-print-toolbar { flex-direction: column; align-items: stretch; }
-  .tree-rail .tree-print-toggle, .tree-rail .tree-print-btn { min-height: 44px; }
-  .tree-rail .tree-allgates-pick, .tree-rail .tree-gateext-pick,
-  .tree-rail .tree-chains-pick { flex: 1 1 44%; min-width: 0; justify-content: flex-start; }
-  .tree-rail .tree-prophets-pick, .tree-rail .tree-today-pick { flex: 1 1 100%; }
-  .tree-rail .tree-birth-grid { grid-template-columns: minmax(0, 1fr); }
-  .tree-rail .tree-birth-options { flex-direction: column; align-items: stretch; }
   .tree-rail-note {
     border-top: 1px solid var(--rule);
     margin-top: var(--space-4);
@@ -2580,30 +2542,8 @@ function mobileTreeSvg() {
   .tree-rail-note p { margin-bottom: var(--space-3); }
   .tree-rail-note p:last-child { margin-bottom: 0; }
   @media (max-width: 1023px) {
-    /* Phone: diagram first, the rail stacked below it, compact —
-       views wrap in rows, nothing sticky but the contents strip. */
-    .tree-rail {
-      position: static;
-      max-height: none;
-      overflow: visible;
-      padding-right: 0;
-    }
-    .tree-rail .tree-focus { flex-direction: row; flex-wrap: wrap; gap: 8px; }
-    .tree-rail .tree-focus-label { flex: 1 1 100%; margin-bottom: 0; }
-    .tree-rail .tree-focus-btn {
-      flex: 1 1 auto;
-      text-align: center;
-      border: 1px solid var(--rule);
-      border-radius: var(--radius-sm);
-      padding: 8px 12px;
-    }
-    .tree-rail .tree-focus-note { flex: 1 1 100%; margin-top: var(--space-2); }
-    .tree-rail .tree-print-toolbar { flex-direction: row; }
-    .tree-rail .tree-allgates-pick, .tree-rail .tree-gateext-pick,
-    .tree-rail .tree-chains-pick { flex: 0 1 auto; }
-    .tree-rail .tree-prophets-pick, .tree-rail .tree-today-pick { flex: 0 1 auto; }
+    .tree-frame { width: 100%; }
     .tree-rail .tree-birth-grid { grid-template-columns: 1fr 1fr; }
-    .tree-rail .tree-birth-options { flex-direction: row; flex-wrap: wrap; }
   }
   @media (max-width: 640px) {
     .tree-pillars { flex-direction: column; gap: 4px; }

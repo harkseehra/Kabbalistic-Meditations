@@ -445,7 +445,7 @@ function mgOpenedBy(name) {
   .margin-note p { margin: 0; }
   .contents-strip[hidden] { display: none !important; }
   .chip-row { margin: 16px 0 0; gap: 12px; }
-  .chip-row .chip { padding: 8px 14px; min-height: 44px; }
+  .chip-row .chip { padding: 8px 14px; min-height: 44px; flex: 1 1 15%; justify-content: center; text-align: center; }
   /* Section separation is the section-head's own 72px break; the
      head sits in the card grid, so its bottom margin is reduced by
      the grid gap — head-to-first-card stays the blueprint 24px. */
@@ -460,8 +460,8 @@ function mgOpenedBy(name) {
   }
   /* Sefirot: small stated cards — 5 across where the pointed name
      fits one line, 3 below that, 2 on phone. */
-  [data-section="sefirot"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  @media (min-width: 1440px) {
+  [data-section="sefirot"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 1024px) {
     [data-section="sefirot"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   }
   @media (min-width: 1024px) {
@@ -474,47 +474,81 @@ function mgOpenedBy(name) {
      desktop, 20 phone; blocks 16 apart. */
   .gate-entry, .gate-sefirah, .mg-entry, .locked-card {
     min-width: 0; padding: 24px; margin: 0;
+    display: flex; flex-direction: column;
     transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), border-color 300ms var(--ease-out);
   }
   .gate-entry:hover, .mg-entry:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.20); }
   /* Gate anchors land below header + sticky contents strip. */
   .gate-entry, .mg-entry { scroll-margin-top: 118px; }
-  .gate-head { display: flex; align-items: center; gap: 16px; }
-  .gate-glyph { font-family: var(--font-hebrew); font-weight: 700; font-size: 2.25rem; line-height: 1.1; color: var(--hebrew-color); }
-  .gate-shape { color: var(--icon-color); flex: none; }
+  /* Head zones declared: glyph 56 | shape 44 | title remainder —
+     every card's title starts on the same line. */
+  .gate-head {
+    display: grid; grid-template-columns: 56px 44px minmax(0, 1fr);
+    align-items: center; gap: 16px;
+    padding-bottom: 16px; border-bottom: 1px solid var(--rule);
+  }
+  .gate-glyph { font-family: var(--font-hebrew); font-weight: 700; font-size: 2.25rem; line-height: 1.1; color: var(--hebrew-color); text-align: center; }
+  .gate-shape { color: var(--icon-color); text-align: center; }
   .gate-title { min-width: 0; }
   .gate-name { font-size: var(--t-lg); line-height: 1.3; margin: 0; overflow-wrap: break-word; }
   .gate-meta { font-size: var(--t-sm); color: var(--ink-dim); margin: 4px 0 0; }
-  .gate-mid, .gate-through, .gate-facts-col { margin-top: 16px; }
-  .gate-facts-col { padding-top: 0; border-top: 1px solid var(--rule); }
-  .gate-facts { margin: 0; }
-  .gate-fact { min-width: 0; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+  .gate-mid, .gate-through { margin-top: 16px; }
+  /* Facts stand at the card foot, level across each pair however
+     long the gates above them run. */
+  .gate-facts-col { margin-top: auto; padding-top: 16px; }
+  .gate-mid { margin-bottom: 16px; }
+  /* Fact grid: two equal columns at every width — the card is
+     half the container, four columns squeezed pills into orphans.
+     Label over value, centred, hairline under each row. A lone
+     last fact (mothers' Year) spans both columns. */
+  .gate-facts { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; text-align: center; }
+  .gate-fact { min-width: 0; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .gate-fact:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .gate-fact dt { font-family: var(--font-sans); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); }
-  .gate-fact dd { margin: 4px 0 0; font-size: var(--t-sm); line-height: 1.45; overflow-wrap: anywhere; }
-  /* Mother pills keep the one pill measure, 8x14, even where the
-     data supplies the small variant. */
-  .gate-fact :global(.mother-pill) { padding: 8px 14px; min-height: 34px; }
+  .gate-fact dd {
+    margin: 4px 0 0; font-size: var(--t-sm); line-height: 1.45;
+    overflow-wrap: break-word;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+  }
+  /* Pills behave: equal shares of the fact cell, centred, one
+     measure 8x14 even where the data supplies the small variant.
+     Two mothers wrap to two even rows, never a ragged orphan. */
+  .gate-fact :global(.mother-pill) {
+    flex: 1 1 38%; justify-content: center; text-align: center;
+    padding: 8px 14px; min-height: 34px; white-space: normal;
+  }
   .gate-sefirah { text-align: center; }
   .gate-sefirah-hebrew { font-family: var(--font-hebrew); font-weight: 700; font-size: var(--t-2xl); line-height: 1.35; color: var(--hebrew-color); overflow-wrap: anywhere; }
   .gate-sefirah-name { font-size: var(--t-sm); color: var(--ink-dim); margin: 16px 0 0; }
   .gate-label { font-family: var(--font-sans); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); margin: 0 0 8px; }
   [data-theme="night"] .gate-label, [data-theme="night"] .mg-label { color: var(--accent); }
   /* Gate chips: the global .gate-chip measure, 6x12, glyph beside name. */
+  /* Gate chips: equal shares of the row — two, three or four
+     gates fill the card width evenly, centred, no orphan chip
+     hanging at the ragged edge. */
   .gate-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gate-chips :global(.gate-chip) {
+    flex: 1 1 21%; justify-content: center; text-align: center;
+  }
   .gate-locked-note { font-size: var(--t-sm); color: var(--ink-dim); margin: 16px 0 0; }
   .gate-through-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; border-top: 1px solid var(--rule); }
   .gate-through-list li { font-size: var(--t-sm); line-height: 1.5; padding: 8px 0; border-bottom: 1px solid var(--rule); overflow-wrap: break-word; }
   .gate-verse { margin: 16px 0 0; font-style: italic; font-size: var(--t-sm); line-height: 1.55; }
   .locked-card { line-height: 1.6; max-width: none; }
   .mg-entry > * + * { margin-top: 16px; }
-  .mg-head { font-size: var(--t-lg); line-height: 1.35; margin: 0; overflow-wrap: break-word; }
+  .mg-head {
+    font-size: var(--t-lg); line-height: 1.35; margin: 0; overflow-wrap: break-word;
+    text-align: center; padding-bottom: 16px; border-bottom: 1px solid var(--rule);
+  }
+  .mg-gates { margin-bottom: auto; }
+  .mg-entry .mg-line:last-child { padding-top: 16px; border-top: 1px solid var(--rule); }
   .mg-head a { color: var(--ink); text-decoration: none; background-image: none; }
   .mg-head .heb { font-weight: 700; color: var(--hebrew-color); }
   .mg-line { font-size: var(--t-sm); line-height: 1.55; margin: 0; overflow-wrap: break-word; }
   .mg-label { font-family: var(--font-sans); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); }
   .mg-gates { margin: 0; padding-left: 1.1rem; display: grid; gap: 0; }
-  .mg-gates li { font-size: var(--t-sm); line-height: 1.55; margin: 0 0 8px; overflow-wrap: break-word; }
-  .mg-gates li:last-child { margin-bottom: 0; }
+  .mg-gates li { font-size: var(--t-sm); line-height: 1.55; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--rule); overflow-wrap: break-word; }
+  .mg-gates li:last-child { border-bottom: 0; padding-bottom: 0; }
   .note { margin-top: 72px; font-size: var(--t-sm); line-height: 1.65; color: var(--ink-dim); }
   .note p { max-width: none; margin: 0 0 8px; margin-inline: 0; }
   .note p:last-child { margin-bottom: 0; }
@@ -527,7 +561,10 @@ function mgOpenedBy(name) {
     [data-section="sefirot"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .gate-entry, .gate-sefirah, .mg-entry, .locked-card { padding: 20px; }
     .gate-glyph { font-size: 2rem; }
-    .gate-chips :global(.gate-chip) { padding: 8px 14px; min-height: 44px; }
+    .gate-chips :global(.gate-chip) { padding: 8px 10px; min-height: 44px; flex-basis: 30%; }
+    .gate-fact :global(.mother-pill) { min-height: 44px; padding: 8px 10px; }
+    .gate-head { grid-template-columns: 48px 40px minmax(0, 1fr); gap: 12px; }
+    .chip-row .chip { flex-basis: 30%; }
     .note { margin-top: 48px; }
   }
 </style>

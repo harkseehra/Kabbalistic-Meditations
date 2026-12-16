@@ -144,16 +144,17 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
   <div class="section-head" id="mothers"><div class="section-rule"><span class="section-label">Reference</span><h2>The three mothers</h2></div></div>
 
 
-  <div class="mothers-cards">
+  <div class="mothers-cards ref-cards">
     {MOTHERS.map((m) => (
-      <article class="letter-card">
-        <div class="practice-row">
-          <p class="card-letter">{m.glyph} {m.pointed} — {m.name}</p>
-          <p class="practice-right"><span class="dim small">Element</span> {m.element}</p>
+      <article class="letter-card ref-card">
+        <div class="ref-head">
+          <p class="ref-glyph">{m.glyph}</p>
+          <p class="ref-name">{m.pointed} — {m.name}</p>
         </div>
-        <div class="practice-row">
-          <p class="dim"><span class="small">Place</span> {m.place}</p>
-        </div>
+        <dl class="ref-facts">
+          <div><dt>Element</dt><dd>{m.element}</dd></div>
+          <div><dt>Place</dt><dd>{m.place}</dd></div>
+        </dl>
       </article>
     ))}
   </div>
@@ -161,16 +162,21 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
   <div class="section-head" id="days"><div class="section-rule"><span class="section-label">Reference</span><h2>The seven days</h2></div></div>
 
 
-  <div class="doubles-cards">
+  <div class="doubles-cards ref-cards">
     {DOUBLES.map((d) => (
-      <article class="letter-card">
-        <div class="practice-row">
-          <p class="card-letter">{d.glyph} {d.pointed} — {DISPLAY[d.name]}</p>
-          <p class="practice-right dim"><span class="small">Planet</span> {d.planet}</p>
+      <article class="letter-card ref-card">
+        <div class="ref-head">
+          <p class="ref-glyph">{d.glyph}</p>
+          <p class="ref-name">{d.pointed} — {DISPLAY[d.name]}</p>
         </div>
-        <div class="practice-row">
-          <p class="dim small">Day {d.day} · Gate {d.gate}</p>
-          <p class="practice-right"><span class="dim small">Mother</span> <span set:html={motherPills(d.name)} /></p>
+        <dl class="ref-facts">
+          <div><dt>Planet</dt><dd>{d.planet}</dd></div>
+          <div><dt>Day</dt><dd>{d.day}</dd></div>
+          <div class="ref-fact-wide"><dt>Gate</dt><dd>{d.gate}</dd></div>
+        </dl>
+        <div class="ref-pills">
+          <p class="ref-pills-label">Mother</p>
+          <div class="pill-row" set:html={motherPills(d.name)} />
         </div>
       </article>
     ))}
@@ -184,16 +190,21 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
     stomach is the abomasum, gizzard is the craw (Sefer Yetzirah, chapter 5).
   </p>
 
-  <div class="letters-cards">
+  <div class="letters-cards ref-cards">
     {LETTERS.map((l) => (
-      <article class="letter-card">
-        <div class="practice-row">
-          <p class="card-letter">{l.glyph} {l.pointed} — {DISPLAY[l.name]}</p>
-          <p class="practice-right"><span class={`sign-icon ${SIGN_ICONS[l.sign]}`} aria-hidden="true"></span><span class="dim small">Sign</span> {l.sign} <span class="dim small">{rangeOf(l)}</span></p>
+      <article class="letter-card ref-card">
+        <div class="ref-head">
+          <p class="ref-glyph">{l.glyph}</p>
+          <p class="ref-name">{l.pointed} — {DISPLAY[l.name]}</p>
         </div>
-        <div class="practice-row">
-          <p><span class={`organ-icon ${ORGAN_ICONS[l.organ]}`} aria-hidden="true"></span><span class="dim small">Organ</span> {l.organ} <span class="dim"><span class="small">Sense</span> {l.sense}</span></p>
-          <p class="practice-right"><span class="dim small">Mother</span> <span set:html={motherPills(l.name)} /></p>
+        <dl class="ref-facts">
+          <div class="ref-fact-wide"><dt>Sign</dt><dd><span class={`sign-icon ${SIGN_ICONS[l.sign]}`} aria-hidden="true"></span>{l.sign} <span class="dim small">{rangeOf(l)}</span></dd></div>
+          <div><dt>Organ</dt><dd><span class={`organ-icon ${ORGAN_ICONS[l.organ]}`} aria-hidden="true"></span>{l.organ}</dd></div>
+          <div><dt>Sense</dt><dd>{l.sense}</dd></div>
+        </dl>
+        <div class="ref-pills">
+          <p class="ref-pills-label">Mother</p>
+          <div class="pill-row" set:html={motherPills(l.name)} />
         </div>
       </article>
     ))}
@@ -202,16 +213,17 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
   <div class="section-head" id="holy-names"><div class="section-rule"><span class="section-label">Reference</span><h2>The holy names of the week</h2></div></div>
 
 
-  <div class="holy-names-cards">
+  <div class="holy-names-cards ref-cards">
     {HOLY_NAMES.map((h) => (
-      <article class="letter-card">
-        <div class="practice-row">
-          <p class="card-letter">{h.pointed} — {h.name}</p>
-          <p class="practice-right dim"><span class="small">Sefirah</span> {h.sefirah}</p>
+      <article class="letter-card ref-card">
+        <div class="ref-head">
+          <p class="ref-glyph ref-glyph-name">{h.pointed}</p>
+          <p class="ref-name">{h.name}</p>
         </div>
-        <div class="practice-row">
-          <p class="dim small">Day {h.day}</p>
-        </div>
+        <dl class="ref-facts">
+          <div><dt>Sefirah</dt><dd>{h.sefirah}</dd></div>
+          <div><dt>Day</dt><dd>{h.day}</dd></div>
+        </dl>
       </article>
     ))}
   </div>
@@ -242,35 +254,83 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
   .prose-col p { margin-bottom: var(--space-3); }
   .margin-note p { margin-bottom: var(--space-2); }
   .pokedox-band { margin: var(--space-5) 0 0; padding: 24px 32px; }
-  .mothers-cards, .doubles-cards, .letters-cards, .holy-names-cards {
-    display: grid; gap: 16px; margin: 0 0 var(--space-5);
+  /* Reference cards — one symmetrical window (audit Dec 16):
+     centred head (glyph over pointed name), hairline, fact grid
+     two equal columns label-over-value, mother pills in their own
+     bottom row filling the card width evenly. Rows fill the
+     12-column chart exactly — mothers 4+4+4, doubles and holy
+     names 3+3+3+3 then 4+4+4 (seven, no orphan), twelve 3x4 —
+     so every row's edges align. Pills sit at the card foot
+     (margin-top auto), level across the row. */
+  .ref-cards {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px; margin: 0 0 var(--space-5);
   }
-  .mothers-cards { grid-template-columns: repeat(3, 1fr); }
-  .doubles-cards, .holy-names-cards { grid-template-columns: repeat(4, 1fr); }
-  .letters-cards { grid-template-columns: repeat(4, 1fr); }
-  .mothers-cards .letter-card, .doubles-cards .letter-card,
-  .letters-cards .letter-card, .holy-names-cards .letter-card {
-    min-width: 0; max-width: 100%; padding: 20px 24px;
+  .mothers-cards .ref-card { grid-column: span 4; }
+  .doubles-cards .ref-card, .holy-names-cards .ref-card { grid-column: span 3; }
+  .doubles-cards .ref-card:nth-child(n+5),
+  .holy-names-cards .ref-card:nth-child(n+5) { grid-column: span 4; }
+  .letters-cards .ref-card { grid-column: span 3; }
+  .ref-card {
+    min-width: 0; max-width: 100%; padding: 24px;
+    display: flex; flex-direction: column;
   }
-  .card-letter { font-family: var(--font-hebrew); font-size: 1.6rem; line-height: 1.3; }
-  .practice-row {
-    display: flex; flex-wrap: wrap; justify-content: space-between;
-    align-items: baseline; gap: 8px 12px;
+  .ref-head { text-align: center; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+  .ref-glyph {
+    font-family: var(--font-hebrew); font-weight: 700;
+    font-size: 2.25rem; line-height: 1.15; color: var(--hebrew-color); margin: 0;
   }
-  .practice-row > p { min-width: 0; overflow-wrap: break-word; margin: 0; }
-  .practice-right { text-align: right; }
-  .practice-row + .practice-row { margin-top: 12px; }
+  .ref-glyph-name { font-size: 1.6rem; line-height: 1.3; }
+  .ref-name { font-size: var(--t-lg); line-height: 1.3; margin: 8px 0 0; overflow-wrap: break-word; }
+  .ref-facts {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px; margin: 16px 0 0; text-align: center;
+  }
+  .ref-facts > div { min-width: 0; }
+  .ref-fact-wide { grid-column: 1 / -1; }
+  .ref-facts dt {
+    font-family: var(--font-sans); font-size: var(--t-xs); font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim);
+  }
+  .ref-facts dd { margin: 4px 0 0; font-size: 1rem; line-height: 1.45; overflow-wrap: break-word; }
+  .ref-facts .sign-icon, .ref-facts .organ-icon {
+    width: 1.25rem; height: 1.25rem; margin-right: 0.4rem; vertical-align: -0.25rem;
+  }
+  .ref-pills { margin-top: auto; padding-top: 16px; }
+  .ref-pills-label {
+    font-family: var(--font-sans); font-size: var(--t-xs); font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim);
+    text-align: center; margin: 0 0 8px;
+  }
+  /* Pills behave: one row, equal shares of the card width, centred
+     text, wrapping to a second even row only when two mothers and
+     a special character stand together. No orphan pill, no ragged
+     right edge. */
+  .pill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill-row :global(.mother-pill) {
+    flex: 1 1 38%; justify-content: center; text-align: center;
+    padding: 8px 14px; min-height: 34px;
+  }
+  @media (max-width: 1279px) {
+    /* Narrow desktop: three across, the seventh double/holy name
+       spans the row — still no orphan, facts keep their measure. */
+    .ref-cards .ref-card { grid-column: span 4; }
+    .doubles-cards .ref-card:last-child,
+    .holy-names-cards .ref-card:last-child { grid-column: span 12; }
+  }
   @media (max-width: 1023px) {
-    .letters-cards { grid-template-columns: repeat(2, 1fr); }
-    .doubles-cards, .holy-names-cards { grid-template-columns: repeat(2, 1fr); }
+    .ref-cards .ref-card { grid-column: span 6; }
+    .mothers-cards .ref-card:last-child,
+    .doubles-cards .ref-card:last-child,
+    .holy-names-cards .ref-card:last-child { grid-column: span 12; }
   }
   @media (max-width: 640px) {
-    .mothers-cards { grid-template-columns: 1fr; }
-    .letters-cards, .doubles-cards, .holy-names-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .mothers-cards .letter-card, .doubles-cards .letter-card,
-    .letters-cards .letter-card, .holy-names-cards .letter-card { padding: 16px; }
-    .card-letter { font-size: 1.3rem; }
-    .practice-row { flex-direction: column; gap: 4px; }
-    .practice-right { text-align: left; }
+    .ref-cards { gap: 16px; }
+    .mothers-cards .ref-card { grid-column: span 12; }
+    .ref-card { padding: 20px 16px; }
+    .ref-glyph { font-size: 1.9rem; }
+    .ref-glyph-name { font-size: 1.35rem; }
+    .ref-name { font-size: 1.05rem; }
+    .pill-row :global(.mother-pill) { min-height: 44px; padding: 8px 10px; }
   }
 </style>
