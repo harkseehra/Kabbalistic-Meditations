@@ -21,10 +21,10 @@ export const PICTOGRAMS = {
   Nun: { noun: 'fish', svg: '<path d="M62 12 Q40 26 58 42 Q76 58 54 72 Q42 80 44 92" stroke-width="6"/><circle cx="60" cy="20" r="2.8" fill="currentColor" stroke="none"/>' },
   Samekh: { noun: 'support', reconstructed: true, svg: '<path d="M50 12 Q48 50 51 90" stroke-width="6"/><path d="M26 30 Q50 26 75 31 M27 56 Q50 52 74 57" stroke-width="5"/><path d="M34 84 Q50 80 68 84" stroke-width="5"/>' },
   Ayin: { noun: 'eye', svg: '<path d="M7 53 Q34 16 63 22 Q84 27 93 47 Q70 82 40 80 Q18 77 7 53 Z" stroke-width="5.5"/><circle cx="52" cy="49" r="14" stroke-width="5"/><circle cx="54" cy="47" r="5.2" fill="#a855f7" stroke="none"/>' },
-  Peh: { noun: 'mouth', svg: '<path d="M18 34 Q50 20 82 36 Q86 58 62 72 Q36 84 20 62 Q14 46 18 34 Z" stroke-width="5.5"/><path d="M24 50 Q50 42 78 50" stroke-width="4.5"/>' },
+  Peh: { noun: 'mouth', svg: '<path d="M18 34 Q50 20 82 36 Q86 58 62 72 Q36 84 20 62 Q14 46 18 34 Z" fill="#c45a6a" stroke="#8e3a47" stroke-width="4.5"/><path d="M24 50 Q50 42 78 50" stroke="#8e3a47" stroke-width="4"/>' },
   Tzadi: { noun: 'fishhook', reconstructed: true, svg: '<path d="M58 10 Q56 40 54 62 Q53 82 38 84 Q24 85 24 70 Q24 58 36 58" stroke-width="5.5"/><path d="M58 12 L76 26 M57 26 L74 38" stroke-width="4.5"/>' },
   Kuf: { noun: 'back of the head', svg: '<circle cx="50" cy="36" r="24" stroke-width="5.5"/><path d="M51 58 Q49 76 50 92" stroke-width="6"/>' },
-  Resh: { noun: 'head', svg: '<path d="M34 84 Q30 56 34 38 Q40 16 60 15 Q82 16 84 38 Q85 54 72 62 L70 84" stroke-width="5.5"/><circle cx="62" cy="38" r="2.8" fill="currentColor" stroke="none"/>' },
-  Shin: { noun: 'tooth', svg: '<path d="M12 24 Q16 66 34 72 Q48 76 50 44 Q52 76 67 71 Q85 65 88 22" stroke-width="6"/>' },
+  Resh: { noun: 'head', svg: '<path d="M34 84 Q30 56 34 38 Q40 16 60 15 Q82 16 84 38 Q85 54 72 62 L70 84 Z" fill="#ecc9a3" stroke-width="4.5"/><circle cx="62" cy="38" r="2.8" fill="#3a2a1c" stroke="none"/>' },
+  Shin: { noun: 'tooth', svg: '<path d="M12 24 Q16 66 34 72 Q48 76 50 44 Q52 76 67 71 Q85 65 88 22 Q64 32 50 30 Q34 32 12 24 Z" fill="#ffffff" stroke-width="4.5"/>' },
   Tav: { noun: 'mark', svg: '<path d="M24 22 Q50 50 78 82" stroke-width="6"/><path d="M78 20 Q52 52 25 84" stroke-width="5.5"/>' },
 };
