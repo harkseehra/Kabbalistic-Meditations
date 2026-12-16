@@ -68,6 +68,8 @@ const MOTHER_DATA = {
         --t-display: 2.75rem; --t-label: 0.72rem;
         --leading-display: 1.1; --leading-prose: 1.65;
         --section-gap: 72px; --section-head-gap: 24px; --rail-top: 88px;
+        --card-pad: 32px; --card-gap: 32px; --card-inner-gap: 24px;
+        --icon-color: #191970;
         /* Motion — one clean ease-out everywhere. */
         --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
         --bg: #f7f5f0;
@@ -111,6 +113,7 @@ const MOTHER_DATA = {
           --accent-soft: #1E2B22;
           --heb: #4ADE80;
           --shape-ink: #22C55E;
+          --icon-color: #22C55E;
           --fire: #eda27c; --fire-bg: #3a2a22;
           --earth: #d9c48a; --earth-bg: #37321f;
           --air: #9fd3e0; --air-bg: #22383d;
@@ -134,7 +137,7 @@ const MOTHER_DATA = {
         height: 1.25rem;
         vertical-align: middle;
         margin-right: 0.35rem;
-        background-color: var(--accent);
+        background-color: var(--icon-color);
         -webkit-mask-image: var(--icon-src);
         mask-image: var(--icon-src);
         -webkit-mask-size: contain;
@@ -277,11 +280,11 @@ const MOTHER_DATA = {
       .heb-md { font-size: var(--text-lg); line-height: 1; }
 
       /* Week strip */
-      .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 32px; margin: 0 0 var(--space-4); }
+      .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--card-gap); margin: 0 0 var(--space-4); }
       .day {
         min-width: 0;
         background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card);
-        padding: 32px; text-align: center;
+        padding: var(--card-pad); text-align: center; overflow-wrap: anywhere;
         /* Card lift: MD3 medium2 (300ms) on the site's one ease-out. */
         transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background-color 300ms var(--ease-out), border-color 300ms var(--ease-out);
       }
@@ -314,11 +317,11 @@ const MOTHER_DATA = {
       }
 
       /* Today */
-      .today-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin: 0 0 var(--space-4); }
+      .today-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--card-gap); margin: var(--space-4) 0; }
       @media (max-width: 640px) { .today-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
 
       /* Three mothers */
-      .mothers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 0 0 var(--space-4); }
+      .mothers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--card-gap); margin: var(--space-4) 0; }
       @media (max-width: 640px) { .mothers { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
 
       /* Filters */
@@ -328,7 +331,7 @@ const MOTHER_DATA = {
         font-family: "Oswald", sans-serif; font-size: var(--text-sm); letter-spacing: .03em;
         padding: 8px 14px; border-radius: 999px; cursor: pointer;
         border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-        min-height: 2.5rem;
+        min-height: 44px;
         transition: transform 150ms var(--ease-out), border-color 200ms var(--ease-out), background-color 200ms var(--ease-out);
       }
       .chip:hover { border-color: var(--ink); transform: translateY(-1px); }
@@ -342,10 +345,10 @@ const MOTHER_DATA = {
       thead th {
         font-family: "Oswald", sans-serif; font-weight: 500; font-size: var(--text-sm); letter-spacing: .09em; text-transform: uppercase;
         text-align: left; color: var(--ink-soft); background: var(--surface-2);
-        padding: 12px 16px; border-bottom: 1px solid var(--line);
+        padding: 14px 24px; border-bottom: 1px solid var(--line);
       }
       tr.planet-row td {
-        background: var(--accent-soft); padding: 12px 16px; border-top: 2px solid var(--line);
+        background: var(--accent-soft); padding: 14px 24px; border-top: 2px solid var(--line);
       }
       tr.planet-row:first-child td { border-top: none; }
       .planet-name { font-family: "Teko", "Oswald", sans-serif; font-size: var(--text-lg); font-weight: 600; letter-spacing: .02em; }
@@ -354,7 +357,7 @@ const MOTHER_DATA = {
       .planet-letter-cell .lname { font-size: 1rem; }
       .planet-gate { color: var(--ink-soft); font-size: var(--text-sm); }
       .planet-mother { color: var(--ink-soft); font-size: var(--text-sm); }
-      tr.sign-row td { padding: 12px 16px; border-top: 1px solid var(--line); vertical-align: middle; }
+      tr.sign-row td { padding: 14px 24px; border-top: 1px solid var(--line); vertical-align: middle; min-width: 0; overflow-wrap: anywhere; }
       tr.sign-row td:first-child { padding-left: var(--space-5); }
       .sign-name { font-size: 1rem; }
       .sign-letter-cell { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -398,20 +401,52 @@ const MOTHER_DATA = {
       .dimmed { opacity: .35; }
 
       .note { color: var(--ink-soft); font-size: var(--text-sm); }
-      .src { border-top: 1px solid var(--line); margin-top: 72px; padding-top: 24px; color: var(--ink-soft); font-size: var(--text-sm); }
+      .src { border-top: 1px solid var(--line); margin-top: var(--section-gap); padding-top: 24px; scroll-margin-top: 118px; color: var(--ink-soft); font-size: var(--text-sm); }
       .src p { margin-bottom: var(--space-2); }
+
+
+      /* Blueprint rebuild (Dec 16, approved whole) — Diagram F on the
+         standalone duplicate: grid spans, section heads, sticky
+         contents strip. Same values as global.css / Horoscope. */
+      .grid12 { display: grid; grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr)); gap: var(--grid-gutter); }
+      .grid12 > * { min-width: 0; }
+      .intro-col { grid-column: span var(--intro-span); }
+      .prose-col { grid-column: span var(--prose-span); line-height: var(--leading-prose); }
+      .prose-col > :first-child { margin-top: 0; }
+      .margin-note { grid-column: 9 / span var(--note-span); font-size: var(--text-sm); color: var(--ink-soft); line-height: 1.55; border-top: 1px solid var(--line); padding-top: var(--space-3); align-self: start; }
+      .margin-note .note-label { display: block; font-family: "Oswald", sans-serif; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); margin-bottom: var(--space-2); }
+      .margin-note p { margin: 0; }
+      .section-head { margin-top: var(--section-gap); margin-bottom: var(--section-head-gap); scroll-margin-top: 118px; }
+      .section-head .section-rule { border-top: 1px solid var(--line); padding-top: var(--space-3); }
+      .section-head h2 { margin: var(--space-2) 0 0; }
+      .section-label { font-family: "Oswald", sans-serif; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+      .contents-strip { position: sticky; top: 68px; /* header is 68px: 43px toggle row + 24px padding + 1px rule */ z-index: 9; display: flex; gap: var(--space-4); overflow-x: auto; white-space: nowrap; padding: 10px 2px; margin: var(--space-4) 0 0; background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-family: "Oswald", sans-serif; font-size: var(--text-sm); letter-spacing: 0.06em; text-transform: uppercase; scrollbar-width: none; }
+      .contents-strip::-webkit-scrollbar { display: none; }
+      .contents-strip a { color: var(--ink-soft); text-decoration: none; background-image: none; }
+      .contents-strip a:hover { color: var(--accent); }
+      @media (max-width: 1023px) {
+        :root { --section-gap: 48px; --grid-gutter: 16px; }
+        .contents-strip { top: 65px; }
+        .grid12 > * { grid-column: 1 / -1; }
+        .week { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .today-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
 
       /* Mobile: table becomes stacked blocks */
       @media (max-width: 640px) {
         html { font-size: 1.15rem; }
+        :root { --card-pad: 20px; --card-gap: 20px; --card-inner-gap: 16px; }
         .wrap { padding: var(--space-5) 0 var(--space-6); }
         h2 { margin-top: 48px; }
         h3 { margin-top: 32px; }
         .day { padding: 20px; }
+        .contents-strip { top: 62px; }
+        .contents-strip a, .chip { min-height: 44px; display: inline-flex; align-items: center; }
+        .today-grid, .mothers { gap: 20px; }
         table, thead, tbody, tr, td { display: block; width: 100%; }
         thead { display: none; }
-        tr.planet-row td { border-top: 2px solid var(--line); }
-        tr.sign-row { border-top: 1px solid var(--line); padding: 12px 16px; }
+        tr.planet-row td { border-top: 2px solid var(--line); padding: 20px; }
+        tr.sign-row { border-top: 1px solid var(--line); padding: 20px; }
         tr.sign-row td { border-top: none; padding: 8px 0; overflow-wrap: anywhere; }
         tr.sign-row td:first-child { padding-left: 0; }
         tr.sign-row td::before {
@@ -444,13 +479,26 @@ const MOTHER_DATA = {
     </button></header>
     <main class="wrap">
       <h1>Kabbalistic Pokedox</h1>
+      <div class="grid12"><div class="intro-col">
       <p class="lede">The Pokedox — the whole system in one place, for study and practice. The letters, the days, the signs, the body parts, the senses, and the mothers — and the theory of when each day is strongest, and what to practice then.</p>
 
+
+      </div></div>
+      <div class="grid12"><div class="prose-col">
       <p>Read it top down. The planet is the parent. Its letter is one of the seven doubles of Sefer Yetzirah, chapter 4 — the letter made king over that planet in the world, over one day in the year, and over one gate in the soul. Under the planet sit its signs, the signs it rules. Each sign carries one of the twelve simple letters of chapter 5, and that letter is king over a stretch of dates in the year, a body part in the person, and a sense — a faculty — in the soul.</p>
-
       <p>So every planet stacks in layers. Take the Sun. Its own letter is Kaph, the double. Its day is Wednesday, when the day's letter is also Kaph, and the Sun is doubled. Its gate in the soul is the left ear. Its sign is Leo, and Leo's letter is Teth, the simple — king over the dates Jul 23 – Aug 22, the right kidney, and eating. One planet, its layers each in its place.</p>
+      </div></div>
+      <nav class="contents-strip" aria-label="Contents">
+        <a href="#today">Today</a>
+        <a href="#seven-days">The seven days</a>
+        <a href="#in-theory">In theory</a>
+        <a href="#table">The table</a>
+        <a href="#mothers">The three mothers</a>
+        <a href="#layers">The layers</a>
+        <a href="#sources">Sources</a>
+      </nav>
 
-      <h2>Today</h2>
+      <div class="section-head" id="today"><div class="section-rule"><span class="section-label">The day</span><h2>Today</h2></div></div>
       <p id="today-date" class="note">Today's values, worked out from the date on your device.</p>
       <div class="today-grid" aria-label="Today's horoscopic values">
         <div class="day">
@@ -478,10 +526,10 @@ const MOTHER_DATA = {
           <span class="gate" id="today-holy-sub">—</span>
         </div>
       </div>
-      <p class="note">The day letter follows the weekday, Sunday first, as in chapter 4. The sun letter is the letter of the sign the sun is in today. The moon letter is the letter of the sign the moon is in, worked out from the moon's position right now — close to a sign's edge, it can fall on either side. The holy name belongs to the weekday.</p>
+      <div class="grid12"><p class="note prose-col">The day letter follows the weekday, Sunday first, as in chapter 4. The sun letter is the letter of the sign the sun is in today. The moon letter is the letter of the sign the moon is in, worked out from the moon's position right now — close to a sign's edge, it can fall on either side. The holy name belongs to the weekday.</p></div>
 
-      <h2>The seven days — Sefer Yetzirah order</h2>
-      <p>The week in this system begins on Sunday, and runs straight down the order of the doubles — Beth, Gimel, Daleth, Kaph, Pe, Resh, Tav. The day carries the influence of the planet whose letter rules it, and each double also rules a gate in the soul.</p>
+      <div class="section-head" id="seven-days"><div class="section-rule"><span class="section-label">The week</span><h2>The seven days — Sefer Yetzirah order</h2></div></div>
+      <div class="grid12"><p class="prose-col">The week in this system begins on Sunday, and runs straight down the order of the doubles — Beth, Gimel, Daleth, Kaph, Pe, Resh, Tav. The day carries the influence of the planet whose letter rules it, and each double also rules a gate in the soul.</p></div>
       <div class="week" aria-label="The seven days in Sefer Yetzirah order">
         <div class="day"><span class="dname">Sunday</span><span class="pname">Saturn</span><span class="gate">Right eye</span><span class="heb heb-big">ב</span></div>
         <div class="day"><span class="dname">Monday</span><span class="pname">Jupiter</span><span class="gate">Left eye</span><span class="heb heb-big">ג</span></div>
@@ -492,38 +540,53 @@ const MOTHER_DATA = {
         <div class="day"><span class="dname">Saturday</span><span class="pname">Moon</span><span class="gate">Mouth</span><span class="heb heb-big">ת</span></div>
       </div>
 
-      <h2>The seven days, in theory</h2>
-      <p>The Pokedox is the whole system in one place, so a practitioner can study it and use it. The assignments are Sefer Yetzirah's, on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. The week begins on Sunday. Each double is king over a planet, a day, and a gate. Each simple is king over a sign, a stretch of dates, a body part, and a sense. The mothers are Alef, king over air; Mem, king over water; and Shin, king over fire. The way of reading them here is simple: a day is strongest when the Sun stands in the signs its planet rules. That is when its letters are recited and practiced, when its organs are healed, and when its mothers are meditated on. Seven days, seven entries. This is the first iteration — each entry will be expanded.</p>
+      <div class="section-head" id="in-theory"><div class="section-rule"><span class="section-label">The practice</span><h2>The seven days, in theory</h2></div></div>
+      <div class="grid12"><div class="prose-col"><p>The Pokedox is the whole system in one place, so a practitioner can study it and use it. The assignments are Sefer Yetzirah's, on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. The week begins on Sunday. Each double is king over a planet, a day, and a gate. Each simple is king over a sign, a stretch of dates, a body part, and a sense. The mothers are Alef, king over air; Mem, king over water; and Shin, king over fire. The way of reading them here is simple: a day is strongest when the Sun stands in the signs its planet rules. That is when its letters are recited and practiced, when its organs are healed, and when its mothers are meditated on. Seven days, seven entries. This is the first iteration — each entry will be expanded.</p>
 
+      </div></div>
+      <div class="grid12"><div class="prose-col">
       <h3>Sunday — Saturn</h3>
       <div class="shape-row"><span class="shape-mark" data-shape="2" role="img" aria-label="Bet — 2 points"></span><span class="shape-caption">Bet בֵּית · 2 points — a line</span></div>
       <p>Sunday — Saturn — Capricorn and Aquarius, Dec 22 to Feb 18. Two letters: Ayin and Tzaddi. Ayin has no mother defined yet, and Tzaddi is its own dimension. Two organs to heal: the gut and the taste. Ayin is the first stomach, and its sense is play. Tzaddi is the stomach, and its sense is contemplation. These are the cold days, and there are eight Sundays in them — eight full weeks. That is why Sunday is strong here: Saturn rules both signs, and the Sun stands in them. Recite Ayin and Tzaddi on Sunday, and meditate on the pronunciation of these magical Hebrew letters. Move, even though the days are full cold — if you move, it is rewarding. Take vacation in this period for spiritual benefit and meditation and relaxation. Meditate on Ayin and Tzaddi as well, and the gut and the taste will be healed — the first stomach and the stomach, and the taste that belongs to the mouth and feeds the gut. We generate ourselves new life by resting and moving in the right measure.</p>
 
+      </div></div>
+      <div class="grid12"><div class="prose-col">
       <h3>Monday — Jupiter</h3>
       <div class="shape-row"><span class="shape-mark" data-shape="3" role="img" aria-label="Gimel — 3 points"></span><span class="shape-caption">Gimel גִּימֶל · 3 points — a triangle</span></div>
       <p>Monday — Jupiter — Sagittarius and Pisces, Nov 22 to Dec 21 and Feb 19 to Mar 20. Two letters: Samekh and Qoph. Two mothers: Mem, water, and Alef, air. Samekh is the gall, and its sense is excitement. Qoph is the gizzard, and its sense is sleep. Jupiter rules both signs, and the Sun stands in them in late autumn and late winter. Recite Samekh and Qoph on Monday, and meditate on the pronunciation. The gall and the gizzard are the organs that break down and rest — excitement by day, sleep by night. Meditate on Mem and Alef, water and air, and the two are brought into balance.</p>
 
+      </div></div>
+      <div class="grid12"><div class="prose-col">
       <h3>Tuesday — Mars</h3>
       <div class="shape-row"><span class="shape-mark" data-shape="4" role="img" aria-label="Dalet — 4 points"></span><span class="shape-caption">Dalet דָּלֶת · 4 points — a square</span></div>
       <p>Tuesday — Mars — Aries and Scorpio, Mar 21 to Apr 19 and Oct 23 to Nov 21. Two letters: He and Nun. He holds Alef, air, and Nun is a special character. He is the right hand, and its sense is seeing. Nun is the spleen, and its sense is movement. Mars rules both signs, and the Sun stands in them in spring and in autumn. Recite He and Nun on Tuesday, and meditate on the pronunciation. The right hand acts, and the spleen moves — seeing and movement are the two senses of Mars's day. Meditate on Alef and Nun, and the hand and the spleen are healed.</p>
 
+      </div></div>
+      <div class="grid12"><div class="prose-col">
       <h3>Wednesday — the Sun</h3>
       <div class="shape-row"><span class="shape-mark" data-shape="20" role="img" aria-label="Kaf — 20 points"></span><span class="shape-caption">Kaf כַּף · 20 points — a ring</span></div>
       <p>Wednesday — the Sun — Leo, Jul 23 to Aug 22. One letter: Teth. Teth has no mother defined yet. The right kidney, and the sense is eating. The Sun rules Leo, and the Sun stands in Leo from Jul 23 to Aug 22 — the Sun's own day, in the Sun's own sign. Recite Teth on Wednesday, and meditate on the pronunciation. The right kidney filters, and eating is the sense that feeds the body. Meditate on Teth, and the kidney and the eating are brought into order. Wednesday is the month's strongest day for meditating the Sun's letters — Kaph and Teth.</p>
 
+      </div></div>
+      <div class="grid12"><div class="prose-col">
       <h3>Thursday — Venus</h3>
       <div class="shape-row"><span class="shape-mark" data-shape="80" role="img" aria-label="Pe — 80 points"></span><span class="shape-caption">Pe פֵּא · 80 points — a ring</span></div>
       <p>Thursday — Venus — Taurus and Libra, Apr 20 to May 20 and Sep 23 to Oct 22. Two letters: Vav and Lamed. Vav is its own dimension and a special character, and Lamed holds Alef. Vav is the left hand, and its sense is hearing. Lamed is the liver, and its sense is work. Venus rules both signs, and the Sun stands in them in spring and in autumn. Recite Vav and Lamed on Thursday, and meditate on the pronunciation. The left hand receives, and the liver works — hearing and work are the two senses of Venus's day. Meditate on Alef, and the hand and the liver are healed.</p>
 
+      </div></div>
+      <div class="grid12"><div class="prose-col">
       <h3>Friday — Mercury</h3>
       <div class="shape-row"><span class="shape-mark" data-shape="200" role="img" aria-label="Resh — 200 points"></span><span class="shape-caption">Resh רֵישׁ · 200 points — a ring</span></div>
       <p>Friday — Mercury — Gemini and Virgo, May 21 to Jun 20 and Aug 23 to Sep 22. Two letters: Zayn and Yod. Zayn has no mother defined yet, and Yod is a special character. Zayn is the right leg, and its sense is smelling. Yod is the left kidney, and its sense is sex. Mercury rules both signs, and the Sun stands in them in early summer and late summer. Recite Zayn and Yod on Friday, and meditate on the pronunciation. The right leg moves, and the left kidney filters — smelling and sex are the two senses of Mercury's day. Meditate on Yod, a special character, and the leg and the kidney are healed.</p>
 
+      </div></div>
+      <div class="grid12"><div class="prose-col">
       <h3>Saturday — the Moon</h3>
       <div class="shape-row"><span class="shape-mark" data-shape="400" role="img" aria-label="Tav — 400 points"></span><span class="shape-caption">Tav תָּו · 400 points — a ring</span></div>
       <p>Saturday — the Moon — Cancer, Jun 21 to Jul 22. One letter: Cheth. Cheth has no mother defined yet. The left leg, and the sense is talking. Saturday is Shabbat, the day of rest — that is why it is strong. The Moon rules Cancer, and the Sun stands in Cancer from Jun 21 to Jul 22, so those are Saturday's strongest days. Recite Cheth on Shabbat, and meditate on the pronunciation. Follow the Shabbat commandments: do not engage in restricted labour, including the use of electronic devices. Rest, and let the leg and the speech heal. The left leg carries you, and talking is the gate of the mouth — on Shabbat both are given rest, and both are healed. We generate ourselves new life by following Shabbat.</p>
 
-      <h2>The table</h2>
+      </div></div>
+      <div class="section-head" id="table"><div class="section-rule"><span class="section-label">The system</span><h2>The table</h2></div></div>
       <div class="filters" role="group" aria-label="Filter signs by element">
         <span>Element</span>
         <button class="chip" data-filter="all" aria-pressed="true">All</button>
@@ -698,8 +761,14 @@ const MOTHER_DATA = {
         </table>
       </div>
 
-      <h2>The three mothers</h2>
-      <p>Above the doubles and the simples stand the three mothers of chapter 3 — Alef, Mem, and Shin. Each mother is a temperament: Alef is air, Mem is water, Shin is fire, and in chapter 3 the earth was created from water. Which mother holds which letter is the author's own definition, set out on the <a href="../../mothers/">Three Mothers</a> page.</p>
+      <div class="section-head" id="mothers"><div class="section-rule"><span class="section-label">Temperament</span><h2>The three mothers</h2></div></div>
+      <div class="grid12">
+        <p class="prose-col">Above the doubles and the simples stand the three mothers of chapter 3 — Alef, Mem, and Shin. Each mother is a temperament: Alef is air, Mem is water, Shin is fire, and in chapter 3 the earth was created from water. Which mother holds which letter is the author's own definition, set out on the <a href="../../mothers/">Three Mothers</a> page.</p>
+        <aside class="margin-note">
+          <span class="note-label">Note</span>
+          <p>The body parts are named here in plain words. In the language of the text itself: the first stomach, under Ayin and Capricorn, is the rumen; the stomach, under Tzaddi and Aquarius, is the abomasum, the true stomach; the gizzard, under Qoph and Pisces, is the craw, the grinding chamber; and the bile, under Samekh and Sagittarius, is the gall.</p>
+        </aside>
+      </div>
       <div class="mothers" aria-label="The three mother letters">
         <div class="day">
           <span class="dname">Alef — Air</span>
@@ -717,13 +786,12 @@ const MOTHER_DATA = {
           <span class="gate">Head in the soul</span>
         </div>
       </div>
-      <p class="note" style="margin-top:1rem;">The body parts are named here in plain words. In the language of the text itself: the first stomach, under Ayin and Capricorn, is the rumen; the stomach, under Tzaddi and Aquarius, is the abomasum, the true stomach; the gizzard, under Qoph and Pisces, is the craw, the grinding chamber; and the bile, under Samekh and Sagittarius, is the gall.</p>
 
-      <h2>How the layers sit together</h2>
-      <p>Four kinds of letter, four kinds of rule. The mothers stand above all — three letters, each a temperament: Alef air, Mem water, Shin fire. Which mother holds which letter is the author's own definition, set out on the <a href="../../mothers/">Three Mothers</a> page. The doubles rule the planets and the days — seven letters turning through the week, each also ruling a gate in the soul: the eyes, the ears, the nostrils, and the mouth. The simples rule the signs — twelve letters, one to a sign, each with its dates, its body part, and its sense. The element belongs to the sign itself: three signs to each of the four — fire, earth, air, and water.</p>
-      <p>So when you look at any one sign, you can read the whole stack at once. Its element tells you its nature, and its mother tells you its temperament — which of the three mothers it answers to. Its letter tells you its dates, its body part, and its sense. And its parent planet — with that planet's own double letter and its Sefer Yetzirah day — tells you whose house it sits in, and on which day of the week that house is doubled.</p>
+      <div class="section-head" id="layers"><div class="section-rule"><span class="section-label">The stack</span><h2>How the layers sit together</h2></div></div>
+      <div class="grid12"><div class="prose-col"><p>Four kinds of letter, four kinds of rule. The mothers stand above all — three letters, each a temperament: Alef air, Mem water, Shin fire. Which mother holds which letter is the author's own definition, set out on the <a href="../../mothers/">Three Mothers</a> page. The doubles rule the planets and the days — seven letters turning through the week, each also ruling a gate in the soul: the eyes, the ears, the nostrils, and the mouth. The simples rule the signs — twelve letters, one to a sign, each with its dates, its body part, and its sense. The element belongs to the sign itself: three signs to each of the four — fire, earth, air, and water.</p>
+      <p>So when you look at any one sign, you can read the whole stack at once. Its element tells you its nature, and its mother tells you its temperament — which of the three mothers it answers to. Its letter tells you its dates, its body part, and its sense. And its parent planet — with that planet's own double letter and its Sefer Yetzirah day — tells you whose house it sits in, and on which day of the week that house is doubled.</p></div></div>
 
-      <div class="src">
+      <div class="src" id="sources">
         <p><strong>Sources.</strong> Sefer Yetzirah via <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a>. The mothers of the letters are the author's own definitions.</p>
       </div>
     </main>

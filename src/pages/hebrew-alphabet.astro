@@ -67,11 +67,22 @@ const letters = ORDER.map((name) => ({
   <div class="alphabet-page">
     <h1>The Hebrew Alphabet</h1>
 
-    <p class="page-intro">The twenty-two letters, in order — each letter with its Proto-Sinaitic ancestor picture and the noun it was named for, its name, and its name spelled out in Hebrew.</p>
+    <div class="grid12">
+      <p class="page-intro intro-col">The twenty-two letters, in order — each letter with its Proto-Sinaitic ancestor picture and the noun it was named for, its name, and its name spelled out in Hebrew.</p>
+    </div>
+
+    <nav class="contents-strip alphabet-index" aria-label="Contents">
+      <a href="#letters">Letters — 22</a>
+      {letters.map((l) => (
+        <a href={'#letter-' + l.name} aria-label={l.display} title={l.display}><span class="heb" lang="he">{l.glyph}</span></a>
+      ))}
+    </nav>
+
+    <div class="section-head" id="letters"><div class="section-rule"><span class="section-label">The twenty-two</span><h2>The letters — 22</h2></div></div>
 
     <div class="alphabet-grid">
       {letters.map((l) => (
-        <section class="alphabet-letter">
+        <section class="card alphabet-letter" id={'letter-' + l.name}>
           <div class="alphabet-frame">
             <svg class="alphabet-pictogram" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label={`Proto-Sinaitic ${l.pictogram.noun}`} set:html={l.pictogram.svg} />
           </div>
@@ -98,34 +109,50 @@ const letters = ORDER.map((name) => ({
 </BaseLayout>
 
 <style>
-  /* The alphabet foundation — the site's own tokens, one clean
-     grid of letters, nothing more for the starters. */
+  /* The Hebrew Alphabet — blueprint catalogue: glyph index strip,
+     section head, pictogram cards open and whole. Four across
+     where the tilted oval frame keeps its measure inside the card
+     (1440px viewport up: container 1080, card 246, inner 182
+     against the frame's ~168px rotated width); three across
+     below that, two on tablet and phone. Per-letter titles are
+     compact card titles — never the 72px section margin. */
+  .intro-col { margin-bottom: 0; }
+  .alphabet-index a { flex: none; }
+  .alphabet-index .heb { font-size: 1.15em; line-height: 1; }
   .alphabet-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--card-gap);
-    margin: var(--space-5) 0;
+    margin: 0;
+  }
+  @media (min-width: 768px) {
+    .alphabet-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1440px) {
+    .alphabet-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
   .alphabet-letter {
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-sm);
     padding: var(--card-pad);
     text-align: center;
     min-width: 0;
     max-width: 100%;
+    scroll-margin-top: 118px;
+    transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), border-color 300ms var(--ease-out);
   }
+  .alphabet-letter:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.20); }
   /* The ancestor picture: hand-cut stroke in the site's ink,
-     chalkboard character, each sign at its own small angle. */
-  /* The frame: the ancestor picture stands in its own world,
+     chalkboard character, each sign at its own small angle. The
+     frame: the ancestor picture stands in its own world,
      distinguished from the plain letter below. By day the frame
      is bright sunlight; by night, pure dark — actual night,
-     not the theme's charcoal ink. */
+     not the theme's charcoal ink. Width capped at the card's
+     inner measure so a phone card never overflows. */
   .alphabet-frame {
     background: #fffdf4;
     border: 1px solid #e3b94e;
     border-radius: 50%;
-    width: 6.75rem;
-    height: 8.1rem;
+    width: min(6.75rem, 100%);
+    aspect-ratio: 6.75 / 8.1;
     margin: 0 auto;
     display: flex;
     align-items: center;
@@ -137,8 +164,9 @@ const letters = ORDER.map((name) => ({
     border-color: #2a2a2a;
   }
   .alphabet-pictogram {
-    width: 3.9rem;
-    height: 3.9rem;
+    width: min(3.9rem, 62%);
+    height: auto;
+    aspect-ratio: 1;
     color: #1c1e26;
     transform: rotate(-9.2deg);
   }
@@ -153,18 +181,20 @@ const letters = ORDER.map((name) => ({
     font-size: var(--t-sm);
     font-style: italic;
     color: var(--ink-dim);
-    margin: 8px 0 0;
+    margin: 16px 0 0;
   }
   .alphabet-arrow {
     color: var(--ink-dim);
     opacity: 0.5;
     line-height: 1.2;
+    margin-top: 8px;
   }
   .alphabet-glyph {
     font-family: var(--font-hebrew);
     color: var(--hebrew-color);
     font-size: 3.5rem;
     line-height: 1.2;
+    margin-top: 8px;
   }
   .alphabet-gematria {
     font-family: var(--font-sans);
@@ -172,10 +202,11 @@ const letters = ORDER.map((name) => ({
     color: var(--ink-dim);
     margin: 0;
   }
+  /* Compact card title: the letter's name inside its card, at card
+     rhythm — not a section head, no 72px break. */
   .alphabet-letter h2 {
     font-size: var(--t-xl);
-    /* No local margin: the global h2 measure stands — 72px top
-       on desktop, 48px below that, 24px bottom. */
+    margin: 16px 0 8px;
   }
   .alphabet-spelling {
     font-family: var(--font-sans);
@@ -193,8 +224,8 @@ const letters = ORDER.map((name) => ({
     color: var(--hebrew-color);
     margin: 8px 0 0;
   }
-  /* The compact connections: one small line per gate letter,
-     titles only, left-aligned so the eye runs down them. */
+  /* The compact connections, open: one small row per gate letter,
+     titles only, hairline between, left-aligned for the eye. */
   .alphabet-gates {
     list-style: none;
     margin: var(--card-inner-gap) 0 0;
@@ -207,28 +238,26 @@ const letters = ORDER.map((name) => ({
     overflow-wrap: break-word;
   }
   .alphabet-gates li {
-    margin: 0 0 8px;
+    margin: 0;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--rule);
     min-width: 0;
   }
-  .alphabet-gates li:last-child { margin-bottom: 0; }
+  .alphabet-gates li:last-child { border-bottom: 0; padding-bottom: 0; }
   /* Organ and sign icons beside their titles, sized to the
-     compact connection rows. */
+     compact connection rows — shared icon classes only. */
   .alphabet-gates :global(.sign-icon),
   .alphabet-gates :global(.organ-icon) {
     width: 1.25rem;
     height: 1.25rem;
     margin-right: 0.3rem;
   }
-  @media (max-width: 480px) {
-    .alphabet-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .alphabet-pictogram {
-      width: 3.25rem;
-      height: 3.25rem;
-    }
-    .alphabet-glyph {
-      font-size: 2.75rem;
-    }
+  @media (max-width: 640px) {
+    /* Phone: 16px container margins (global), card padding 20,
+       gap 20, two cards across, strip scrolls sideways with
+       44px links, so anchors take more scroll margin. */
+    .section-head, .alphabet-letter { scroll-margin-top: 140px; }
+    .alphabet-letter { padding: 20px; }
+    .alphabet-glyph { font-size: 2.75rem; }
   }
 </style>

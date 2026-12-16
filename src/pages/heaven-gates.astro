@@ -33,10 +33,10 @@ const groupOf = (r) => {
   return 'elementals';
 };
 const SECTIONS = [
-  { id: 'sefirot', title: 'Sefirot', rows: PRAYER_ROWS.filter((r) => groupOf(r) === 'sefirot') },
-  { id: 'mothers', title: 'Mothers', rows: PRAYER_ROWS.filter((r) => groupOf(r) === 'mothers') },
-  { id: 'doubles', title: 'Doubles', rows: PRAYER_ROWS.filter((r) => groupOf(r) === 'doubles') },
-  { id: 'elementals', title: 'Elementals', rows: PRAYER_ROWS.filter((r) => groupOf(r) === 'elementals') },
+  { id: 'sefirot', title: 'Sefirot', label: 'The ten', rows: PRAYER_ROWS.filter((r) => groupOf(r) === 'sefirot') },
+  { id: 'mothers', title: 'Mothers', label: 'The three', rows: PRAYER_ROWS.filter((r) => groupOf(r) === 'mothers') },
+  { id: 'doubles', title: 'Doubles', label: 'The seven', rows: PRAYER_ROWS.filter((r) => groupOf(r) === 'doubles') },
+  { id: 'elementals', title: 'Elementals', label: 'The twelve', rows: PRAYER_ROWS.filter((r) => groupOf(r) === 'elementals') },
 ];
 
 // "Through the gates" — one line per gate companion, built only
@@ -252,9 +252,15 @@ function mgOpenedBy(name) {
 <BaseLayout title="Heaven Gates">
   <h1>Heaven Gates</h1>
 
-  <p class="page-intro gates-intro">A letter’s gates are the letters of its full name — follow a gate to that letter, and its gates open onward. Locked: Vav וָו, Mem מֵם, Nun נוּן — each its own dimension.</p>
+  <div class="grid12">
+    <p class="page-intro intro-col">A letter’s gates are the letters of its full name — follow a gate to that letter, and its gates open onward.</p>
+    <aside class="margin-note">
+      <span class="note-label">Locked</span>
+      <p>Locked: Vav וָו, Mem מֵם, Nun נוּן — each its own dimension.</p>
+    </aside>
+  </div>
 
-  <nav class="jump-row" aria-label="Jump to sections">
+  <nav class="contents-strip" aria-label="Contents">
     <a href="#sefirot">Sefirot</a>
     <a href="#mothers">Mothers</a>
     <a href="#doubles">Doubles</a>
@@ -274,15 +280,15 @@ function mgOpenedBy(name) {
 
   <section class="gates-list">
     {SECTIONS.map((section) => (
-      <section class="gates-group" id={section.id}>
-        <h2>{section.title} — {section.rows.length}</h2>
+      <section class="gates-group" data-section={section.id}>
+        <div class="section-head" id={section.id}><div class="section-rule"><span class="section-label">{section.label}</span><h2>{section.title} — {section.rows.length}</h2></div></div>
         {section.rows.map((r) => {
       const group = GROUP(r.cls);
       if (group === 'sefirah') {
         // Sefirot are simply stated. They are not letters: no gates,
         // no gematria, no shape.
         return (
-          <article class="gate-sefirah" data-class="sefirah">
+          <article class="card gate-sefirah" data-class="sefirah">
             <div class="gate-sefirah-hebrew">{r.hebrew}</div>
             <p class="gate-sefirah-name">{r.name} · {r.cls}</p>
           </article>
@@ -299,23 +305,17 @@ function mgOpenedBy(name) {
         facts.push(['Element', rec.element], ['Place', rec.place], ['Year', rec.year]);
       }
       const lines = throughLines(rec);
-      if (section.id === 'doubles') {
-        // Doubles sample, corrected direction: open compact cards.
-        // Whole information visible, no expand button. Two cards
-        // across on desktop (span 6 of the 12-column grid each),
-        // facts in tight columns, chips / through-the-gates /
-        // verse all open. Other sections unchanged.
-        const dayIcon = rec.planet === 'Sun' ? SUN_ICON : rec.planet === 'Moon' ? MOON_ICON : null;
+      const dayIcon = rec.planet === 'Sun' ? SUN_ICON : rec.planet === 'Moon' ? MOON_ICON : null;
         const compactFacts = facts.map(([label, value]) =>
           label === 'Planet' ? [label, iconBeside('sign-icon', dayIcon, rec.planet)] : [label, value]);
         return (
-          <article class="gate-entry gate-entry-compact" data-class={group} data-locked={rec.locked ? 'true' : 'false'} id={'gate-' + rec.name}>
+          <article class="card gate-entry" data-class={group} data-locked={rec.locked ? 'true' : 'false'} id={'gate-' + rec.name}>
             <div class="gate-head">
               <div class="gate-glyph">{rec.glyph}</div>
               <div class="gate-shape"><span set:html={shapeSVG(rec.name, 36)} /></div>
               <div class="gate-title">
                 <p class="gate-name">{DISPLAY[rec.name]} — {rec.pointed}</p>
-                <p class="gate-meta">{rec.translit} · Double · Gematria {rec.gematria} · {rec.shape}</p>
+                <p class="gate-meta">{rec.translit} · {rec.group === 'simple' ? 'Elemental' : rec.group === 'double' ? 'Double' : 'Mother'} · Gematria {rec.gematria} · {rec.shape}</p>
               </div>
             </div>
             <div class="gate-mid">
@@ -344,7 +344,7 @@ function mgOpenedBy(name) {
               <p class="gate-verse">Prayer — “{r.act}”</p>
             </div>
             <div class="gate-facts-col">
-              <dl class="gate-facts">
+              <dl class="gate-facts fact-grid">
                 {compactFacts.map(([label, value]) => (
                   <div class="gate-fact"><dt>{label}</dt><dd set:html={value} /></div>
                 ))}
@@ -352,70 +352,22 @@ function mgOpenedBy(name) {
             </div>
           </article>
         );
-      }
-      return (
-        <article class="gate-entry" data-class={group} data-locked={rec.locked ? 'true' : 'false'} id={'gate-' + rec.name}>
-          <div class="gate-head">
-            <div class="gate-glyph">{rec.glyph}</div>
-            <div class="gate-shape"><span set:html={shapeSVG(rec.name, 36)} /></div>
-            <div class="gate-title">
-            <p class="gate-name">{DISPLAY[rec.name]} — {rec.pointed}</p>
-            <p class="gate-meta">{rec.translit} · {rec.group === 'simple' ? 'Elemental' : rec.group === 'double' ? 'Double' : 'Mother'} · Gematria {rec.gematria} · {rec.shape}</p>
-            </div>
-          </div>
-          <div class="gate-mid">
-            <div class="gate-section">
-              <p class="gate-label">Gates — {rec.gates.length}</p>
-              <div class="gate-chips">
-                {rec.gates.map((g) => {
-                  const grec = letterRecord(g);
-                  return rec.locked ? (
-                    <span class="gate-chip gate-chip-locked"><span class="gate-chip-heb">{grec.glyph}</span> {DISPLAY[g]}</span>
-                  ) : (
-                    <a class="gate-chip" href={base + 'heaven-gates/#gate-' + g}><span class="gate-chip-heb">{grec.glyph}</span> {DISPLAY[g]}</a>
-                  );
-                })}
-              </div>
-              {rec.locked && (
-                <p class="gate-locked-note">Locked — its own dimension. This letter's gates open nowhere else.</p>
-              )}
-              <div class="gate-through">
-                <p class="gate-label">Through the gates — {lines.length}</p>
-                <ol class="gate-through-list">
-                  {lines.map((html) => (
-                    <li set:html={html} />
-                  ))}
-                </ol>
-              </div>
-              <p class="gate-verse">Prayer — “{r.act}”</p>
-            </div>
-          </div>
-          <div class="gate-facts-col">
-            
-            <dl class="gate-facts">
-              {facts.map(([label, value]) => (
-                <div class="gate-fact"><dt>{label}</dt><dd set:html={value} /></div>
-              ))}
-            </dl>
-          </div>
-        </article>
-        );
-        })}
+      })}
       </section>
     ))}
-    <section class="gates-group" id="locked">
-      <h2>Locked — 3</h2>
-      <p class="locked-card">Three letters are locked — each its own dimension: <a href="#gate-Vav">Vav — <span class="heb">וָו</span></a>, <a href="#gate-Mem">Mem — <span class="heb">מֵם</span></a> and <a href="#gate-Nun">Nun — <span class="heb">נוּן</span></a>.</p>
+    <section class="gates-group" data-section="locked">
+      <div class="section-head" id="locked"><div class="section-rule"><span class="section-label">Own dimension</span><h2>Locked — 3</h2></div></div>
+      <p class="card locked-card">Three letters are locked — each its own dimension: <a href="#gate-Vav">Vav — <span class="heb">וָו</span></a>, <a href="#gate-Mem">Mem — <span class="heb">מֵם</span></a> and <a href="#gate-Nun">Nun — <span class="heb">נוּן</span></a>.</p>
     </section>
-    <section class="gates-group" id="mother-gates">
-      <h2>Mother Gates — 22</h2>
+    <section class="gates-group" data-section="mother-gates">
+      <div class="section-head" id="mother-gates"><div class="section-rule"><span class="section-label">All twenty-two</span><h2>Mother Gates — 22</h2></div></div>
       {ALPHABET.map((name) => {
         const rec = letterRecord(name);
         const gates = [...new Set(rec.gates)];
         const children = mgChildren(name);
         const openedBy = mgOpenedBy(name);
         return (
-          <article class="mg-entry" id={'mg-' + name}>
+          <article class="card mg-entry" id={'mg-' + name}>
             <p class="mg-head"><a href={base + 'heaven-gates/#gate-' + name}><span class="heb">{rec.glyph}</span> {DISPLAY[name]} — {rec.pointed}</a> — {rec.translit} · Gematria {rec.gematria}</p>
             <p class="mg-line"><span class="mg-label">{mgMotherLabel(name)}:</span> <span set:html={mgMothers(name)} /></p>
             <p class="gate-label">Gates — {gates.length}</p>
@@ -450,8 +402,8 @@ function mgOpenedBy(name) {
     function bindGateChips() {
       var chips = document.querySelectorAll('.chip-row .chip');
       var items = document.querySelectorAll('.gates-list article');
-      var headings = document.querySelectorAll('.gates-group h2');
-      var jumpRow = document.querySelector('.jump-row');
+      var headings = document.querySelectorAll('.gates-group .section-head');
+      var jumpRow = document.querySelector('.contents-strip');
       if (!chips.length) return;
       chips.forEach(function (chip) {
         if (chip.dataset.bound) return;
@@ -469,7 +421,7 @@ function mgOpenedBy(name) {
             it.hidden = !show;
           });
           // A filter other than 'all' leaves most sections empty, so
-          // the section headings and the jump row hide until 'all'
+          // the section heads and the contents strip hide until 'all'
           // is active again.
           var showSections = f === 'all';
           headings.forEach(function (h) { h.hidden = !showSections; });
@@ -483,137 +435,99 @@ function mgOpenedBy(name) {
 </BaseLayout>
 
 <style>
-  /* Heaven Gates — compact cards, common site system: paper-raised
-     cards, rule edge, radius-card, card padding and gaps
-     (as .letter-card). Colour in bold Hebrew, icons, labels. */
-  /* Intro runs the full container width, edges shared with the cards
-     (overrides the global centred .page-intro measure). */
-  .gates-intro { max-width: none; margin-inline: 0; line-height: 1.6; margin-bottom: 24px; }
-  .jump-row { margin: 0; gap: 12px; }
+  /* Heaven Gates — blueprint catalogue: contents strip, section
+     heads, every section the same open compact card (the approved
+     Doubles sample generalised). Two across desktop (span 6 each),
+     one on phone; fact grid 4 columns above 1600px viewport, 2
+     below and on phone, every column minmax(0,1fr) via .fact-grid.
+     Colour in bold Hebrew, icons, labels; plain card surface. */
+  .intro-col { margin-bottom: 0; }
+  .margin-note p { margin: 0; }
+  .contents-strip[hidden] { display: none !important; }
   .chip-row { margin: 16px 0 0; gap: 12px; }
-  .chip-row .chip { padding: 8px 14px; }
-  /* Section separation is the h2 margin-top alone — no list gap on
-     top of it. When a filter hides the headings, the list keeps a
-     plain gap below the chips instead. */
+  .chip-row .chip { padding: 8px 14px; min-height: 44px; }
+  /* Section separation is the section-head's own 72px break; the
+     head sits in the card grid, so its bottom margin is reduced by
+     the grid gap — head-to-first-card stays the blueprint 24px. */
   .gates-list { margin-top: 0; display: grid; gap: 0; }
-  .gates-list:has(> .gates-group > h2[hidden]) { margin-top: 24px; }
+  .gates-list:has(> .gates-group > .section-head[hidden]) { margin-top: 24px; }
   .gates-list [hidden] { display: none !important; }
-  /* Card text runs the full card width, never the centred measure. */
   .gates-list p { max-width: none; margin-inline: 0; }
   .gates-group { min-width: 0; display: grid; gap: var(--card-gap); align-content: start; }
-  .gates-group > h2 {
-    font-family: var(--font-heading); font-size: var(--t-2xl); font-weight: 600;
-    /* margin-top 72; heading-to-content 28 = padding-bottom 4 +
-       margin-bottom 0 + the 24px card-gap row below. */
-    margin: 72px 0 0; padding-bottom: 4px;
-    border-bottom: 2px solid var(--accent);
+  .gates-group > .section-head {
+    grid-column: 1 / -1;
+    margin-bottom: calc(var(--section-head-gap) - var(--card-gap));
   }
-  #sefirot { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-  #sefirot > h2 { grid-column: 1 / -1; }
+  /* Sefirot: small stated cards — 5 across where the pointed name
+     fits one line, 3 below that, 2 on phone. */
+  [data-section="sefirot"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (min-width: 1440px) {
+    [data-section="sefirot"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  }
   @media (min-width: 1024px) {
-    #mothers, #elementals, #mother-gates { grid-template-columns: 1fr 1fr; }
-    #mothers > h2, #elementals > h2, #mother-gates > h2 { grid-column: 1 / -1; }
+    [data-section="mothers"], [data-section="doubles"],
+    [data-section="elementals"], [data-section="mother-gates"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
-  /* Doubles sample, corrected: open compact cards, whole
-     information visible, no expand. Two across on desktop —
-     span 6 of the 12-column grid each — tight inside rhythm. */
-  @media (min-width: 1024px) {
-    #doubles { grid-template-columns: 1fr 1fr; }
-    #doubles > h2 { grid-column: 1 / -1; }
-  }
-  .gate-entry-compact { padding: 24px; }
-  .gate-entry-compact .gate-head { gap: 16px; }
-  .gate-entry-compact .gate-glyph { font-size: 2.25rem; }
-  .gate-entry-compact .gate-meta { margin-top: 4px; }
-  .gate-entry-compact .gate-mid,
-  .gate-entry-compact .gate-through,
-  .gate-entry-compact .gate-facts-col { margin-top: 16px; }
-  .gate-entry-compact .gate-locked-note,
-  .gate-entry-compact .gate-verse { margin-top: 16px; }
-  .gate-entry-compact .gate-chips { gap: 8px; }
-  .gate-entry-compact .gate-chip { padding: 6px 12px; min-height: 34px; }
-  .gate-entry-compact .gate-through-list li { padding: 8px 0; line-height: 1.5; }
-  .gate-entry-compact .gate-facts { gap: 16px; }
-  .gate-entry-compact .gate-fact { padding: 8px 0; }
-  .gate-entry-compact .gate-fact dd { margin-top: 4px; }
-  .gate-entry, .gate-sefirah, .mg-entry, .locked-card { min-width: 0;
-    background: var(--paper-raised); border: 1px solid var(--rule);
-    border-radius: var(--radius-card); padding: var(--card-pad); margin: 0;
+  /* The one compact card measure for the whole page: padding 24
+     desktop, 20 phone; blocks 16 apart. */
+  .gate-entry, .gate-sefirah, .mg-entry, .locked-card {
+    min-width: 0; padding: 24px; margin: 0;
     transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), border-color 300ms var(--ease-out);
   }
   .gate-entry:hover, .mg-entry:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.20); }
-  /* Inside-card rhythm: blocks 24px apart (16 phone, below);
-     labels sit 8px above what they name. */
-  .gate-head { display: flex; align-items: center; gap: 20px; }
-  .gate-glyph { font-family: var(--font-hebrew); font-weight: 700; font-size: 3rem; line-height: 1.1; color: var(--hebrew-color); }
+  /* Gate anchors land below header + sticky contents strip. */
+  .gate-entry, .mg-entry { scroll-margin-top: 118px; }
+  .gate-head { display: flex; align-items: center; gap: 16px; }
+  .gate-glyph { font-family: var(--font-hebrew); font-weight: 700; font-size: 2.25rem; line-height: 1.1; color: var(--hebrew-color); }
   .gate-shape { color: var(--icon-color); flex: none; }
   .gate-title { min-width: 0; }
-  .gate-name { font-size: var(--t-lg); line-height: 1.3; margin: 0; }
-  .gate-meta { font-size: var(--t-sm); color: var(--ink-dim); margin: 8px 0 0; }
-  .gate-mid { margin-top: 24px; }
-  /* The hairline sits at the top of the facts block; the first fact
-     row's own 12px padding gives the space below it. */
-  .gate-facts-col { margin-top: 24px; padding-top: 0; border-top: 1px solid var(--rule); }
-  .gate-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 0; }
-  .gate-fact { padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .gate-name { font-size: var(--t-lg); line-height: 1.3; margin: 0; overflow-wrap: break-word; }
+  .gate-meta { font-size: var(--t-sm); color: var(--ink-dim); margin: 4px 0 0; }
+  .gate-mid, .gate-through, .gate-facts-col { margin-top: 16px; }
+  .gate-facts-col { padding-top: 0; border-top: 1px solid var(--rule); }
+  .gate-facts { margin: 0; }
+  .gate-fact { min-width: 0; padding: 8px 0; border-bottom: 1px solid var(--rule); }
   .gate-fact dt { font-family: var(--font-sans); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); }
-  .gate-fact dd { margin: 6px 0 0; font-size: var(--t-sm); line-height: 1.45; overflow-wrap: anywhere; }
+  .gate-fact dd { margin: 4px 0 0; font-size: var(--t-sm); line-height: 1.45; overflow-wrap: anywhere; }
+  /* Mother pills keep the one pill measure, 8x14, even where the
+     data supplies the small variant. */
+  .gate-fact :global(.mother-pill) { padding: 8px 14px; min-height: 34px; }
   .gate-sefirah { text-align: center; }
-  .gate-sefirah-hebrew { font-family: var(--font-hebrew); font-weight: 700; font-size: var(--t-2xl); line-height: 1.35; color: var(--hebrew-color); }
-  .gate-sefirah-name { font-size: var(--t-sm); color: var(--ink-dim); margin: 20px 0 0; }
+  .gate-sefirah-hebrew { font-family: var(--font-hebrew); font-weight: 700; font-size: var(--t-2xl); line-height: 1.35; color: var(--hebrew-color); overflow-wrap: anywhere; }
+  .gate-sefirah-name { font-size: var(--t-sm); color: var(--ink-dim); margin: 16px 0 0; }
   .gate-label { font-family: var(--font-sans); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); margin: 0 0 8px; }
   [data-theme="night"] .gate-label, [data-theme="night"] .mg-label { color: var(--accent); }
-  .gate-chips { display: flex; flex-wrap: wrap; gap: 12px; }
-  .gate-chip {
-    display: inline-flex; align-items: center; gap: 0.45rem;
-    padding: 8px 14px; min-height: 38px;
-    border: 1px solid var(--rule); border-radius: 999px;
-    color: var(--ink); text-decoration: none; font-size: var(--t-sm);
-    transition: border-color 200ms var(--ease-out), transform 150ms var(--ease-out);
-  }
-  a.gate-chip:hover { border-color: var(--accent); transform: translateY(-1px); }
-  .gate-chip-locked { border-style: dashed; color: var(--ink-dim); }
-  .gate-chip-heb { font-family: var(--font-hebrew); font-weight: 700; font-size: 1.2em; line-height: 1; color: var(--hebrew-color); }
-  .gate-locked-note { font-size: var(--t-sm); color: var(--ink-dim); margin: 24px 0 0; }
-  .gate-through { margin-top: 24px; }
-  /* Through-the-gates lines are proper rows: 12px pad-y, hairline
-     above the first and below every row, no extra list margin. */
+  /* Gate chips: the global .gate-chip measure, 6x12, glyph beside name. */
+  .gate-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gate-locked-note { font-size: var(--t-sm); color: var(--ink-dim); margin: 16px 0 0; }
   .gate-through-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; border-top: 1px solid var(--rule); }
-  .gate-through-list li { font-size: var(--t-sm); line-height: 1.55; padding: 12px 0; border-bottom: 1px solid var(--rule); }
-  .gate-verse { margin: 24px 0 0; font-style: italic; font-size: var(--t-sm); line-height: 1.55; }
+  .gate-through-list li { font-size: var(--t-sm); line-height: 1.5; padding: 8px 0; border-bottom: 1px solid var(--rule); overflow-wrap: break-word; }
+  .gate-verse { margin: 16px 0 0; font-style: italic; font-size: var(--t-sm); line-height: 1.55; }
   .locked-card { line-height: 1.6; max-width: none; }
-  .mg-head { font-size: var(--t-lg); line-height: 1.35; margin: 0 0 24px; }
-  .mg-head a { color: var(--ink); text-decoration: none; }
+  .mg-entry > * + * { margin-top: 16px; }
+  .mg-head { font-size: var(--t-lg); line-height: 1.35; margin: 0; overflow-wrap: break-word; }
+  .mg-head a { color: var(--ink); text-decoration: none; background-image: none; }
   .mg-head .heb { font-weight: 700; color: var(--hebrew-color); }
-  .mg-line { font-size: var(--t-sm); line-height: 1.55; margin: 0 0 24px; }
+  .mg-line { font-size: var(--t-sm); line-height: 1.55; margin: 0; overflow-wrap: break-word; }
   .mg-label { font-family: var(--font-sans); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); }
-  .mg-gates { margin: 0 0 24px; padding-left: 1.1rem; display: grid; gap: 0; }
-  .mg-gates li { font-size: var(--t-sm); line-height: 1.55; margin: 0 0 8px; }
+  .mg-gates { margin: 0; padding-left: 1.1rem; display: grid; gap: 0; }
+  .mg-gates li { font-size: var(--t-sm); line-height: 1.55; margin: 0 0 8px; overflow-wrap: break-word; }
   .mg-gates li:last-child { margin-bottom: 0; }
-  .mg-entry > :last-child { margin-bottom: 0; }
   .note { margin-top: 72px; font-size: var(--t-sm); line-height: 1.65; color: var(--ink-dim); }
   .note p { max-width: none; margin: 0 0 8px; margin-inline: 0; }
   .note p:last-child { margin-bottom: 0; }
-  /* Below the desktop breakpoint the card-gap token is 16, so the h2
-     takes 8px more margin-bottom: heading-to-content stays 28. */
-  @media (max-width: 1023px) {
-    .gates-group > h2 { margin-bottom: 8px; }
-  }
   @media (max-width: 640px) {
-    .gates-intro { margin-bottom: 16px; }
-    .gates-list:has(> .gates-group > h2[hidden]) { margin-top: 16px; }
-    .gates-group > h2 { margin-top: 48px; }
-    .gate-head { gap: 16px; }
-    .gate-mid, .gate-through, .gate-facts-col { margin-top: 16px; }
-    .gate-locked-note, .gate-verse { margin-top: 16px; }
-    .gate-sefirah-name { margin-top: 16px; }
-    .mg-head, .mg-line, .mg-gates { margin-bottom: 16px; }
-    .mg-entry > :last-child { margin-bottom: 0; }
+    /* Phone: 16px container margins (global), card padding 20,
+       gap 20, thumb targets 44, strip scrolls sideways. The strip
+       grows with its 44px links, so anchors take more margin. */
+    .section-head, .gate-entry, .mg-entry { scroll-margin-top: 140px; }
+    .gates-list:has(> .gates-group > .section-head[hidden]) { margin-top: 16px; }
+    [data-section="sefirot"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gate-entry, .gate-sefirah, .mg-entry, .locked-card { padding: 20px; }
+    .gate-glyph { font-size: 2rem; }
+    .gate-chips :global(.gate-chip) { padding: 8px 14px; min-height: 44px; }
     .note { margin-top: 48px; }
-    .gate-facts { grid-template-columns: 1fr 1fr; }
-    #sefirot { grid-template-columns: 1fr 1fr; }
-    .gate-glyph { font-size: 2.5rem; }
-    .gate-entry-compact { padding: 20px; }
-    .gate-entry-compact .gate-glyph { font-size: 2rem; }
   }
 </style>

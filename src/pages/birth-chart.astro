@@ -84,6 +84,7 @@ const MOTHER_DATA = {
         --t-display: 2.75rem; --t-label: 0.72rem;
         --leading-display: 1.1; --leading-prose: 1.65;
         --section-gap: 72px; --section-head-gap: 24px; --rail-top: 88px;
+        --card-pad: 32px; --card-gap: 32px; --card-inner-gap: 24px;
         /* Motion — one clean ease-out everywhere. */
         --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
         --bg: #f7f5f0;
@@ -304,7 +305,7 @@ const MOTHER_DATA = {
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: var(--radius-card);
-        padding: 32px;
+        padding: var(--card-pad); min-width: 0;
         transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background-color 300ms var(--ease-out), border-color 300ms var(--ease-out);
       }
       .card:hover {
@@ -328,45 +329,45 @@ const MOTHER_DATA = {
       .cards > :nth-child(7) { animation-delay: 360ms; }
 
       /* Birth form */
-      .form-card { margin: 0 0 var(--space-4); }
-      .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+      .form-card { margin: 0; min-width: 0; }
+      .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
       .field { display: flex; flex-direction: column; gap: var(--space-2); }
       .field label { font-family: "Oswald", sans-serif; font-size: var(--text-sm); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
       .field input, .field select {
         font-family: "Baskervville", "IM Fell French Canon", Georgia, serif;
         font-size: 1rem; color: var(--ink); background: var(--surface);
         border: 1px solid var(--line); border-radius: var(--radius-sm);
-        padding: 0.6rem 0.8rem; width: 100%;
+        padding: 0.6rem 0.8rem; width: 100%; min-width: 0; min-height: 44px;
       }
       .field input:focus-visible, .field select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       .btn {
         font-family: "Teko", "Oswald", sans-serif; font-size: var(--text-lg); font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
         background: var(--accent); color: #fff; border: none; border-radius: var(--radius-sm);
-        padding: 0.6rem 1.6rem; cursor: pointer; margin-top: var(--space-4);
+        padding: 0.6rem 1.6rem; cursor: pointer; margin-top: var(--space-4); min-height: 44px;
         transition: background-color 200ms var(--ease-out), filter 200ms var(--ease-out);
       }
       .btn:hover { filter: brightness(1.15); }
       [data-theme="night"] .btn { color: #18181F; }
-      @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; gap: 16px; } }
+      @media (max-width: 640px) { .form-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
 
       /* Birth moment snapshot */
-      .snapshot { margin: 0 0 var(--space-4); }
+      .snapshot { margin: var(--card-gap) 0 0; }
       .snapshot .chain { font-family: "Teko", "Oswald", sans-serif; font-size: var(--text-lg); font-weight: 600; letter-spacing: .02em; margin: 0 0 20px; }
       .snapshot p { margin-bottom: var(--space-3); }
       .snapshot p:last-child { margin-bottom: 0; }
 
       /* Three mothers */
-      .mothers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin: 0 0 var(--space-4); }
-      @media (max-width: 640px) { .mothers { grid-template-columns: 1fr; gap: 20px; } }
+      .mothers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--card-gap); margin: 0 0 var(--space-4); }
+      @media (max-width: 640px) { .mothers { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
 
       /* Filters */
-      .filters { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 var(--space-4); align-items: center; }
+      .filters { display: flex; flex-wrap: wrap; gap: 12px; margin: var(--space-4) 0; align-items: center; }
       .filters span { font-family: "Oswald", sans-serif; font-size: var(--text-sm); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); margin-right: var(--space-1); }
       .chip {
         font-family: "Oswald", sans-serif; font-size: var(--text-sm); letter-spacing: .03em;
         padding: 8px 14px; border-radius: 999px; cursor: pointer;
         border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-        min-height: 2.5rem;
+        min-height: 44px;
         transition: transform 150ms var(--ease-out), border-color 200ms var(--ease-out), background-color 200ms var(--ease-out);
       }
       .chip:hover { border-color: var(--ink); transform: translateY(-1px); }
@@ -375,12 +376,11 @@ const MOTHER_DATA = {
       [data-theme="night"] .chip[aria-pressed="true"] { color: #18181F; }
 
       /* Planet card grid */
-      .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; align-items: stretch; margin-bottom: var(--space-4); }
-      @media (min-width: 1024px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+      .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--card-gap); align-items: stretch; margin-bottom: var(--space-4); }
       .planet-card.hidden { display: none; }
       .empty-card { color: var(--ink-soft); }
       .planet-card {
-        display: flex; flex-direction: column; gap: 24px;
+        display: flex; flex-direction: column; gap: var(--card-inner-gap); min-width: 0;
         border-top: 4px solid var(--elem-color, var(--line));
       }
       .planet-card.mother-alef { --elem-color: #15803D; }
@@ -395,7 +395,7 @@ const MOTHER_DATA = {
       .planet-card--h { flex-direction: row; align-items: flex-start; }
       .planet-rail { flex: none; width: 140px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
       .planet-rail .heb-big { font-size: 2rem; }
-      .planet-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+      .planet-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--card-inner-gap); }
       .meta-line { color: var(--ink-soft); font-size: 1rem; margin: 0; max-width: none; }
       .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
       .planet-name { font-family: "Teko", "Oswald", sans-serif; font-size: var(--text-lg); font-weight: 600; letter-spacing: .02em; }
@@ -420,10 +420,10 @@ const MOTHER_DATA = {
       .sign-name { font-size: var(--text-lg); font-weight: 600; }
       .sign-dates { color: var(--ink-soft); font-size: var(--text-sm); }
       .cusp-note { color: var(--ink-soft); font-size: var(--text-sm); font-style: italic; }
-      .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-      .fact { display: flex; flex-direction: column; gap: 8px; }
+      .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+      .fact { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
       .fact-label { font-family: "Oswald", sans-serif; font-size: 0.72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
-      .fact-value { font-size: 1rem; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .fact-value { font-size: 1rem; line-height: 1.45; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
       .reading { border-top: 1px solid var(--line); padding-top: 20px; color: var(--ink-soft); font-style: italic; font-size: 1rem; }
       .empty-card { color: var(--ink-soft); font-style: italic; border-top-color: var(--line); }
 
@@ -470,17 +470,47 @@ const MOTHER_DATA = {
       .chip[data-filter] .heb { color: inherit; }
 
       .note { color: var(--ink-soft); font-size: var(--text-sm); }
-      .src { border-top: 1px solid var(--line); margin-top: 72px; padding-top: 24px; color: var(--ink-soft); font-size: var(--text-sm); }
+      .src { border-top: 1px solid var(--line); margin-top: var(--section-gap); padding-top: 24px; scroll-margin-top: 118px; color: var(--ink-soft); font-size: var(--text-sm); }
       .src p { margin-bottom: var(--space-2); }
+
+
+      /* Blueprint rebuild (Dec 16, approved whole) — Diagram F on the
+         standalone duplicate: grid spans, section heads, sticky
+         contents strip. Same values as global.css / Horoscope. */
+      .grid12 { display: grid; grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr)); gap: var(--grid-gutter); }
+      .grid12 > * { min-width: 0; }
+      .intro-col { grid-column: span var(--intro-span); }
+      .prose-col { grid-column: span var(--prose-span); line-height: var(--leading-prose); }
+      .form-col { grid-column: span var(--prose-span); }
+      .margin-note { grid-column: 9 / span var(--note-span); font-size: var(--text-sm); color: var(--ink-soft); line-height: 1.55; border-top: 1px solid var(--line); padding-top: var(--space-3); align-self: start; }
+      .margin-note .note-label { display: block; font-family: "Oswald", sans-serif; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); margin-bottom: var(--space-2); }
+      .margin-note p { margin: 0; }
+      .section-head { margin-top: var(--section-gap); margin-bottom: var(--section-head-gap); scroll-margin-top: 118px; }
+      .section-head .section-rule { border-top: 1px solid var(--line); padding-top: var(--space-3); }
+      .section-head h2 { margin: var(--space-2) 0 0; }
+      .section-label { font-family: "Oswald", sans-serif; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+      .contents-strip { position: sticky; top: 68px; /* header is 68px: 43px toggle row + 24px padding + 1px rule */ z-index: 9; display: flex; gap: var(--space-4); overflow-x: auto; white-space: nowrap; padding: 10px 2px; margin: var(--space-4) 0 0; background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-family: "Oswald", sans-serif; font-size: var(--text-sm); letter-spacing: 0.06em; text-transform: uppercase; scrollbar-width: none; }
+      .contents-strip::-webkit-scrollbar { display: none; }
+      .contents-strip a { color: var(--ink-soft); text-decoration: none; background-image: none; }
+      .contents-strip a:hover { color: var(--accent); }
+      @media (max-width: 1023px) {
+        :root { --section-gap: 48px; --grid-gutter: 16px; }
+        .contents-strip { top: 65px; }
+        .grid12 > * { grid-column: 1 / -1; }
+        .cards { grid-template-columns: minmax(0, 1fr); }
+      }
 
       /* Mobile: single column, tighter card padding, same scale */
       @media (max-width: 640px) {
         html { font-size: 1.15rem; }
+        :root { --card-pad: 20px; --card-gap: 20px; --card-inner-gap: 16px; }
         .wrap { padding: var(--space-5) 0 var(--space-6); }
-        .cards { grid-template-columns: 1fr; gap: 20px; }
+        .cards { grid-template-columns: minmax(0, 1fr); gap: 20px; }
         .card { padding: 20px; }
         h2 { margin-top: 48px; }
-        .facts { grid-template-columns: 1fr; gap: 16px; }
+        .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+        .contents-strip { top: 62px; }
+        .contents-strip a, .chip, .btn { min-height: 44px; display: inline-flex; align-items: center; }
         .planet-card { gap: 16px; }
         .reading { padding-top: 16px; }
         .planet-body { gap: 16px; }
@@ -513,14 +543,22 @@ const MOTHER_DATA = {
     <main class="wrap">
 
       <h1>Birth chart</h1>
-      <p class="lede">The seven planets as they stood at the moment of birth — each one in its sign, with its letters, its body part, its sense, and its temperament. A snapshot of one moment, read in the order of the week, Sunday first.</p>
+      <div class="grid12">
+        <div class="intro-col">
+          <p class="lede">The seven planets as they stood at the moment of birth — each one in its sign, with its letters, its body part, its sense, and its temperament. A snapshot of one moment, read in the order of the week, Sunday first.</p>
+          <p>Every planet stacks in layers — its double, its sign's letter, its body part, its sense and its mother; the full stack is set out on the <a href="../practice/">Practice</a> page.</p>
+        </div>
+      </div>
+      <nav class="contents-strip" aria-label="Contents">
+        <a href="#birth-moment">Your birth moment</a>
+        <a href="#chart-section">The chart</a>
+        <a href="#mothers">The three mothers</a>
+        <a href="#sources">Sources</a>
+      </nav>
 
-      <p>Every planet stacks in layers — its double, its sign's letter, its body part, its sense and its mother; the full stack is set out on the <a href="../practice/">Practice</a> page.</p>
-
-      <h2>Your birth moment</h2>
-      <p>Enter the date, the time, and the place of birth. The timezone turns the local time into the one moment the planets are worked out from — the signs depend on the date and the time, not the place. The place is shown on the chart as it was given. Nothing you enter leaves this page; the chart is worked out in your browser.</p>
-
-      <form class="form-card card" id="birth-form">
+      <div class="section-head" id="birth-moment"><div class="section-rule"><span class="section-label">The moment</span><h2>Your birth moment</h2></div></div>
+      <div class="grid12">
+      <form class="form-card card form-col" id="birth-form">
         <div class="form-grid">
           <div class="field">
             <label for="birth-date">Birth date</label>
@@ -543,14 +581,19 @@ const MOTHER_DATA = {
         <button class="btn" type="submit">Calculate the chart</button>
         <p class="note" id="form-error" role="alert" hidden>Please enter a birth date.</p>
       </form>
+      <aside class="margin-note">
+        <span class="note-label">Note</span>
+        <p>Enter the date, the time, and the place of birth. The timezone turns the local time into the one moment the planets are worked out from — the signs depend on the date and the time, not the place. The place is shown on the chart as it was given. Nothing you enter leaves this page; the chart is worked out in your browser.</p>
+      </aside>
+      </div>
 
       <div class="snapshot card" id="snapshot" aria-label="The birth moment" hidden>
         <p class="chain" id="snap-chain">—</p>
         <p id="snap-note">—</p>
       </div>
 
-      <h2>The chart — in the order of the week</h2>
-      <p>The seven planets, in the order of the week — Sunday first. Each card shows the planet's double and its day to meditate, its sign as it stood at the birth moment, and the sign's letter with its body part, its sense, and its mother. The chips filter by mother; they are a filter, not the order.</p>
+      <div class="section-head" id="chart-section"><div class="section-rule"><span class="section-label">The planets</span><h2>The chart — in the order of the week</h2></div></div>
+      <div class="grid12"><p class="prose-col">The seven planets, in the order of the week — Sunday first. Each card shows the planet's double and its day to meditate, its sign as it stood at the birth moment, and the sign's letter with its body part, its sense, and its mother. The chips filter by mother; they are a filter, not the order.</p></div>
       <div class="filters" role="group" aria-label="Filter the chart by mother">
         <span>Mother</span>
         <button class="chip" data-filter="all" aria-pressed="true">All</button>
@@ -564,12 +607,16 @@ const MOTHER_DATA = {
         <p class="note">Enter a birth date, time, and place above, then calculate — the seven planets will appear here, in the order of the week, Sunday first.</p>
       </div>
 
-      <h2>The three mothers</h2>
-      <p>Above the doubles and the simples stand the three mothers of chapter 3 — Alef, Mem, and Shin. Each mother is a temperament: Alef is air, Mem is water, Shin is fire, and in chapter 3 the earth was created from water. Which mother holds which letter is the author's own definition, set out on the <a href="../mothers/">Three Mothers</a> page.</p>
+      <div class="section-head" id="mothers"><div class="section-rule"><span class="section-label">Temperament</span><h2>The three mothers</h2></div></div>
+      <div class="grid12">
+        <p class="prose-col">Above the doubles and the simples stand the three mothers of chapter 3 — Alef, Mem, and Shin. Each mother is a temperament: Alef is air, Mem is water, Shin is fire, and in chapter 3 the earth was created from water. Which mother holds which letter is the author's own definition, set out on the <a href="../mothers/">Three Mothers</a> page.</p>
+        <aside class="margin-note">
+          <span class="note-label">Note</span>
+          <p>The body parts are named here in plain words. In the language of the text itself: the first stomach, under Ayin and Capricorn, is the rumen; the stomach, under Tzaddi and Aquarius, is the abomasum, the true stomach; the gizzard, under Qoph and Pisces, is the craw, the grinding chamber; and the bile, under Samekh and Sagittarius, is the gall.</p>
+        </aside>
+      </div>
 
-      <p class="note" style="margin-top:1rem;">The body parts are named here in plain words. In the language of the text itself: the first stomach, under Ayin and Capricorn, is the rumen; the stomach, under Tzaddi and Aquarius, is the abomasum, the true stomach; the gizzard, under Qoph and Pisces, is the craw, the grinding chamber; and the bile, under Samekh and Sagittarius, is the gall.</p>
-
-      <div class="src">
+      <div class="src" id="sources">
         <p><strong>Sources.</strong> Sefer Yetzirah via <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a>. The mothers of the letters are the author's own definitions.</p>
         <p>Positions are worked out live in the browser from the birth date, time, and timezone you enter. The Sun and the Moon follow the site's own reckoning; the five wandering planets — Mercury, Venus, Mars, Jupiter, Saturn — are placed by a low-precision planetary calculation, good to a few minutes of arc. That is enough to place the sign, except within about a degree of a cusp, where either side is possible.</p>
       </div>

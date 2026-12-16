@@ -997,16 +997,141 @@ function mobileTreeSvg() {
 
 <BaseLayout title="Tree of Life">
   <div class="tree-page">
-    <div class="page-head">
-      <h1>The Tree of Life</h1>
+    <div class="page-head grid12">
+      <h1 class="span-12">The Tree of Life</h1>
 
-      <p class="page-intro">The map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. Da’at is drawn dashed: it is not counted among the ten.</p>
-
-      <p>On a wide screen every letter carries its record on its own card, on the diagram itself; on a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a view below to bring its letters and sefirot into focus.</p>
-
-      <p><a href={`${BASE}tree-of-life/chains/`}>The Chains of the Letters</a> · <a href={`${BASE}hebrew-alphabet/`}>The Hebrew Alphabet</a></p>
+      <p class="page-intro intro-col">The map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. Da’at is drawn dashed: it is not counted among the ten.</p>
     </div>
 
+    <nav class="contents-strip" aria-label="Contents">
+      <a href="#diagram">The diagram</a><a href="#body-of-the-sefirot">The Body of the Sefirot</a>
+    </nav>
+
+    <div class="tree-print-head" id="tree-print-head" hidden>
+      <p class="tree-print-site">Kabbalistic Meditations</p>
+      <h2 class="tree-print-title">The Tree of Life</h2>
+      <p class="tree-print-subtitle" id="tree-print-subtitle">All</p>
+    </div>
+
+    <div class="tree-layout grid12" id="diagram">
+      <figure class="tree-frame span-9">
+        <div class="tree-diagram">
+        <svg class="tree-svg tree-svg-desktop" viewBox="0 0 2700 5790" role="img" aria-label="The Tree of Life: ten sefirot joined by twenty-two paths, one for each Hebrew letter">
+          {/* Soft radial shading for the sefirot — a highlight at the
+              top, deeper at the edge — so the circles read as orbs,
+              not flat discs. Colours come from the theme tokens. */}
+          <defs>
+            <radialGradient id="sefirahGrad" cx="38%" cy="30%" r="80%">
+              <stop offset="0%" class="grad-stop-hi" />
+              <stop offset="55%" class="grad-stop-mid" />
+              <stop offset="100%" class="grad-stop-edge" />
+            </radialGradient>
+            <marker id="routeArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="tree-route-arrowhead" /></marker>
+          </defs>
+          {/* The ground is the page itself — no parchment box. */}
+          <rect x="0" y="0" width="2700" height="5790" class="tree-ground" />
+          {/* The 22 paths, each with its letter's card. The lines run
+              centre to centre; the circles and cards drawn after them
+              cover the ends, so each line reads as joining the two
+              things it joins. */}
+          {PATHS.map((p) => {
+            const a = NODES[p.from];
+            const b = NODES[p.to];
+            const c = CARD_BY_LETTER[p.letter];
+            return (
+              <g>
+                <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class={'tree-line tree-line-' + p.dir} data-dir={p.dir} data-letter={p.letter} />
+                <g class="tree-card" data-dir={p.dir} data-letter={p.letter}>
+                  <rect x={c.x} y={c.y} width={RECT_W} height={RECT_H} rx="15" class="tree-card-box" />
+                  <text x={c.x + 33} y={c.y + 99} class="tree-card-glyph">{c.glyph}</text>
+                  <text x={c.x + 105} y={c.y + 75} class="tree-card-name">{c.display}</text>
+                  <text x={c.x + 105} y={c.y + 111} class="tree-card-pointed">{c.pointed}</text>
+                  <circle cx={c.x + 423} cy={c.y + 78} r="34.5" class="tree-card-seal" />
+                  <text x={c.x + 423} y={c.y + 88} class="tree-card-seal-num" text-anchor="middle">{c.gematria}</text>
+                  <line x1={c.x + 24} y1={c.y + 138} x2={c.x + 456} y2={c.y + 138} class="tree-card-rule" />
+                  {c.lines.map((ln) =>
+                    ln.verse ? (
+                      <text x={c.x + 24} y={c.y + ln.y} class="tree-card-verse">“{ln.verse}”</text>
+                    ) : ln.label ? (
+                      <text x={c.x + 24} y={c.y + ln.y} class="tree-card-fact">
+                        <tspan class="tree-card-label" x={c.x + 156} text-anchor="end">{ln.label}</tspan>
+                        <tspan x={c.x + 171}>{ln.value}</tspan>
+                      </text>
+                    ) : (
+                      <text x={c.x + 171} y={c.y + ln.y} class="tree-card-fact">{ln.value}</text>
+                    ),
+                  )}
+                </g>
+                {/* The simple diagram's letter: the glyph itself on
+                    its path, at the card's centre — shown on narrow
+                    screens, where the cards give way to the plain
+                    Tree. The glyph sits on its own line with a paper
+                    halo, so it reads over the colour; the lines
+                    through other letters' glyphs (the middle pillar
+                    through Shin, Alef and Mem) read the same way. */}
+                <text x={c.cx} y={c.cy} class="tree-letter" data-dir={p.dir} data-letter={p.letter} text-anchor="middle" dominant-baseline="central">{c.glyph}</text>
+                {/* Gate order badge: the letter's place in the
+                    selected name/spelling (1st, 2nd, 3rd...),
+                    shown only while a gates view picks it. */}
+                <g class="tree-order-badge" data-letter={p.letter}>
+                  <rect x={c.x + 256} y={c.y + 22} width="104" height="104" rx="52" data-cx={c.x + 308} class="tree-order-badge-box" />
+                  <text x={c.x + 308} y={c.y + 74} class="tree-order-badge-num" text-anchor="middle" dominant-baseline="central"></text>
+                </g>
+              </g>
+            );
+          })}
+          {/* Adam's routes, drawn as routes: dashed arrowed traffic
+              lines over the connecting paths, under the sefirot.
+              Hidden until Adam is picked in Gates of the Prophets;
+              the same lines show in print view. */}
+          {ROUTE_SEGMENTS_DESKTOP.map((seg) => (
+            <line x1={seg.x1} y1={seg.y1} x2={seg.x2} y2={seg.y2} class="tree-route-overlay" data-route-entry={seg.entry} data-route-letter={seg.letter} marker-end="url(#routeArrow)" />
+          ))}
+          {/* Da'at — dashed, drawn after the paths so they pass behind it.
+              It ends no path, so it belongs to no direction and dims
+              under any focus. */}
+          <g class="tree-sefirah" data-dirs="" data-name="Daat">
+            <circle cx={NODES.Daat.x} cy={NODES.Daat.y} r={DAAT_RADIUS} class="tree-circle tree-circle-daat" />
+            <circle cx={NODES.Daat.x} cy={NODES.Daat.y} r={DAAT_RADIUS - 15} class="tree-circle-ring" />
+            <text x={NODES.Daat.x} y={NODES.Daat.y - 27} class="tree-sefirah-name" text-anchor="middle">Da’at</text>
+            <text x={NODES.Daat.x} y={NODES.Daat.y + 48} class="tree-sefirah-heb" text-anchor="middle">דַּעַת</text>
+          </g>
+          {/* The ten sefirot. */}
+          {SEFIROT.map((s) => {
+            const n = NODES[s.name];
+            return (
+              <g class="tree-sefirah" data-dirs={sefirahDirs(s.name).join(' ')} data-name={s.name}>
+                <circle cx={n.x} cy={n.y} r={RADIUS} class="tree-circle" />
+                {s.colour && <circle cx={n.x} cy={n.y} r={RADIUS - 2.625} class={'tree-tint tree-tint-' + s.colour} />}
+                <circle cx={n.x} cy={n.y} r={RADIUS - 18} class="tree-circle-ring" />
+                <text x={n.x} y={n.y - 57} class="tree-sefirah-name" text-anchor="middle">{s.name}</text>
+                <text x={n.x} y={n.y + 15} class="tree-sefirah-heb" text-anchor="middle">{s.pointed}</text>
+                <text x={n.x} y={n.y + 57} class="tree-sefirah-body" text-anchor="middle">{BODY_PART[s.name]}</text>
+                {s.divine ? (
+                  <text x={n.x} y={n.y + 102} class="tree-sefirah-divine" text-anchor="middle">{s.divine.name}</text>
+                ) : null}
+                {s.divine ? (
+                  <text x={n.x} y={n.y + 130} class="tree-sefirah-divine-heb" text-anchor="middle">{s.divine.pointed}</text>
+                ) : null}
+              </g>
+            );
+          })}
+        </svg>
+        {/* The mobile diagram — the plain Tree laid out for a phone,
+            shown only at narrow widths by the media query below. */}
+        <div class="tree-svg-mobile-wrap" set:html={mobileTreeSvg()}></div>
+        </div>
+        <figcaption class="tree-caption">
+        <div class="tree-pillars" aria-label="The three pillars">
+          <span><strong>Severity</strong> — the left pillar</span>
+          <span><strong>Mildness</strong> — the middle pillar</span>
+          <span><strong>Mercy</strong> — the right pillar</span>
+        </div>
+        <p class="tree-legend">The paths are coloured as drawn: green the diagonals, red the horizontals, blue the verticals.</p>
+        </figcaption>
+      </figure>
+
+      <aside class="tree-rail span-3" aria-label="Views and controls">
     <div class="tree-focus" role="group" aria-label="Focus a view">
       <span class="tree-focus-label">View</span>
       <button type="button" class="tree-focus-btn" data-focus="all" aria-pressed="true">All</button>
@@ -1027,12 +1152,6 @@ function mobileTreeSvg() {
       <button type="button" class="tree-print-toggle" id="tree-print-toggle" aria-pressed="false">Print view</button>
       <button type="button" class="tree-print-btn" id="tree-print-btn" hidden>Print / Save PDF</button>
     </div>
-    <div class="tree-print-head" id="tree-print-head" hidden>
-      <p class="tree-print-site">Kabbalistic Meditations</p>
-      <h2 class="tree-print-title">The Tree of Life</h2>
-      <p class="tree-print-subtitle" id="tree-print-subtitle">All</p>
-    </div>
-
     {/* Today Extended — the week selector, Sunday to Shabbat,
         shown only when the Today view is chosen. Today itself is
         pre-selected; each day carries its planet, its double and
@@ -1156,121 +1275,15 @@ function mobileTreeSvg() {
       <p class="tree-today-note tree-birth-note" id="tree-birth-note" set:html={BIRTH_NOTE}></p>
     </div>
 
-    <div class="tree-layout">
-      <div class="tree-diagram">
-        <svg class="tree-svg tree-svg-desktop" viewBox="0 0 2700 5790" role="img" aria-label="The Tree of Life: ten sefirot joined by twenty-two paths, one for each Hebrew letter">
-          {/* Soft radial shading for the sefirot — a highlight at the
-              top, deeper at the edge — so the circles read as orbs,
-              not flat discs. Colours come from the theme tokens. */}
-          <defs>
-            <radialGradient id="sefirahGrad" cx="38%" cy="30%" r="80%">
-              <stop offset="0%" class="grad-stop-hi" />
-              <stop offset="55%" class="grad-stop-mid" />
-              <stop offset="100%" class="grad-stop-edge" />
-            </radialGradient>
-            <marker id="routeArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="tree-route-arrowhead" /></marker>
-          </defs>
-          {/* The ground is the page itself — no parchment box. */}
-          <rect x="0" y="0" width="2700" height="5790" class="tree-ground" />
-          {/* The 22 paths, each with its letter's card. The lines run
-              centre to centre; the circles and cards drawn after them
-              cover the ends, so each line reads as joining the two
-              things it joins. */}
-          {PATHS.map((p) => {
-            const a = NODES[p.from];
-            const b = NODES[p.to];
-            const c = CARD_BY_LETTER[p.letter];
-            return (
-              <g>
-                <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class={'tree-line tree-line-' + p.dir} data-dir={p.dir} data-letter={p.letter} />
-                <g class="tree-card" data-dir={p.dir} data-letter={p.letter}>
-                  <rect x={c.x} y={c.y} width={RECT_W} height={RECT_H} rx="15" class="tree-card-box" />
-                  <text x={c.x + 33} y={c.y + 99} class="tree-card-glyph">{c.glyph}</text>
-                  <text x={c.x + 105} y={c.y + 75} class="tree-card-name">{c.display}</text>
-                  <text x={c.x + 105} y={c.y + 111} class="tree-card-pointed">{c.pointed}</text>
-                  <circle cx={c.x + 423} cy={c.y + 78} r="34.5" class="tree-card-seal" />
-                  <text x={c.x + 423} y={c.y + 88} class="tree-card-seal-num" text-anchor="middle">{c.gematria}</text>
-                  <line x1={c.x + 24} y1={c.y + 138} x2={c.x + 456} y2={c.y + 138} class="tree-card-rule" />
-                  {c.lines.map((ln) =>
-                    ln.verse ? (
-                      <text x={c.x + 24} y={c.y + ln.y} class="tree-card-verse">“{ln.verse}”</text>
-                    ) : ln.label ? (
-                      <text x={c.x + 24} y={c.y + ln.y} class="tree-card-fact">
-                        <tspan class="tree-card-label" x={c.x + 156} text-anchor="end">{ln.label}</tspan>
-                        <tspan x={c.x + 171}>{ln.value}</tspan>
-                      </text>
-                    ) : (
-                      <text x={c.x + 171} y={c.y + ln.y} class="tree-card-fact">{ln.value}</text>
-                    ),
-                  )}
-                </g>
-                {/* The simple diagram's letter: the glyph itself on
-                    its path, at the card's centre — shown on narrow
-                    screens, where the cards give way to the plain
-                    Tree. The glyph sits on its own line with a paper
-                    halo, so it reads over the colour; the lines
-                    through other letters' glyphs (the middle pillar
-                    through Shin, Alef and Mem) read the same way. */}
-                <text x={c.cx} y={c.cy} class="tree-letter" data-dir={p.dir} data-letter={p.letter} text-anchor="middle" dominant-baseline="central">{c.glyph}</text>
-                {/* Gate order badge: the letter's place in the
-                    selected name/spelling (1st, 2nd, 3rd...),
-                    shown only while a gates view picks it. */}
-                <g class="tree-order-badge" data-letter={p.letter}>
-                  <rect x={c.x + 256} y={c.y + 22} width="104" height="104" rx="52" data-cx={c.x + 308} class="tree-order-badge-box" />
-                  <text x={c.x + 308} y={c.y + 74} class="tree-order-badge-num" text-anchor="middle" dominant-baseline="central"></text>
-                </g>
-              </g>
-            );
-          })}
-          {/* Adam's routes, drawn as routes: dashed arrowed traffic
-              lines over the connecting paths, under the sefirot.
-              Hidden until Adam is picked in Gates of the Prophets;
-              the same lines show in print view. */}
-          {ROUTE_SEGMENTS_DESKTOP.map((seg) => (
-            <line x1={seg.x1} y1={seg.y1} x2={seg.x2} y2={seg.y2} class="tree-route-overlay" data-route-entry={seg.entry} data-route-letter={seg.letter} marker-end="url(#routeArrow)" />
-          ))}
-          {/* Da'at — dashed, drawn after the paths so they pass behind it.
-              It ends no path, so it belongs to no direction and dims
-              under any focus. */}
-          <g class="tree-sefirah" data-dirs="" data-name="Daat">
-            <circle cx={NODES.Daat.x} cy={NODES.Daat.y} r={DAAT_RADIUS} class="tree-circle tree-circle-daat" />
-            <circle cx={NODES.Daat.x} cy={NODES.Daat.y} r={DAAT_RADIUS - 15} class="tree-circle-ring" />
-            <text x={NODES.Daat.x} y={NODES.Daat.y - 27} class="tree-sefirah-name" text-anchor="middle">Da’at</text>
-            <text x={NODES.Daat.x} y={NODES.Daat.y + 48} class="tree-sefirah-heb" text-anchor="middle">דַּעַת</text>
-          </g>
-          {/* The ten sefirot. */}
-          {SEFIROT.map((s) => {
-            const n = NODES[s.name];
-            return (
-              <g class="tree-sefirah" data-dirs={sefirahDirs(s.name).join(' ')} data-name={s.name}>
-                <circle cx={n.x} cy={n.y} r={RADIUS} class="tree-circle" />
-                {s.colour && <circle cx={n.x} cy={n.y} r={RADIUS - 2.625} class={'tree-tint tree-tint-' + s.colour} />}
-                <circle cx={n.x} cy={n.y} r={RADIUS - 18} class="tree-circle-ring" />
-                <text x={n.x} y={n.y - 57} class="tree-sefirah-name" text-anchor="middle">{s.name}</text>
-                <text x={n.x} y={n.y + 15} class="tree-sefirah-heb" text-anchor="middle">{s.pointed}</text>
-                <text x={n.x} y={n.y + 57} class="tree-sefirah-body" text-anchor="middle">{BODY_PART[s.name]}</text>
-                {s.divine ? (
-                  <text x={n.x} y={n.y + 102} class="tree-sefirah-divine" text-anchor="middle">{s.divine.name}</text>
-                ) : null}
-                {s.divine ? (
-                  <text x={n.x} y={n.y + 130} class="tree-sefirah-divine-heb" text-anchor="middle">{s.divine.pointed}</text>
-                ) : null}
-              </g>
-            );
-          })}
-        </svg>
-        {/* The mobile diagram — the plain Tree laid out for a phone,
-            shown only at narrow widths by the media query below. */}
-        <div class="tree-svg-mobile-wrap" set:html={mobileTreeSvg()}></div>
-        <div class="tree-pillars" aria-label="The three pillars">
-          <span><strong>Severity</strong> — the left pillar</span>
-          <span><strong>Mildness</strong> — the middle pillar</span>
-          <span><strong>Mercy</strong> — the right pillar</span>
-        </div>
-        <p class="tree-legend">The paths are coloured as drawn: green the diagonals, red the horizontals, blue the verticals.</p>
-      </div>
+      <div class="tree-rail-note">
+        <p>On a wide screen every letter carries its record on its own card, on the diagram itself; on a phone the diagram is the plain Tree — the letters themselves on their paths. Choose a view above to bring its letters and sefirot into focus.</p>
 
+        <p><a href={`${BASE}tree-of-life/chains/`}>The Chains of the Letters</a> · <a href={`${BASE}hebrew-alphabet/`}>The Hebrew Alphabet</a></p>
+      </div>
+      </aside>
     </div>
+
+
 
     <div class="tree-print-foot" id="tree-print-foot" hidden>
       <p class="tree-print-note" id="tree-print-note"></p>
@@ -1278,7 +1291,7 @@ function mobileTreeSvg() {
     </div>
 
     <section class="tree-body" aria-label="The body of the sefirot">
-      <h2>The Body of the Sefirot</h2>
+      <div class="section-head" id="body-of-the-sefirot"><div class="section-rule"><span class="section-label">The sefirot</span><h2>The Body of the Sefirot</h2></div></div>
       <p class="tree-body-source">Patach Eliyahu, Tikkunei Zohar 17a, names the sefirot as the parts of a body.</p>
       <div class="tree-body-wrap">
         <table class="tree-body-table">
@@ -2428,21 +2441,19 @@ function mobileTreeSvg() {
   main:has(> .tree-page) {
     max-width: 2400px;
   }
-  /* Header, intro and controls sit in the common page container;
-     only the diagram itself runs wide. */
-  .tree-page > .tree-focus,
-  .tree-page > .tree-print-toolbar,
+  /* Header, intro, contents strip and the body table sit in the
+     common page container; the diagram and its rail divide the
+     same container 9 + 3 (blueprint Diagram E). */
+  .tree-page > .page-head,
+  .tree-page > .contents-strip,
   .tree-page > .tree-print-head,
-  .tree-page > .tree-today-picker,
-  .tree-page > .tree-allgates-picker,
-  .tree-page > .tree-gateext-picker,
-  .tree-page > .tree-chains-picker,
-  .tree-page > .tree-prophets-picker,
-  .tree-page > .tree-birth-picker,
-  .tree-page > .tree-today-note {
+  .tree-page > .tree-body {
     max-width: var(--page-max);
     margin-inline: auto;
   }
+  .tree-page .page-head { align-items: start; }
+  .tree-page .page-head h1 { margin-bottom: 0; }
+  .tree-page .page-head .page-intro { margin-bottom: 0; }
   /* This page's Hebrew is the Torah's hand, not the site default. */
   .tree-page {
     --font-hebrew: "Taamey Frank CLM", "Frank Ruhl Libre", "Noto Serif Hebrew", "David Libre", serif;
@@ -2503,21 +2514,101 @@ function mobileTreeSvg() {
   /* The Tree of Life — the diagram is the centrepiece, full width:
      the record lives on the cards now, so there is no panel beside
      it. */
+  /* Diagram first (blueprint Diagram E): the frame takes 9
+     columns, the view rail the last 3, sticky under the header
+     and the contents strip (68 + 41 + 16 air = 125). On a phone
+     the grid stacks — diagram first screen, rail below it. */
   .tree-layout {
     margin-top: var(--space-4);
-    /* Clearance for the floating day/night toggle, at every width:
-       it is fixed at the viewport's right edge, vertically centred,
-       so it holds its place while the tree scrolls under it. The
-       layout is narrowed from the right so its right edge clears
-       the toggle's left edge with room to spare — measured 27.9px
-       clear at 540px and about 26px in the 641–1023px band
-       (live-verified), about 36px clear across 1024–1920px and
-       about 116px clear at 2560px by the same arithmetic. Padding
-       on the diagram alone cannot do this: it leaves the diagram
-       box itself under the button, and a padding-right set before
-       the base padding shorthand is overridden by it — which is
-       how the previous attempt failed. */
-    margin-right: calc(var(--space-7) + var(--space-2));
+    align-items: start;
+    scroll-margin-top: 118px;
+  }
+  .tree-frame { margin: 0; min-width: 0; }
+  .tree-caption { padding-top: var(--space-3); }
+  .tree-caption .tree-pillars { margin-top: 0; }
+  .tree-caption .tree-legend { margin-bottom: 0; }
+  .tree-rail {
+    min-width: 0;
+    position: sticky;
+    top: 125px;
+    max-height: calc(100vh - 141px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding-right: 4px;
+  }
+  /* The quiet rail: views as a plain index, hairline-separated,
+     the pressed view in the accent. Every control the page had
+     stands in the rail — views, print, pickers, notes, birth
+     form — nothing removed, nothing hidden behind a tap. */
+  .tree-rail .tree-focus {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin-top: 0;
+  }
+  .tree-rail .tree-focus-label { margin-bottom: var(--space-2); }
+  .tree-rail .tree-focus-btn {
+    text-align: left;
+    min-height: 44px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+    padding: 8px 4px;
+  }
+  .tree-rail .tree-focus-btn[aria-pressed="true"] {
+    background: var(--accent);
+    border-bottom-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .tree-rail .tree-focus-note { margin-top: var(--space-3); line-height: 1.55; }
+  .tree-rail .tree-print-toolbar { flex-direction: column; align-items: stretch; }
+  .tree-rail .tree-print-toggle, .tree-rail .tree-print-btn { min-height: 44px; }
+  .tree-rail .tree-allgates-pick, .tree-rail .tree-gateext-pick,
+  .tree-rail .tree-chains-pick { flex: 1 1 44%; min-width: 0; justify-content: flex-start; }
+  .tree-rail .tree-prophets-pick, .tree-rail .tree-today-pick { flex: 1 1 100%; }
+  .tree-rail .tree-birth-grid { grid-template-columns: minmax(0, 1fr); }
+  .tree-rail .tree-birth-options { flex-direction: column; align-items: stretch; }
+  .tree-rail-note {
+    border-top: 1px solid var(--rule);
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    font-size: var(--t-sm);
+    color: var(--ink-dim);
+    line-height: 1.55;
+  }
+  .tree-rail-note p { margin-bottom: var(--space-3); }
+  .tree-rail-note p:last-child { margin-bottom: 0; }
+  @media (max-width: 1023px) {
+    /* Phone: diagram first, the rail stacked below it, compact —
+       views wrap in rows, nothing sticky but the contents strip. */
+    .tree-rail {
+      position: static;
+      max-height: none;
+      overflow: visible;
+      padding-right: 0;
+    }
+    .tree-rail .tree-focus { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+    .tree-rail .tree-focus-label { flex: 1 1 100%; margin-bottom: 0; }
+    .tree-rail .tree-focus-btn {
+      flex: 1 1 auto;
+      text-align: center;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+    }
+    .tree-rail .tree-focus-note { flex: 1 1 100%; margin-top: var(--space-2); }
+    .tree-rail .tree-print-toolbar { flex-direction: row; }
+    .tree-rail .tree-allgates-pick, .tree-rail .tree-gateext-pick,
+    .tree-rail .tree-chains-pick { flex: 0 1 auto; }
+    .tree-rail .tree-prophets-pick, .tree-rail .tree-today-pick { flex: 0 1 auto; }
+    .tree-rail .tree-birth-grid { grid-template-columns: 1fr 1fr; }
+    .tree-rail .tree-birth-options { flex-direction: row; flex-wrap: wrap; }
+  }
+  @media (max-width: 640px) {
+    .tree-pillars { flex-direction: column; gap: 4px; }
+    .tree-pillars span { text-align: left; }
+    .tree-rail .tree-birth-grid { grid-template-columns: minmax(0, 1fr); }
   }
   .tree-diagram {
     background: var(--paper);
@@ -2747,11 +2838,7 @@ function mobileTreeSvg() {
      Hebrew beside it, and the part of the body the passage gives
      it, in the order the passage gives them. The site's own tokens,
      so day and night both read. */
-  .tree-body { margin-top: 72px; }
-  .tree-body h2 { margin: 0 0 24px; }
-  @media (max-width: 640px) {
-    .tree-body { margin-top: 48px; }
-  }
+  .tree-body { margin-top: 0; }
   .tree-body-source {
     font-size: var(--t-sm);
     color: var(--ink-dim);
@@ -2759,26 +2846,28 @@ function mobileTreeSvg() {
   }
   .tree-body-wrap {
     overflow-x: auto;
-    background: var(--paper-raised);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-card);
+    max-width: 100%;
     margin-top: var(--space-4);
   }
   .tree-body-table {
     width: 100%;
     border-collapse: collapse;
+    margin: 0;
   }
   .tree-body-table th,
   .tree-body-table td {
-    padding: 12px 16px;
+    padding: 14px 24px;
     text-align: left;
     vertical-align: top;
     border-bottom: 1px solid var(--rule);
   }
+  @media (max-width: 640px) {
+    .tree-body-table th, .tree-body-table td { padding: 12px 16px; }
+  }
   .tree-body-table tr:last-child td { border-bottom: none; }
   .tree-body-table th {
     font-family: var(--font-sans);
-    font-size: var(--t-sm);
+    font-size: var(--t-label);
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -2799,6 +2888,10 @@ function mobileTreeSvg() {
     font-size: var(--t-sm);
     color: var(--ink-dim);
     margin-top: var(--space-4);
+    max-width: 58.333%;
+  }
+  @media (max-width: 1023px) {
+    .tree-body-note { max-width: none; }
   }
   /* Direction focus — the selector above the diagram. Buttons are
      the site's own controls; the pressed one takes the accent. */
@@ -3147,7 +3240,10 @@ function mobileTreeSvg() {
     background: #fff; color: #111; padding: var(--space-4);
     border: 1px solid #ddd; border-radius: var(--radius-card);
   }
+  .tree-print-mode > .page-head, .tree-print-mode > .contents-strip,
   .tree-print-mode > h1, .tree-print-mode > p, .tree-print-mode .tree-focus,
+  .tree-print-mode .tree-caption, .tree-print-mode .tree-rail-note,
+  .tree-print-mode .tree-today-note,
   .tree-print-mode .tree-today-picker,
   .tree-print-mode .tree-allgates-picker, .tree-print-mode .tree-gateext-picker,
   .tree-print-mode .tree-chains-picker, .tree-print-mode .tree-prophets-picker,
@@ -3157,7 +3253,16 @@ function mobileTreeSvg() {
   .tree-print-site { letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.75rem; margin: 0; color: #555; }
   .tree-print-title { margin: 0.2rem 0 0; font-size: 1.6rem; }
   .tree-print-subtitle { margin: 0.15rem 0 var(--space-2); color: #444; }
-  .tree-print-mode .tree-layout { margin: 0; }
+  .tree-print-mode .tree-layout { margin: 0; display: flex; flex-direction: column; }
+  .tree-print-mode .tree-rail {
+    order: -1; position: static; max-height: none; overflow: visible;
+    margin: 0 0 var(--space-3); padding: 0;
+  }
+  .tree-print-mode .tree-frame { width: 100%; }
+  @media print {
+    /* On paper the rail is gone entirely, as the toolbar was. */
+    .tree-print-mode .tree-rail { display: none !important; }
+  }
   .tree-print-mode .tree-diagram { background: #fff; border: none; padding: 0; text-align: center; }
   .tree-print-mode .tree-svg-mobile-wrap { display: none !important; }
   .tree-print-mode .tree-svg-desktop {

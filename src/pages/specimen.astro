@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import EntryRow from '../components/EntryRow.astro';
 ---
 <BaseLayout title="Specimen">
   <p class="type-label">Agenda task 1 · specimen · not in navigation</p>
@@ -11,7 +10,7 @@ import EntryRow from '../components/EntryRow.astro';
     <aside class="contents-rail">
       <span class="type-label">Contents</span>
       <a href="#prose">Prose and margin notes</a>
-      <a href="#rows">Entry rows</a>
+      <a href="#cards">Open cards</a>
       <a href="#type">Type scale</a>
     </aside>
   </div>
@@ -33,15 +32,82 @@ import EntryRow from '../components/EntryRow.astro';
     <p class="pull-line">One large moment per page, quiet furniture around it.</p>
   </div>
 
-  <div class="section-head" id="rows">
-    <div class="section-rule"><span class="type-label">Entry row · task 2 component</span></div>
-    <h2>Compact rows, not tall cards</h2>
+  <div class="section-head" id="cards">
+    <div class="section-rule"><span class="type-label">Open card · blueprint</span></div>
+    <h2>Compact cards, everything open</h2>
   </div>
-  <div>
-    <EntryRow id="spec-he" glyph="ה" name="He" pointed="הֵא" meta="Elemental · Gematria 5" factsHtml="Aries · Nisan · right foot" gates={[{ glyph: 'א', name: 'Alef', href: '#' }]}><p>Detail opens in place — the full card content, nothing removed.</p></EntryRow>
-    <EntryRow id="spec-vav" glyph="ו" name="Vav" pointed="וָו" meta="Elemental · Gematria 6" factsHtml="Taurus · Iyar · right kidney" gates={[{ glyph: 'ו', name: 'Vav' }]}><p>Locked gates stand dashed, as on Heaven Gates.</p></EntryRow>
-    <EntryRow id="spec-zayn" glyph="ז" name="Zayn" pointed="זַיִן" meta="Elemental · Gematria 7" factsHtml="Gemini · Sivan · left foot" gates={[{ glyph: 'י', name: 'Yod', href: '#' }, { glyph: 'נ', name: 'Nun', href: '#' }]}><p>Gate chips link onward, as before.</p></EntryRow>
+  <div class="grid12">
+    <p class="prose-col">The one card window, compact: glyph and pointed name at the head, the facts in the uniform fact grid, gate chips beneath, and the detail standing open in the card. No toggle, nothing hidden — the same window on every page, padding thirty-two, twenty on the phone.</p>
   </div>
+  <div class="card-grid">
+    <article class="card compact-card" id="spec-he">
+      <div class="compact-head">
+        <span class="compact-glyph" aria-hidden="true">ה</span>
+        <div>
+          <h3>He — <span class="heb">הֵא</span></h3>
+          <p class="small dim">Elemental · Gematria 5</p>
+        </div>
+      </div>
+      <div class="fact-grid">
+        <div><span class="fact-label">Sign</span><span class="fact-value">Aries</span></div>
+        <div><span class="fact-label">Month</span><span class="fact-value">Nisan</span></div>
+        <div><span class="fact-label">Body part</span><span class="fact-value">Right foot</span></div>
+        <div><span class="fact-label">Gematria</span><span class="fact-value">5</span></div>
+      </div>
+      <div class="compact-gates"><a class="gate-chip" href="#"><span class="gate-chip-heb">א</span> Alef</a></div>
+      <p>Everything stands open in the card — the full content, nothing hidden behind a tap.</p>
+    </article>
+    <article class="card compact-card" id="spec-vav">
+      <div class="compact-head">
+        <span class="compact-glyph" aria-hidden="true">ו</span>
+        <div>
+          <h3>Vav — <span class="heb">וָו</span></h3>
+          <p class="small dim">Elemental · Gematria 6</p>
+        </div>
+      </div>
+      <div class="fact-grid">
+        <div><span class="fact-label">Sign</span><span class="fact-value">Taurus</span></div>
+        <div><span class="fact-label">Month</span><span class="fact-value">Iyar</span></div>
+        <div><span class="fact-label">Body part</span><span class="fact-value">Right kidney</span></div>
+        <div><span class="fact-label">Gematria</span><span class="fact-value">6</span></div>
+      </div>
+      <div class="compact-gates"><span class="gate-chip gate-chip-locked"><span class="gate-chip-heb">ו</span> Vav</span></div>
+      <p>Locked gates stand dashed, as on Heaven Gates.</p>
+    </article>
+    <article class="card compact-card" id="spec-zayn">
+      <div class="compact-head">
+        <span class="compact-glyph" aria-hidden="true">ז</span>
+        <div>
+          <h3>Zayn — <span class="heb">זַיִן</span></h3>
+          <p class="small dim">Elemental · Gematria 7</p>
+        </div>
+      </div>
+      <div class="fact-grid">
+        <div><span class="fact-label">Sign</span><span class="fact-value">Gemini</span></div>
+        <div><span class="fact-label">Month</span><span class="fact-value">Sivan</span></div>
+        <div><span class="fact-label">Body part</span><span class="fact-value">Left foot</span></div>
+        <div><span class="fact-label">Gematria</span><span class="fact-value">7</span></div>
+      </div>
+      <div class="compact-gates"><a class="gate-chip" href="#"><span class="gate-chip-heb">י</span> Yod</a> <a class="gate-chip" href="#"><span class="gate-chip-heb">נ</span> Nun</a></div>
+      <p>Gate chips link onward, as before.</p>
+    </article>
+  </div>
+  <style>
+    /* Specimen only: the compact open card demo. Card, fact grid and
+       gate chip measures come from global.css. */
+    .compact-card { min-width: 0; }
+    .compact-head { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+    .compact-head h3 { margin: 0; }
+    .compact-head p { margin: 4px 0 0; }
+    .compact-glyph { font-family: var(--font-hebrew); font-weight: 700; font-size: 2.25rem; line-height: 1.1; color: var(--hebrew-color); flex: none; }
+    .compact-gates { display: flex; flex-wrap: wrap; gap: 8px; }
+    @media (max-width: 640px) {
+      .card-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+      .compact-card { padding: 20px; }
+      .compact-card .fact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gate-chip, .contents-rail a { min-height: 44px; display: inline-flex; align-items: center; }
+    }
+  </style>
 
   <div class="section-head" id="type">
     <div class="section-rule"><span class="type-label">Type scale</span></div>
