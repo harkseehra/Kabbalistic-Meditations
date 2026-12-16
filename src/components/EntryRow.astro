@@ -1,0 +1,78 @@
+---
+// Entry row — agenda task 2 (Diagram B, reference catalogue).
+// One compact row per entry: glyph | name + pointed Hebrew |
+// facts inline | gate chips | expand. Expands in place to the
+// full detail (the slot) on tap; nothing is removed, the tall
+// card becomes the opened state. Icons come from the shared
+// icons.css classes, never embedded data.
+const {
+  id,
+  dataClass,
+  locked = false,
+  glyph,
+  name,
+  pointed,
+  meta,
+  factsHtml = '',
+  gates = [],
+} = Astro.props;
+const detailId = id + '-detail';
+---
+
+<article
+  class="entry-row-item"
+  id={id}
+  data-class={dataClass}
+  data-locked={locked ? 'true' : 'false'}
+>
+  <div class="entry-row">
+    <div class="row-glyph" aria-hidden="true">{glyph}</div>
+    <div class="row-title">
+      <p class="row-name">{name} — <span class="heb">{pointed}</span></p>
+      <p class="row-meta">{meta}</p>
+    </div>
+    <p class="row-facts" set:html={factsHtml} />
+    <div class="row-gates">
+      {gates.map((g) => (
+        g.href ? (
+          <a class="gate-chip" href={g.href}><span class="gate-chip-heb">{g.glyph}</span> {g.name}</a>
+        ) : (
+          <span class="gate-chip gate-chip-locked"><span class="gate-chip-heb">{g.glyph}</span> {g.name}</span>
+        )
+      ))}
+    </div>
+    <button
+      type="button"
+      class="row-toggle"
+      aria-expanded="false"
+      aria-controls={detailId}
+      aria-label={'Open ' + name}
+    >
+      <span aria-hidden="true">+</span>
+    </button>
+  </div>
+  <div class="entry-row-detail" id={detailId} hidden>
+    <slot />
+  </div>
+</article>
+
+<script>
+  // Expand in place. Re-bind on view-transition page loads; the
+  // dataset flag keeps one listener per button.
+  function bindEntryRows() {
+    document.querySelectorAll('.entry-row-item .row-toggle').forEach(function (btn) {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', function () {
+        var detail = document.getElementById(btn.getAttribute('aria-controls'));
+        if (!detail) return;
+        var open = detail.hidden;
+        detail.hidden = !open;
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.querySelector('span').textContent = open ? '−' : '+';
+      });
+    });
+  }
+  bindEntryRows();
+  document.addEventListener('astro:page-load', bindEntryRows);
+</script>

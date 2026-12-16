@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import EntryRow from '../components/EntryRow.astro';
 ---
 <BaseLayout title="Specimen">
   <p class="type-label">Agenda task 1 · specimen · not in navigation</p>
@@ -33,13 +34,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   </div>
 
   <div class="section-head" id="rows">
-    <div class="section-rule"><span class="type-label">Entry row preview · task 2 builds it</span></div>
+    <div class="section-rule"><span class="type-label">Entry row · task 2 component</span></div>
     <h2>Compact rows, not tall cards</h2>
   </div>
   <div>
-    <div class="entry-row"><span class="row-glyph">ה</span><span class="row-name">He <span class="heb">הֵא</span></span><span class="row-facts">Aries · Nisan · right foot</span></div>
-    <div class="entry-row"><span class="row-glyph">ו</span><span class="row-name">Vav <span class="heb">וָו</span></span><span class="row-facts">Taurus · Iyar · right kidney</span></div>
-    <div class="entry-row"><span class="row-glyph">ז</span><span class="row-name">Zayn <span class="heb">זַיִן</span></span><span class="row-facts">Gemini · Sivan · left foot</span></div>
+    <EntryRow id="spec-he" glyph="ה" name="He" pointed="הֵא" meta="Elemental · Gematria 5" factsHtml="Aries · Nisan · right foot" gates={[{ glyph: 'א', name: 'Alef', href: '#' }]}><p>Detail opens in place — the full card content, nothing removed.</p></EntryRow>
+    <EntryRow id="spec-vav" glyph="ו" name="Vav" pointed="וָו" meta="Elemental · Gematria 6" factsHtml="Taurus · Iyar · right kidney" gates={[{ glyph: 'ו', name: 'Vav' }]}><p>Locked gates stand dashed, as on Heaven Gates.</p></EntryRow>
+    <EntryRow id="spec-zayn" glyph="ז" name="Zayn" pointed="זַיִן" meta="Elemental · Gematria 7" factsHtml="Gemini · Sivan · left foot" gates={[{ glyph: 'י', name: 'Yod', href: '#' }, { glyph: 'נ', name: 'Nun', href: '#' }]}><p>Gate chips link onward, as before.</p></EntryRow>
   </div>
 
   <div class="section-head" id="type">

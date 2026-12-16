@@ -6,6 +6,8 @@ import { DISPLAY, HIS_MOTHERS, MOTHER_CHILDREN, isSpecial } from '../lib/mothers
 import { LETTERS } from '../lib/transits.js';
 import { SIGN_ICONS } from '../lib/icons-signs.js';
 import { ORGAN_ICONS } from '../lib/icons-organs.js';
+import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
+import EntryRow from '../components/EntryRow.astro';
 
 // Sign / organ icon beside its name in a fact row, sized to the
 // fact text (the global .sign-icon / .organ-icon mask, tinted by
@@ -298,6 +300,52 @@ function mgOpenedBy(name) {
         facts.push(['Element', rec.element], ['Place', rec.place], ['Year', rec.year]);
       }
       const lines = throughLines(rec);
+      if (section.id === 'doubles') {
+        // Agenda task 2 sample: Doubles as compact entry rows
+        // (Diagram B). The full card content stands in the opened
+        // detail — nothing removed. Other sections unchanged.
+        const dayIcon = rec.planet === 'Sun' ? SUN_ICON : rec.planet === 'Moon' ? MOON_ICON : null;
+        const factsInline =
+          '<span class="fact-label">Planet</span> ' + iconBeside('sign-icon', dayIcon, rec.planet) +
+          ' · <span class="fact-label">Day</span> ' + rec.day +
+          ' · <span class="fact-label">Face gate</span> ' + rec.gate +
+          ' · <span class="fact-label">Foundation</span> ' + rec.foundation;
+        return (
+          <EntryRow
+            id={'gate-' + rec.name}
+            dataClass={group}
+            locked={rec.locked}
+            glyph={rec.glyph}
+            name={DISPLAY[rec.name]}
+            pointed={rec.pointed}
+            meta={rec.translit + ' · Double · Gematria ' + rec.gematria + ' · ' + rec.shape}
+            factsHtml={factsInline}
+            gates={rec.gates.map((g) => ({
+              glyph: letterRecord(g).glyph,
+              name: DISPLAY[g],
+              href: rec.locked ? null : base + 'heaven-gates/#gate-' + g,
+            }))}
+          >
+            <div class="gate-shape row-detail-shape"><span set:html={shapeSVG(rec.name, 36)} /></div>
+            <div class="gate-through">
+              <p class="gate-label">Through the gates — {lines.length}</p>
+              <ol class="gate-through-list">
+                {lines.map((html) => (
+                  <li set:html={html} />
+                ))}
+              </ol>
+            </div>
+            <p class="gate-verse">Prayer — “{r.act}”</p>
+            <div class="gate-facts-col">
+              <dl class="gate-facts">
+                {facts.map(([label, value]) => (
+                  <div class="gate-fact"><dt>{label}</dt><dd set:html={value} /></div>
+                ))}
+              </dl>
+            </div>
+          </EntryRow>
+        );
+      }
       return (
         <article class="gate-entry" data-class={group} data-locked={rec.locked ? 'true' : 'false'} id={'gate-' + rec.name}>
           <div class="gate-head">
@@ -456,9 +504,14 @@ function mgOpenedBy(name) {
   #sefirot { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   #sefirot > h2 { grid-column: 1 / -1; }
   @media (min-width: 1024px) {
-    #mothers, #doubles, #elementals, #mother-gates { grid-template-columns: 1fr 1fr; }
-    #mothers > h2, #doubles > h2, #elementals > h2, #mother-gates > h2 { grid-column: 1 / -1; }
+    #mothers, #elementals, #mother-gates { grid-template-columns: 1fr 1fr; }
+    #mothers > h2, #elementals > h2, #mother-gates > h2 { grid-column: 1 / -1; }
   }
+  /* Task 2 sample: Doubles rows run the full container width
+     (Diagram B), hairline-separated, no card gap between rows. */
+  #doubles { grid-template-columns: 1fr; gap: 0; }
+  #doubles > h2 { margin-bottom: 0; }
+  .row-detail-shape { margin-top: 4px; }
   .gate-entry, .gate-sefirah, .mg-entry, .locked-card { min-width: 0;
     background: var(--paper-raised); border: 1px solid var(--rule);
     border-radius: var(--radius-card); padding: var(--card-pad); margin: 0;
