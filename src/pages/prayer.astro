@@ -74,7 +74,7 @@ function rowFacts(letter) {
       // A row is a letter only when its Hebrew is a single glyph;
       // the sefirah rows are words, and carry no gematria.
       const letter = letterFromGlyph(r.hebrew);
-      const facts = letter ? rowFacts(letter) : [];
+      const facts = letter ? rowFacts(letter).filter(([, value]) => value) : [];
       return (
         <article class:list={['prayer-item', { 'prayer-breath': r.n > 1 && r.n % 8 === 1 }]} id={`verse-${r.n}`} data-class={GROUP(r.cls)}>
           <span class="prayer-n">{r.n}</span>

@@ -57,10 +57,6 @@ const SEASONS = {
       <p class="page-intro">The three mothers are Alef <span class="heb">א</span>, Mem <span class="heb">מ</span> and Shin <span class="heb">ש</span>. Each carries an element and a place — Alef <span class="heb">א</span> is air, breath in the chest; Mem <span class="heb">מ</span> is water, in the gut; Shin <span class="heb">ש</span> is fire, in the head. The letters the mothers hold carry their mother's nature, and this page sets out which mother holds which letter.</p>
       <p class="intro-foundation">This page is the foundation. The same mothers run through the whole site — where a letter has a mother, or mothers, they stand beside it on every page.</p>
     </div>
-    <aside class="margin-note">
-      <span class="note-label">Not yet defined</span>
-      <p>Five letters have no mother defined yet — they are corrected later, through the Tree of Life chart connections.</p>
-    </aside>
   </div>
 
   <nav class="contents-strip" aria-label="Contents">
@@ -135,7 +131,7 @@ const SEASONS = {
             <p class="alpha-line">
               <span class="alpha-glyph">{GLYPH[name]}</span>
               <span class="alpha-name">{DISPLAY[name]} — {pointedOf(name)}</span>
-              <span class="alpha-mother" set:html={motherPills(name)} />
+              {motherPills(name) && <span class="alpha-mother" set:html={motherPills(name)} />}
             </p>
             <p class="alpha-sub">{translitOf(name)} · {shapeCaption(name)}</p>
           </div>
@@ -168,7 +164,7 @@ const SEASONS = {
             <div>
               <div class="prayer-glyph">{GLYPH[letter]}</div>
               <p class="prayer-name">{DISPLAY[letter]} — {pointedOf(letter)}</p>
-              <p class="prayer-mother" set:html={motherPills(letter)} />
+              {motherPills(letter) && <p class="prayer-mother" set:html={motherPills(letter)} />}
             </div>
           </div>
           <p class="prayer-verse">“{r.act}”</p>
@@ -189,11 +185,11 @@ const SEASONS = {
           <p class="label">{d.day} — {d.planet}</p>
           <p class="glyph">{d.glyph}</p>
           <p class="name">{DISPLAY[d.name]} — {d.pointed}</p>
-          <p class="meta" set:html={motherPills(d.name)} />
+          {motherPills(d.name) && <p class="meta" set:html={motherPills(d.name)} />}
           <p><strong>Children — {children.length === 1 ? '1 sign' : children.length + ' signs'}</strong></p>
           {children.map((c) => (
             <p class="planet-child">
-              <span class="child-glyph">{c.glyph}</span> <span class={`sign-icon ${SIGN_ICONS[c.sign]}`} aria-hidden="true"></span>{c.sign} — {DISPLAY[c.name]} — {pointedOf(c.name)} · {englishDates(c.sign)} · <span set:html={motherPills(c.name)} />
+              <span class="child-glyph">{c.glyph}</span> <span class={`sign-icon ${SIGN_ICONS[c.sign]}`} aria-hidden="true"></span>{c.sign} — {DISPLAY[c.name]} — {pointedOf(c.name)} · {englishDates(c.sign)}{motherPills(c.name) && <> · <span set:html={motherPills(c.name)} /></>}
             </p>
           ))}
         </article>

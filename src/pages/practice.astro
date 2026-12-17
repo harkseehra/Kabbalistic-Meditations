@@ -174,10 +174,12 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
           <div><dt>Day</dt><dd>{d.day}</dd></div>
           <div class="ref-fact-wide"><dt>Gate</dt><dd>{d.gate}</dd></div>
         </dl>
+        {motherPills(d.name) && (
         <div class="ref-pills">
           <p class="ref-pills-label">Mother</p>
           <div class="pill-row" set:html={motherPills(d.name)} />
         </div>
+        )}
       </article>
     ))}
   </div>
@@ -202,10 +204,12 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
           <div><dt>Organ</dt><dd><span class={`organ-icon ${ORGAN_ICONS[l.organ]}`} aria-hidden="true"></span>{l.organ}</dd></div>
           <div><dt>Sense</dt><dd>{l.sense}</dd></div>
         </dl>
+        {motherPills(l.name) && (
         <div class="ref-pills">
           <p class="ref-pills-label">Mother</p>
           <div class="pill-row" set:html={motherPills(l.name)} />
         </div>
+        )}
       </article>
     ))}
   </div>

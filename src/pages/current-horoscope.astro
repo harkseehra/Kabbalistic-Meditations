@@ -845,7 +845,7 @@ const MOTHER_DATA = {
             + '<span class="lv-label">' + label + '</span>'
             + '<span class="lv-name">' + POINTED[letterName] + '</span>'
             + '<span class="lv-english">' + DISPLAY[letterName] + '</span>'
-            + '<span class="lv-mother">' + MOTHER_PILL[letterName] + '</span>'
+            + (MOTHER_PILL[letterName] ? '<span class="lv-mother">' + MOTHER_PILL[letterName] + '</span>' : '')
             + '<div class="lv-div"></div>'
             + '<span class="lv-verse">' + verse + '</span>'
             + '<span class="lv-src">From the prayer — Genesis 1</span>'
@@ -873,6 +873,7 @@ const MOTHER_DATA = {
           return geoLon(planet, TT, e);
         }
         function fact(label, valueHtml) {
+          if (!valueHtml) return '';
           return '<div class="fact"><span class="fact-label">' + label + '</span><span class="fact-value">' + valueHtml + '</span></div>';
         }
         var weekHtml = '<div class="week-rows">';
@@ -1007,7 +1008,10 @@ const MOTHER_DATA = {
         var sunDbl = null;
         for (var j = 0; j < DAYS.length; j++) if (DAYS[j].planet === 'Sun') sunDbl = DAYS[j];
         setHtml('strongest-chain', sunDbl.weekday + ' - Sun - ' + DISPLAY[sunDbl.letter] + ' <span class="heb">' + POINTED[sunDbl.letter] + '</span> - ' + sunSign.name + ' - ' + DISPLAY[sunSign.letter] + ' <span class="heb">' + POINTED[sunSign.letter] + '</span>');
-        setHtml('strongest-note', sunDbl.weekday + ' is the month\u2019s strongest day — the Sun\u2019s own day, for meditating ' + DISPLAY[sunDbl.letter] + ' <span class="heb">' + POINTED[sunDbl.letter] + '</span> + ' + DISPLAY[sunSign.letter] + ' <span class="heb">' + POINTED[sunSign.letter] + '</span>. The Sun is in ' + sunSign.name + ' this month. ' + DISPLAY[sunDbl.letter] + ' <span class="heb">' + POINTED[sunDbl.letter] + '</span> — ' + MOTHER_TEXT[sunDbl.letter] + '. ' + DISPLAY[sunSign.letter] + ' <span class="heb">' + POINTED[sunSign.letter] + '</span> — ' + MOTHER_TEXT[sunSign.letter] + '.');
+        var motherClause = function (letter) {
+          return MOTHER_TEXT[letter] ? ' ' + DISPLAY[letter] + ' <span class="heb">' + POINTED[letter] + '</span> — ' + MOTHER_TEXT[letter] + '.' : '';
+        };
+        setHtml('strongest-note', sunDbl.weekday + ' is the month\u2019s strongest day — the Sun\u2019s own day, for meditating ' + DISPLAY[sunDbl.letter] + ' <span class="heb">' + POINTED[sunDbl.letter] + '</span> + ' + DISPLAY[sunSign.letter] + ' <span class="heb">' + POINTED[sunSign.letter] + '</span>. The Sun is in ' + sunSign.name + ' this month.' + motherClause(sunDbl.letter) + motherClause(sunSign.letter));
 
       })();
     </script>

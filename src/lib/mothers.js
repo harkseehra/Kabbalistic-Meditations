@@ -5,8 +5,8 @@
 //
 // 'first' and 'second' are the first and second parents; 'own' is
 // its own dimension; 'mother' is one of the three herself;
-// 'special' is a special character; 'none' has no mother defined
-// yet. A mother is her own mother: Alef's mother is Alef, Mem's
+// 'special' is a special character; 'none' carries no mother
+// line at all (the General, 16 Dec 2026). A mother is her own mother: Alef's mother is Alef, Mem's
 // mother is Mem, Shin's mother is Shin.
 //
 // Six letters are also special characters — Yod, Vav, He, Nun,
@@ -105,7 +105,7 @@ export function motherLine(name) {
   if (m.kind === 'special') return 'Special character';
   const special = isSpecial(name) ? ' — Special character' : '';
   if (m.kind === 'own') return 'Own dimension' + special;
-  if (m.kind === 'none') return 'No mother defined yet';
+  if (m.kind === 'none') return '';
   if (m.second) return 'Mothers: ' + DISPLAY[m.first] + '&nbsp;' + heb(m.first) + '&nbsp;first, ' + DISPLAY[m.second] + '&nbsp;' + heb(m.second) + '&nbsp;second' + special;
   return 'Mother: ' + DISPLAY[m.first] + '&nbsp;' + heb(m.first) + special;
 }
@@ -118,7 +118,7 @@ export function motherText(name) {
   if (m.kind === 'special') return 'Special character';
   const special = isSpecial(name) ? ' — Special character' : '';
   if (m.kind === 'own') return 'Own dimension' + special;
-  if (m.kind === 'none') return 'No mother defined yet';
+  if (m.kind === 'none') return '';
   if (m.second) return 'Mothers: ' + DISPLAY[m.first] + ' first, ' + DISPLAY[m.second] + ' second' + special;
   return 'Mother: ' + DISPLAY[m.first] + special;
 }
@@ -142,7 +142,7 @@ export function filterKeys(name) {
 
 // The tint key for a letter's card: its first parent, or 'own' when
 // it is its own dimension, a special character, or has no mother
-// defined yet — all three take the neutral tint.
+// line — all three take the neutral tint.
 export function motherTint(name) {
   const m = HIS_MOTHERS[canonicalName(name)];
   if (!m) return 'own';
@@ -210,8 +210,9 @@ export function filterKeysMap() {
 // mother — Shin red, Alef green, Mem blue. Solid is white text on the
 // mother's colour (filter chips active, the three mother cards); soft
 // is the mother's colour on its tint (filter chips at rest, mother
-// lines, fact values). Own dimension, a special character, and no
-// mother defined yet are neutral outline pills. Size 'sm' is the 24px
+// lines, fact values). Own dimension and a special character are
+// neutral outline pills. A letter with no mother line carries
+// no pill at all (the General, 16 Dec 2026). Size 'sm' is the 24px
 // fact-value pill; 'lg' is the 36px mother-card pill, which also
 // carries the element word.
 const MOTHER_ELEMENT = { Alef: 'Air', Mem: 'Water', Shin: 'Fire' };
@@ -225,9 +226,7 @@ export function motherPill(motherKey, { solid = false, size = '' } = {}) {
   if (key === 'special') {
     return '<span class="mother-pill mother-pill-own' + sizeCls + '">Special character</span>';
   }
-  if (key === 'none') {
-    return '<span class="mother-pill mother-pill-own' + sizeCls + '">No mother defined yet</span>';
-  }
+  if (key === 'none') return '';
   const canon = canonicalName(motherKey);
   const name = DISPLAY[canon] || motherKey;
   const label = size === 'lg' ? name + ' — ' + MOTHER_ELEMENT[canon] : name;
@@ -246,7 +245,7 @@ export function motherPills(name, opts = {}) {
   if (m.kind === 'special') return motherPill('special', opts);
   const special = isSpecial(name) ? ' ' + motherPill('special', opts) : '';
   if (m.kind === 'own') return motherPill('own', opts) + special;
-  if (m.kind === 'none') return motherPill('none', opts);
+  if (m.kind === 'none') return special ? special.trim() : '';
   if (m.second) return motherPill(m.first, opts) + ' first, ' + motherPill(m.second, opts) + ' second' + special;
   return motherPill(m.first, opts) + special;
 }

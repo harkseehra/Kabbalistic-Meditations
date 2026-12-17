@@ -840,6 +840,7 @@ const MOTHER_DATA = {
         /* ---- Render the chart ---- */
         function set(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; }
         function fact(label, valueHtml) {
+          if (!valueHtml) return '';
           return '<div class="fact"><span class="fact-label">' + label + '</span><span class="fact-value">' + valueHtml + '</span></div>';
         }
         function fmtTime(hh, mm) {

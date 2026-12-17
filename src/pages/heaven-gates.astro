@@ -44,7 +44,7 @@ const SECTIONS = [
 // blueprint's worked example (§1.3) word for word, in the page's
 // British display spellings, except for the mothers — which follow
 // the author's confirmed redefinition (9 December 2026): Beth has
-// no mother defined yet, Yod is a special character, Tav is its
+// no mother line, Yod is a special character, Tav is its
 // own dimension and a special character, and there are no secondary
 // parents. The other letters follow the same pattern. No new teaching: every fact
 // comes from transits.js, letters.js or mothers.js, and the
@@ -78,7 +78,7 @@ function motherField(name) {
   if (m.kind === 'special') return 'Special character.';
   const special = isSpecial(name) ? ' Special character.' : '';
   if (m.kind === 'own') return 'Own dimension.' + special;
-  if (m.kind === 'none') return 'No mother defined yet.';
+  if (m.kind === 'none') return '';
   if (m.second) return 'Mothers: ' + disp(m.first) + ' first, ' + disp(m.second) + ' second.' + special;
   return 'Mother: ' + disp(m.first) + '.' + special;
 }
@@ -151,7 +151,7 @@ function throughLines(rec) {
     else if (gr.group === 'simple') corr = gr.sign + ' · ' + gr.month + ' · ' + gr.organ + ' · ' + gr.sense;
     else corr = gr.element + ' · ' + gr.place;
     const self = g === rec.name ? ' · itself' : '';
-    return '<a href="' + base + 'heaven-gates/#gate-' + g + '">' + disp(g) + ' <span class="heb">' + gr.pointed + '</span></a> — ' + gr.translit + ' · ' + dim + ' · ' + gr.gematria + ' · ' + corr + ' · ' + motherField(g).replace(/\.$/, '') + self;
+    return '<a href="' + base + 'heaven-gates/#gate-' + g + '">' + disp(g) + ' <span class="heb">' + gr.pointed + '</span></a> — ' + gr.translit + ' · ' + dim + ' · ' + gr.gematria + ' · ' + corr + (motherField(g) ? ' · ' + motherField(g).replace(/\.$/, '') : '') + self;
   });
 }
 
@@ -177,8 +177,8 @@ function mgMotherBit(key) {
 }
 
 // The letter's mother(s): herself for a mother, "Own dimension" or
-// "Special character" or "No mother defined yet" where that is the
-// standing, else the mother — or mothers — with first and second.
+// "Special character" where that is the standing, nothing where
+// there is no mother line, else the mother — or mothers — with first and second.
 // A letter that is also a special character carries both — "Own
 // dimension — special character", or the mother with "— special
 // character" beside it.
@@ -192,7 +192,7 @@ function mgMothers(name) {
   if (m.kind === 'special') return 'Special character.';
   const special = isSpecial(name) ? ' — special character' : '';
   if (m.kind === 'own') return 'Own dimension' + special + '.';
-  if (m.kind === 'none') return 'No mother defined yet.';
+  if (m.kind === 'none') return '';
   if (m.second) return mgMotherBit(m.first) + ' first; ' + mgMotherBit(m.second) + ' second' + special + '.';
   return mgMotherBit(m.first) + special + '.';
 }
@@ -306,7 +306,7 @@ function mgOpenedBy(name) {
       }
       const lines = throughLines(rec);
       const dayIcon = rec.planet === 'Sun' ? SUN_ICON : rec.planet === 'Moon' ? MOON_ICON : null;
-        const compactFacts = facts.map(([label, value]) =>
+        const compactFacts = facts.filter(([, value]) => value).map(([label, value]) =>
           label === 'Planet' ? [label, iconBeside('sign-icon', dayIcon, rec.planet)] : [label, value]);
         return (
           <article class="card gate-entry" data-class={group} data-locked={rec.locked ? 'true' : 'false'} id={'gate-' + rec.name}>
@@ -369,7 +369,9 @@ function mgOpenedBy(name) {
         return (
           <article class="card mg-entry" id={'mg-' + name}>
             <p class="mg-head"><a href={base + 'heaven-gates/#gate-' + name}><span class="heb">{rec.glyph}</span> {DISPLAY[name]} — {rec.pointed}</a> — {rec.translit} · Gematria {rec.gematria}</p>
-            <p class="mg-line"><span class="mg-label">{mgMotherLabel(name)}:</span> <span set:html={mgMothers(name)} /></p>
+            {mgMothers(name) && (
+              <p class="mg-line"><span class="mg-label">{mgMotherLabel(name)}:</span> <span set:html={mgMothers(name)} /></p>
+            )}
             <p class="gate-label">Gates — {gates.length}</p>
             <ol class="mg-gates">
               {gates.map((g) => (

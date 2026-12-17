@@ -110,7 +110,9 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
         document.getElementById(`${prefix}-name`).textContent = DISPLAY[letter.name] || letter.name;
         document.getElementById(`${prefix}-pointed`).textContent = letter.pointed;
         document.getElementById(`${prefix}-meta`).textContent = meta;
-        document.getElementById(`${prefix}-mother`).innerHTML = motherPills(letter.name);
+        const motherEl = document.getElementById(`${prefix}-mother`);
+        motherEl.innerHTML = motherPills(letter.name);
+        motherEl.hidden = !motherEl.innerHTML;
         document.getElementById(`${prefix}-note`).textContent =
           `${letter.organ}, ${letter.sense}. ${letter.note}`;
       };

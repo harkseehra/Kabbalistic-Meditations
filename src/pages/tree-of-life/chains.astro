@@ -73,7 +73,7 @@ const DOUBLE_READINGS = {
 
 // The mother line for a simple, from the author's own mothers
 // definitions: the mother named with her pointed Hebrew where one
-// is defined, and the standing stated where none is.
+// is defined, and nothing where there is no mother line.
 function motherHtml(name) {
   const m = HIS_MOTHERS[name];
   if (!m) return '';
@@ -83,7 +83,7 @@ function motherHtml(name) {
   if (m.kind === 'own') return 'Own dimension' + (m.special ? ' — special character' : '');
   if (m.kind === 'special') return 'Special character';
   if (m.kind === 'mother') return 'Mother';
-  return 'No mother defined yet';
+  return '';
 }
 ---
 
