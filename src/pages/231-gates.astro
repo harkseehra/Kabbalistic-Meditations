@@ -70,6 +70,7 @@ const letters = ORDER.map((name) => {
 // renders the gate cards on selection; gate numbers count
 // pairs once in letter order — Alef with Beth is gate 1,
 // Shin with Tav is gate 231.
+const TREE_PATHS = {He:['Keter','Chakhmah'],Vav:['Keter','Binah'],Dalet:['Keter','Tiferet'],Shin:['Binah','Chakhmah'],Gimel:['Binah','Gevurah'],Kuf:['Binah','Chesed'],Ayin:['Binah','Tiferet'],Bet:['Chakhmah','Chesed'],Zayin:['Chakhmah','Gevurah'],Tet:['Chakhmah','Tiferet'],Alef:['Gevurah','Chesed'],Tzadi:['Gevurah','Tiferet'],Peh:['Gevurah','Hod'],Chet:['Chesed','Tiferet'],Kaf:['Chesed','Netzach'],Yud:['Tiferet','Netzach'],Samekh:['Tiferet','Hod'],Resh:['Tiferet','Yesod'],Mem:['Netzach','Hod'],Nun:['Netzach','Yesod'],Lamed:['Hod','Yesod'],Tav:['Yesod','Malkhut']};
 const initialDict = 0;
 const initialWheel = [1, 13];
 ---
@@ -132,7 +133,7 @@ const initialWheel = [1, 13];
     <p>Sefer Yetzirah via <a class="text-link" href="https://www.sefaria.org/Sefer_Yetzirah.2">Sefaria</a> — the wheel and the 231 gates, chapter 2; the letters' standings, chapters 3–5.</p>
   </div>
 
-  <script type="application/json" id="gates-data" set:html={JSON.stringify({ letters, initialDict, initialWheel })}></script>
+  <script type="application/json" id="gates-data" set:html={JSON.stringify({ letters, initialDict, initialWheel, treePaths: TREE_PATHS })}></script>
   <script>
     function initGates() {
     const dataEl = document.getElementById('gates-data');
@@ -158,6 +159,44 @@ const initialWheel = [1, 13];
         + esc(l.display) + ' <span class="heb" lang="he">' + esc(l.pointed) + '</span></p>'
         + '<div class="gate-facts">' + rows + '</div></div>';
     }
+
+    const POINTED={Keter:'כֶּתֶר',Chakhmah:'חָכְמָה',Binah:'בִּינָה',Daat:'דַּעַת',Chesed:'חֶסֶד',Gevurah:'גְּבוּרָה',Tiferet:'תִּפְאֶרֶת',Netzach:'נֶצַח',Hod:'הוֹד',Yesod:'יְסוֹד',Malkhut:'מַלְכוּת'};
+    const NODES={Keter:[300,58],Chakhmah:[478,148],Binah:[122,148],Daat:[300,232],Chesed:[478,318],Gevurah:[122,318],Tiferet:[300,402],Netzach:[478,502],Hod:[122,502],Yesod:[300,592],Malkhut:[300,702]};
+    const TP=data.treePaths;
+    function road(a,b){
+      const A=TP[L[a].name],B=TP[L[b].name];
+      if(A.some(x=>B.includes(x))) return [A.find(x=>B.includes(x))];
+      const adj={}; Object.values(TP).forEach(([x,y])=>{(adj[x]=adj[x]||[]).push(y);(adj[y]=adj[y]||[]).push(x);});
+      const q=A.map(x=>[x]),seen=new Set(A);
+      while(q.length){const r=q.shift(),last=r[r.length-1];
+        if(B.includes(last)) return r;
+        for(const n of adj[last]||[]) if(!seen.has(n)){seen.add(n);q.push([...r,n]);}}
+      return [];
+    }
+    function treeSVG(i,j){
+      const A=TP[L[i].name],B=TP[L[j].name],r=road(i,j);
+      const line=(x,y,cls)=>'<line x1="'+NODES[x][0]+'" y1="'+NODES[x][1]+'" x2="'+NODES[y][0]+'" y2="'+NODES[y][1]+'" class="'+cls+'"/>';
+      let out='<svg class="gate-tree-svg" viewBox="0 0 600 760" role="img" aria-label="Tree of Life: '+esc(L[i].display)+' and '+esc(L[j].display)+' paths highlighted">';
+      for(const [x,y] of Object.values(TP)) out+=line(x,y,'gt-path');
+      if(r.length>1) for(let k=0;k<r.length-1;k++) out+=line(r[k],r[k+1],'gt-road');
+      out+=line(A[0],A[1],'gt-lit')+line(B[0],B[1],'gt-lit');
+      const lit=new Set([...A,...B,...r]);
+      for(const [name,[x,y]] of Object.entries(NODES)){
+        out+='<g class="gt-node'+(lit.has(name)?' is-lit':'')+(name==='Daat'?' is-daat':'')+'"><circle cx="'+x+'" cy="'+y+'" r="'+(name==='Daat'?30:44)+'"/>'
+        +'<text x="'+x+'" y="'+(y-2)+'" class="gt-sef">'+name+'</text>'
+        +'<text x="'+x+'" y="'+(y+17)+'" class="gt-sef-heb" lang="he">'+POINTED[name]+'</text></g>';
+      }
+      [[i,A],[j,B]].forEach(([idx,[x,y]])=>{
+        const mx=(NODES[x][0]+NODES[y][0])/2,my=(NODES[x][1]+NODES[y][1])/2;
+        out+='<g class="gt-badge"><circle cx="'+mx+'" cy="'+my+'" r="21"/><text x="'+mx+'" y="'+my+'" lang="he">'+esc(L[idx].glyph)+'</text></g>';
+      });
+      return out+'</svg>';
+    }
+    function treeReading(i,j){
+      const A=TP[L[i].name],B=TP[L[j].name],r=road(i,j);
+      const join=r.length===1?'The two paths meet at '+r[0]+'.':'The road between them runs '+r.join(' → ')+'.';
+      return esc(L[i].display)+' stands on '+A[0]+'–'+A[1]+'; '+esc(L[j].display)+' stands on '+B[0]+'–'+B[1]+'. '+join;
+    }
     function gateCard(i, j) {
       const a = L[i], b = L[j];
       return '<article class="card gate-card">'
@@ -171,6 +210,8 @@ const initialWheel = [1, 13];
         + ' · Reversed <span class="heb" lang="he">' + esc(b.glyph + a.glyph) + '</span>'
         + ' · Together ' + (a.gematria + b.gematria) + '</p>'
         + '<div class="gate-columns">' + letterColumn(a) + letterColumn(b) + '</div>'
+        + '<footer class="gate-foot"><button type="button" class="chip gate-tree-btn" aria-expanded="false">Tree of Life</button></footer>'
+        + '<div class="gate-tree" hidden>' + treeSVG(i,j) + '<p class="gate-tree-reading">' + treeReading(i,j) + '</p></div>'
         + '</article>';
     }
 
@@ -192,6 +233,11 @@ const initialWheel = [1, 13];
     }
     dictBtns.forEach((btn) => btn.addEventListener('click', () => renderDict(Number(btn.dataset.index))));
     renderDict(data.initialDict);
+    document.addEventListener('click',(e)=>{
+      const btn=e.target.closest('.gate-tree-btn'); if(!btn) return;
+      const panel=btn.closest('.gate-card').querySelector('.gate-tree');
+      const open=panel.hidden; panel.hidden=!open; btn.setAttribute('aria-expanded',String(open));
+    });
 
     // --- The wheel: 22 letters in a circle, Alef at the right,
     // reading right to left around the rim. The ring turns as
@@ -379,4 +425,22 @@ const initialWheel = [1, 13];
     :global(.gate-columns) { gap: var(--space-3); }
     :global(.gate-chain) { font-size: 1.75rem; }
   }
+
+  :global(.gate-foot){border-top:1px solid var(--rule);padding-top:var(--space-3);display:flex;justify-content:flex-end}
+  :global(.gate-tree){background:var(--wash,var(--paper));border:1px solid var(--rule);border-radius:var(--radius-sm);padding:20px 12px;text-align:center}
+  :global(.gate-tree-svg){width:min(100%,470px);height:auto;display:block;margin:0 auto}
+  :global(.gt-path){stroke:var(--rule);stroke-width:2}
+  :global(.gt-road){stroke:#B45309;stroke-width:3.5;stroke-dasharray:8 7;stroke-linecap:round}
+  :global(.gt-lit){stroke:#D97706;stroke-width:7;stroke-linecap:round}
+  :global(.gt-node circle){fill:var(--paper-raised);stroke:var(--ink-dim);stroke-width:1.6}
+  :global(.gt-node.is-lit circle){stroke:#B45309;stroke-width:2.6}
+  :global(.gt-node.is-daat circle){stroke-dasharray:5 5}
+  :global(.gt-sef){font-family:var(--font-heading);font-size:20px;text-transform:uppercase;font-weight:600;letter-spacing:.02em;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+  :global(.gt-sef-heb){font-family:var(--font-hebrew);font-size:24px;font-weight:700;fill:var(--hebrew-color);text-anchor:middle}
+  :global(.gate-tree-legend){font-family:var(--font-mono);font-size:11px;letter-spacing:.04em;color:var(--ink-dim);margin:8px auto 0;max-width:52ch}
+  :global(.gt-sef-sub){font-family:var(--font-mono);font-size:9px;fill:var(--ink-dim);text-anchor:middle}
+  :global(.gt-badge circle){fill:#D97706;stroke:var(--paper-raised);stroke-width:2.5}
+  :global(.gt-badge text){font-family:var(--font-hebrew);font-weight:700;font-size:22px;fill:#1B1C26;text-anchor:middle;dominant-baseline:central}
+  :global(.gate-tree-reading){font-size:var(--t-sm);color:var(--ink-dim);margin:12px auto 0;max-width:46ch;overflow-wrap:break-word}
+  @media(max-width:640px){:global(.gate-tree){padding:14px 2px}}
 </style>
