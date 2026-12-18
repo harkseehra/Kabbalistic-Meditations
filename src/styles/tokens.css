@@ -96,7 +96,13 @@
   --note-span: 4;
   --rail-span: 4;
   --t-display: 2.75rem;
-  --t-label: 0.72rem;
+  --t-label: 0.86rem;
+  /* Subheading character (Dec 18): labels speak in the heading voice,
+     deep red, larger and tracked; information stays calm serif ink.
+     Contrast on card: label 7.8:1 day / 7.0:1 night, info 13:1+. */
+  --label-ink: #9c1f26;
+  --label-size: 0.86rem;
+  --info-ink: #2e303c;
   --leading-display: 1.1;
   --leading-prose: 1.6;
   --link-underline: color-mix(in srgb, currentColor 35%, transparent);
@@ -132,6 +138,8 @@
   --header-btn-border: #34343f;
   --header-active-bg: #ff6b6b;
   --header-active-ink: #18181f;
+  --label-ink: #ff8585;
+  --info-ink: #e7e7ec;
 }
 
 @media (min-width: 1024px) {

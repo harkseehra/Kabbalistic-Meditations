@@ -1,0 +1,128 @@
+/* Subheading character (General, Dec 18) — one shared layer for
+   every page, global and standalone alike, so labels can never
+   drift apart again.
+
+   The fault: small fact labels (Body part, Sense, Element, Mother)
+   were 0.72rem muted mono beside larger serif / blue information
+   text, so the eye read the value first and had to work to find
+   what it was. The rule that kills it: a label speaks in the
+   heading voice — Oswald, uppercase, tracked, deep red, with a
+   short red tick before it — while information stays calm
+   Baskervville ink (Hebrew keeping its blue / night green).
+   Distinction is never colour alone: face, case, weight, tracking,
+   size and the tick all say "subheading" at a glance.
+   Contrast on the card ground: label 7.8:1 day, 7.0:1 night;
+   information 13:1 and up. Words unchanged; presentation only.
+   !important on the character properties only, because page-scoped
+   and standalone-duplicate rules otherwise outrank this layer. */
+
+/* Headings proper: full heading weight, ink, a touch more track. */
+main h2, main h3, main h4, main h5, main h6 {
+  color: var(--ink) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+}
+
+/* Small subheadings and fact labels, everywhere they stand. */
+.section-label,
+.type-label,
+.note-label,
+.margin-note .note-label,
+.fact-label,
+.fact-grid dt,
+dt,
+th,
+.letter-card .label,
+.gate-label,
+.mg-label,
+.ref-label,
+.ref-facts dt,
+.gate-fact dt,
+.prayer-fact dt,
+.mothers-label,
+.lv-label,
+.dname,
+.field label,
+.filters > span,
+.tree-focus-label,
+.tree-prophets-label,
+.tree-birth-field > span,
+.shape-caption,
+.course-row-head,
+legend,
+caption {
+  font-family: var(--font-heading) !important;
+  font-size: var(--label-size) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.13em !important;
+  text-transform: uppercase !important;
+  color: var(--label-ink) !important;
+  line-height: 1.35 !important;
+}
+
+/* The tick: a short red rule before the label, so the eye lands
+   on the subheading before the information under it. Section
+   labels keep their journal number instead; table heads take a
+   strong rule under the row (below). */
+.fact-label::before,
+.fact-grid dt::before,
+dt::before,
+.type-label::before,
+.note-label::before,
+.letter-card .label::before,
+.gate-label::before,
+.mg-label::before,
+.ref-label::before,
+.mothers-label::before,
+.lv-label::before,
+.dname::before {
+  content: "" !important;
+  display: inline-block;
+  width: 18px;
+  height: 2px;
+  margin-inline-end: 8px;
+  vertical-align: middle;
+  background: var(--label-ink);
+}
+
+/* Table heads: same voice, ruled strongly beneath. */
+th {
+  border-bottom: 2px solid var(--label-ink) !important;
+}
+
+/* Information text: calm serif ink, sentence case, no tracking —
+   clearly the answer, never mistaken for the subheading. */
+.fact-value,
+.fact-grid dd,
+dd,
+td,
+.gate-meta,
+.prayer-meta,
+.meta-line,
+.letter-card .meta,
+.chains-facts,
+.tree-legend,
+.gate-locked-note,
+.alpha-sub,
+.course-progress-label {
+  font-family: var(--font-serif) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--info-ink) !important;
+}
+
+/* Hebrew information keeps its own face and tint, untracked. */
+td.hebrew, dd .heb, .fact-value .heb, td .heb {
+  font-family: var(--font-hebrew) !important;
+  color: var(--hebrew-color) !important;
+  letter-spacing: 0 !important;
+}
+
+/* Shahmukhi text is never tracked or uppercased — tracking breaks
+   the joining of the script. Labels on that page are English and
+   keep the character above; the verse itself is untouched. */
+.pa, [lang="ur"] {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}

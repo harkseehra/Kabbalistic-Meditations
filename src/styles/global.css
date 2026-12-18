@@ -1,4 +1,6 @@
 @import "./tokens.css";
+@import "./labels.css";
+@import "./mobile.css";
 
 *, *::before, *::after {
   box-sizing: border-box;

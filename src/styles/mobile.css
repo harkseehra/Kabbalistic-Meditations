@@ -1,0 +1,85 @@
+/* Mobile horizontal layer (Dec 18, General's screenshot audit).
+   Desktop keeps its richer multi-column measure. On a phone every
+   information card takes the full width and reads horizontally:
+   label left, value right, no narrow vertical columns, and no
+   ordinary word ever broken in the middle. */
+@media (max-width: 760px) {
+  main, main *, footer * { overflow-wrap: normal !important; word-break: normal !important; hyphens: none !important; }
+  /* Long addresses are the one exception: they may break anywhere. */
+  main a[href^="http"] { overflow-wrap: anywhere !important; }
+
+  /* Every card grid: one wide horizontal card per row. */
+  .card-grid, .ref-cards, .alphabet-grid, .alpha-list, .prayer-list,
+  .transit-grid, .mothers-grid, .gate-grid, .wheel-layout,
+  .chains-list, .chains-doubles, .today-grid, .today-letters-grid,
+  .cards, .mothers, .week, .form-grid, .tree-birth-grid,
+  .gates-group, [data-section="sefirot"], [data-section="mothers"],
+  [data-section="doubles"], [data-section="elementals"],
+  [data-section="mother-gates"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .ref-cards .ref-card, .mothers-cards .ref-card,
+  .doubles-cards .ref-card, .holy-names-cards .ref-card,
+  .letters-cards .ref-card { grid-column: 1 / -1 !important; }
+
+  /* Facts: horizontal label–value rows across the full card. */
+  .fact-grid, .facts, .ref-facts, .gate-facts, .prayer-facts,
+  .course-facts, .week-row .facts {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0 !important; text-align: left !important;
+  }
+  .fact-grid > div, .facts > div, .ref-facts > div, .gate-fact,
+  .prayer-facts > div, .course-facts .fact, .lv-facts > div {
+    display: grid !important;
+    grid-template-columns: 118px minmax(0, 1fr) !important;
+    column-gap: 18px !important; align-items: baseline !important;
+    padding: 12px 0 !important; border-bottom: 1px solid var(--rule, var(--line)) !important;
+    text-align: left !important;
+  }
+  .fact-grid > div:last-child, .facts > div:last-child,
+  .ref-facts > div:last-child, .gate-fact:last-child,
+  .prayer-facts > div:last-child, .course-facts .fact:last-child {
+    border-bottom: 0 !important;
+  }
+  .fact-label, .fact-grid dt, .ref-facts dt, .gate-fact dt,
+  .prayer-facts dt, dt {
+    white-space: normal !important; margin: 0 !important;
+    min-width: 118px !important;
+  }
+  .fact-value, .fact-grid dd, .ref-facts dd, .gate-fact dd,
+  .prayer-facts dd, dd {
+    margin: 0 !important; text-align: left !important;
+    justify-content: flex-start !important;
+  }
+  .ref-fact-wide, .gate-fact:last-child:nth-child(odd) { grid-column: auto !important; }
+  .ref-block, .ref-label, .fact-line { text-align: left !important; justify-content: flex-start !important; }
+
+  /* 231 Gates: the two letters stack full-width, facts as rows. */
+  .gate-columns { grid-template-columns: minmax(0, 1fr) !important; gap: 28px !important; }
+  .gate-facts { display: grid !important; }
+  .gate-facts > div, .gate-facts .fact {
+    display: grid !important; grid-template-columns: 118px minmax(0,1fr) !important;
+    column-gap: 18px !important; align-items: baseline !important; padding: 10px 0 !important;
+  }
+
+  /* Week strip / rows / courses: full-width horizontal rows. */
+  .week-strip { grid-template-columns: minmax(0,1fr) !important; overflow-x: visible !important; }
+  .week-cell { display: flex !important; align-items: center !important; gap: 16px !important; text-align: left !important; }
+  .week-row, .course-row { grid-template-columns: minmax(0,1fr) !important; }
+  .today-letter-body { grid-template-columns: 88px minmax(0,1fr) !important; }
+
+  /* Alphabet / Heaven Gates heads keep horizontal room. */
+  .alphabet-letter { text-align: left !important; }
+  .alphabet-frame { margin: 0 !important; }
+  .alphabet-heb { text-align: left !important; }
+  .gate-head { grid-template-columns: 56px 44px minmax(0,1fr) !important; }
+  .chip-row .chip, .gate-chips .gate-chip { flex: 1 1 140px !important; }
+}
+@media (max-width: 380px) {
+  .fact-grid > div, .facts > div, .ref-facts > div, .gate-fact,
+  .prayer-facts > div, .course-facts .fact, .lv-facts > div,
+  .gate-facts > div, .gate-facts .fact {
+    grid-template-columns: 104px minmax(0, 1fr) !important; column-gap: 14px !important;
+  }
+  .fact-label, .fact-grid dt, .ref-facts dt, .gate-fact dt, .prayer-facts dt, dt { min-width: 104px !important; }
+}
