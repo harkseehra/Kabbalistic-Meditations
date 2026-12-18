@@ -91,7 +91,7 @@ function rowFacts(letter) {
       const facts = letter ? rowFacts(letter).filter(([, value]) => value) : [];
       return (
         <article class:list={['prayer-item', { 'prayer-breath': r.n > 1 && r.n % 8 === 1 }]} id={`verse-${r.n}`} data-class={GROUP(r.cls)}>
-          <span class="prayer-n sign-badge" aria-label="Verse {r.n}">{r.n}</span>
+          <span class="prayer-n sign-badge" aria-label={`Verse ${r.n}`}>{r.n}</span>
           <div class="prayer-verse">
             <p class="prayer-act"><span class="pa">{paVerse(r.n)}</span></p>
           </div>
@@ -155,49 +155,56 @@ function rowFacts(letter) {
 </PaLayout>
 
 <style>
-  /* Diagram C (blueprint rebuild, Dec 16): the prayer open, no
-     boxes — each verse a full-width row on the 12-column chart:
-     number 1 column, verse 7, letter and its facts 4, hairline
-     below, a deeper breath every eight verses. The global card
-     treatment (.prayer-list / .prayer-item) is set aside here, on
-     this page only. Everything the card carried is still in the
-     row: Hebrew, verse, name and class, gematria and shape, and
-     every fact with its sign and organ icons. */
+  /* Prayer cards (General, Dec 18): each entry its own proper
+     card — circled verse number, verse, Hebrew, name/class,
+     gematria/shape and facts together inside one bordered surface.
+     Heading + filter chips + card tray are one connected unit
+     (surfaces.css); entry cards stand distinct inside the tray on
+     the deeper paper tone. (Root cause of 'no cards': the Dec 16
+     Diagram C row style set background:none/border:none here,
+     overriding the global card treatment — verses were bare rows.) */
   .prayer-head { align-items: start; }
   .prayer-head h1 { margin-bottom: 0; }
   .prayer-head p { margin-bottom: 0; }
-  /* Filter in one row, always — it scrolls sideways on a phone
-     rather than wrapping into a block. */
+  /* Filter wraps, never scrolls sideways (General, Dec 18): all
+     five classes visible on the phone, 44px+ targets, no clip,
+     band touching the card tray below it. */
   .chip-row {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin: var(--space-4) 0 0;
-    padding-bottom: 2px;
+    flex-wrap: wrap;
+    overflow: visible;
+    margin: 0;
+    gap: 12px;
   }
-  .chip-row::-webkit-scrollbar { display: none; }
-  .chip-row .chip { flex: none; }
+  .chip-row .chip {
+    flex: 1 1 30%;
+    min-height: 48px;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+  }
+  @media (max-width: 640px) {
+    .chip-row { gap: 10px; padding: 16px; }
+    .chip-row .chip { flex-basis: 30%; padding: 10px 8px; }
+  }
   .prayer-list {
-    display: block;
-    margin-top: var(--space-3);
-    border-top: 1px solid var(--rule);
+    display: grid;
+    gap: var(--card-inner-gap);
   }
   .prayer-item {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--grid-gutter);
     align-items: start;
-    background: none;
-    border: none;
-    border-bottom: 1px solid var(--rule);
-    border-radius: 0;
-    padding: var(--space-4) 0;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-card);
+    padding: var(--card-pad);
     scroll-margin-top: 118px;
   }
   .prayer-item[hidden] { display: none; }
   /* The breath every eight: verses 9, 17 and 25 open a new
      gathering, with air above and the rule kept. */
-  .prayer-item.prayer-breath { margin-top: var(--space-6); }
+  .prayer-item.prayer-breath { margin-top: var(--space-4); }
   .prayer-n {
     grid-column: span 1;
     font-family: var(--font-mono);
@@ -261,12 +268,12 @@ function rowFacts(letter) {
     .prayer-item {
       grid-template-columns: 2.5rem minmax(0, 1fr);
       row-gap: var(--space-3);
-      padding: var(--space-4) 0;
+      padding: 24px;
     }
     .prayer-n { grid-column: 1; }
     .prayer-verse { grid-column: 2; }
     .prayer-side { grid-column: 2; }
-    .prayer-item.prayer-breath { margin-top: var(--space-5); }
+    .prayer-item.prayer-breath { margin-top: var(--space-3); }
   }
 </style>
 

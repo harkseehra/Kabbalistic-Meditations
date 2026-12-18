@@ -107,3 +107,434 @@ main > p:empty, .dict-standing:empty, .note:empty { display: none; }
     background: transparent; border: 0; border-radius: 0; padding: 0;
   }
 }
+
+/* Connected units (General, Dec 18): a heading and the content it
+   heads are ONE card — shared surface, shared border, no gap, no
+   seam. Separation lives only between distinct sections: the large
+   section gap sits above each head, nothing inside the unit.
+   Rules: head + content merge; controls merge to what they control;
+   prose + margin note share one surface; notes/sources attach to
+   the unit above them. */
+:is(main > h1, .section-head, main > .page-head, main > .prayer-head):has(+ *:not([hidden]):not(footer)) {
+  margin-bottom: 0 !important;
+  border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+:is(main > h1, .section-head, main > .page-head, main > .prayer-head) + *:not([hidden]):not(footer) {
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  margin-top: 0 !important;
+  padding: var(--card-pad);
+}
+/* A lone entry card under its head is the unit itself, not a tray. */
+:is(.section-head, main > h1) + :is(article.card, .card) { padding: var(--card-pad); }
+/* Card grids under a head become the unit's tray: inner cards keep
+   their own borders, the tray joins them to the heading. */
+:is(main > h1, .section-head, main > .page-head, main > .prayer-head) + :is(.grid12, .alphabet-grid, .mothers-grid, .mothers-cards, .doubles-cards, .holy-names-cards, .ref-cards, .cards, .card-grid, .letters-cards, .today-grid, .week-grid, .gates-list, .prayer-list, .alpha-list, .chains-kind) {
+  padding: var(--card-pad);
+}
+/* Section intro paragraph between head and content joins both ways. */
+:is(.section-head, main > h1) + :is(p.note, p.gates-lede, p.dim, p.page-intro, p.intro-col, p.lede):has(+ *:not([hidden])) {
+  border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  margin-bottom: 0 !important;
+  padding-bottom: var(--space-3);
+}
+:is(.section-head, main > h1) + :is(p.note, p.gates-lede, p.dim, p.page-intro, p.intro-col, p.lede) + *:not([hidden]) {
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  margin-top: 0 !important;
+  padding: var(--card-pad);
+}
+/* Controls attach to the content they control; a head above the
+   controls chains through: head + controls + content, one unit. */
+:is(.chip-row, .controls, .filters, .letter-picker):has(+ *:not([hidden]):not(footer)) {
+  margin-bottom: 0 !important;
+  border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+:is(.chip-row, .controls, .filters, .letter-picker) + *:not([hidden]):not(footer) {
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  margin-top: 0 !important;
+  padding: var(--card-pad);
+}
+:is(main > h1, .section-head, main > .page-head, main > .prayer-head) + :is(.chip-row, .controls, .filters, .letter-picker) {
+  border-radius: 0;
+  padding: var(--space-3) var(--card-pad);
+}
+/* Prose + margin note: one surface wherever they stand together,
+   head or no head. The note is divided by a hairline, not a gap. */
+.grid12:has(> .prose-col):has(> .margin-note),
+.grid12:has(> .intro-col):has(> .margin-note) {
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  padding: var(--card-pad);
+}
+.grid12 > :is(.prose-col, .intro-col, .margin-note, .note, .page-intro, .lede) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.grid12 > .margin-note { border-top: 1px solid var(--rule); padding-top: var(--space-3); }
+@media (min-width: 1024px) {
+  .grid12 > .margin-note { border-top: 0; border-left: 1px solid var(--rule); padding-top: 0; padding-left: var(--space-4); }
+}
+/* When the prose grid is the lower half of a headed unit, its top
+   corners square off to meet the heading. */
+:is(main > h1, .section-head, main > .page-head, main > .prayer-head) + .grid12:has(> .prose-col),
+:is(main > h1, .section-head, main > .page-head, main > .prayer-head) + .grid12:has(> .intro-col) {
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+/* Notes and sources attach to the section above them. */
+main > :is(.note, .src, .sources, .chains-sources, .tree-legend) {
+  margin-top: 0;
+}
+:is(.grid12, .card, .gates-list, .prayer-list, .alpha-list, .table-scroll, .chains-table-wrap) + :is(.note, .src, .sources, .chains-sources) {
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  margin-top: 0 !important;
+}
+@media (max-width: 640px) {
+  :is(main > h1, .section-head, main > .page-head, main > .prayer-head) + *:not([hidden]):not(footer),
+  :is(.chip-row, .controls, .filters, .letter-picker) + *:not([hidden]):not(footer),
+  .grid12:has(> .prose-col):has(> .margin-note),
+  .grid12:has(> .intro-col):has(> .margin-note) { padding: 24px; }
+  :is(main > h1, .section-head, main > .page-head, main > .prayer-head) + :is(.chip-row, .controls, .filters, .letter-picker) { padding: 16px 24px; }
+}
+
+/* Nested controls stay plain inside their surface; controls that
+   follow a section intro attach upward into the same unit. */
+.wheel-side .letter-picker, .controls .chip-row, .card .chip-row {
+  background: transparent; border: 0; border-radius: 0; padding: 0;
+}
+.wheel-side .letter-picker + *, .controls .chip-row + * {
+  background: transparent; border: 0; border-radius: 0; padding: 0; margin-top: revert;
+}
+:is(.grid12, .prose-col, .page-intro, .lede):has(+ :is(.chip-row, .controls, .filters, .letter-picker)) {
+  margin-bottom: 0 !important;
+  border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+:is(.grid12, .prose-col, .page-intro, .lede) + :is(.chip-row, .controls, .filters, .letter-picker) {
+  margin-top: 0 !important;
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* Connected units, deeper (General, Dec 18): the first pass joined
+   a heading only to the FIRST sibling under it, so Heaven Gates
+   sefirot, the Tree body table and the 231 sections still stood
+   individually after that first piece. Now the whole section is
+   one unit: a tray surface holding heading + intro + controls +
+   every card, heading plain inside its own tray, entry cards one
+   tone deeper so they stand distinct within it. Separation lives
+   only between units. */
+.connected-unit, .gates-group, .tree-body {
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  padding: var(--card-pad);
+  margin-top: var(--section-gap);
+}
+.connected-unit > .section-head,
+.gates-group > .section-head,
+.tree-body > .section-head {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 0 var(--space-4) !important;
+}
+.connected-unit > :is(p, .gates-lede, .dict-standing, .note, .src),
+.tree-body > :is(p, .tree-body-source, .tree-body-note) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.connected-unit > :is(.letter-picker, .controls, .chip-row, .filters) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: var(--space-3) 0;
+}
+.connected-unit .gate-grid, .connected-unit .wheel-layout { margin-top: var(--space-3); }
+.connected-unit :is(.gate-card, .wheel-card, .wheel-side),
+.gates-group > :is(article.card, p.card),
+.tree-body .tree-body-wrap {
+  background: var(--paper);
+}
+.tree-body .tree-body-wrap { border: 1px solid var(--rule); border-radius: var(--radius-card); }
+.tree-body > .tree-body-note { margin-top: var(--space-3); }
+.tree-body > .tree-body-note:last-child { margin-bottom: 0; }
+
+/* Heaven Gates: each group is the unit. Cards inside keep their
+   grid; the tray joins heading to every sefirah/letter, not just
+   the first. Filter row touches the first tray — controls joined
+   to what they control. */
+.gates-list { gap: 0 !important; }
+.gates-group { gap: var(--card-inner-gap) !important; }
+.gates-group:first-child { margin-top: 0; }
+.chip-row + .gates-list {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin-top: 0 !important;
+}
+.chip-row:has(+ .gates-list) { margin-bottom: 0 !important; border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.gates-list > .gates-group:first-child { border-top-left-radius: 0; border-top-right-radius: 0; }
+.gates-group[hidden] { display: none !important; }
+
+/* Tree of Life: page head + diagram/rail one unit (the hidden
+   print head sits between them in the markup), Body tray above. */
+.tree-page > .page-head {
+  margin-bottom: 0 !important;
+  border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.tree-page > .tree-layout {
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  margin-top: 0 !important;
+  padding: var(--card-pad);
+}
+.tree-layout .tree-diagram { background: transparent; border: 0; border-radius: 0; padding: 0; }
+.tree-layout .tree-rail { background: var(--paper); }
+.tree-layout .tree-legend { background: transparent; border: 0; border-radius: 0; padding: 0; }
+
+/* Page titles inside page wrappers (231, Alphabet, Chains) join
+   their intro the same way main > h1 does elsewhere. */
+:is(.gates-page, .alphabet-page, .chains-page) > h1 {
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-bottom: 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  padding: var(--card-pad);
+  margin-bottom: 0 !important;
+}
+:is(.gates-page, .alphabet-page, .chains-page) > h1 + .grid12 {
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  margin-top: 0 !important;
+  padding: var(--card-pad);
+}
+
+/* Multi-sibling sections site-wide: the second and third pieces
+   under a head belong to the same unit — squared seam, no gap,
+   shared surface — until the next head. Covers Practice (sit,
+   letters, twelve), Mothers (alphabet, prayer order, planets),
+   Horoscope/Birth (today, chart), Chains (kinds, doubles,
+   simples), Specimen, Today (h1 + line + cards + name + strip). */
+.section-head + * + :is(.grid12, .letter-card, .prayer-list, .alpha-list,
+  .today-grid, .today-letters-grid, .note, .chains-doubles,
+  .chains-table-wrap, .letters-cards, .ref-cards, .card-grid, .week,
+  .controls, .filters, .snapshot, .src, .transit-grid, #chart, #week-chart, #courses-chart),
+.section-head + * + * + :is(.alpha-list, .prayer-list, .note, .src,
+  .chains-sources, .grid12, .today-grid, #chart),
+main > h1 + p.dim + .transit-grid,
+main > h1 + p.dim + noscript + .transit-grid {
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  margin-top: 0 !important;
+  padding: var(--card-pad);
+}
+.section-head + *:has(+ :is(.grid12, .letter-card, .prayer-list, .alpha-list,
+  .today-grid, .today-letters-grid, .note, .chains-doubles,
+  .chains-table-wrap, .letters-cards, .ref-cards, .card-grid, .week,
+  .controls, .filters, .snapshot, .src, .transit-grid, #chart, #week-chart, #courses-chart)),
+.section-head + * + *:has(+ :is(.alpha-list, .prayer-list, .note, .src,
+  .chains-sources, .grid12, .today-grid, #chart)) {
+  margin-bottom: 0 !important;
+  border-bottom: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+/* Chains kinds: five kind rows under one head chain together. */
+.section-head + .chains-kind + .chains-kind,
+.chains-kind + .chains-kind {
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  margin-top: 0 !important;
+}
+.chains-kind:has(+ .chains-kind) {
+  margin-bottom: 0 !important;
+  border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+/* Today: name + week strip continue the h1 unit. */
+.transit-grid + .holy-name, .holy-name + .week-strip {
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-top: 0;
+  margin-top: 0 !important;
+  padding: var(--card-pad);
+}
+.transit-grid:has(+ .holy-name), .holy-name:has(+ .week-strip) {
+  margin-bottom: 0 !important;
+  border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.holy-name + .week-strip { border-radius: 0 0 var(--radius-card) var(--radius-card); }
+
+@media (max-width: 640px) {
+  .connected-unit, .gates-group, .tree-body,
+  .tree-page > .tree-layout,
+  :is(.gates-page, .alphabet-page, .chains-page) > h1,
+  :is(.gates-page, .alphabet-page, .chains-page) > h1 + .grid12 { padding: 24px; }
+}
+@media print {
+  .connected-unit, .gates-group, .tree-body, .tree-page > .tree-layout {
+    background: transparent; border: 0; border-radius: 0; padding: 0;
+  }
+}
+
+/* Filter rows on the phone (General, Dec 18): wrap three across,
+   every class visible, 48px targets, nothing scrolling sideways
+   or clipped — Prayer All/Sefirot/Mothers/Doubles/Elements first. */
+@media (max-width: 760px) {
+  .chip-row { flex-wrap: wrap !important; overflow: visible !important; }
+  .chip-row .chip {
+    flex: 1 1 30% !important;
+    min-height: 48px;
+    min-width: 0;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+/* Sources notes attach to the unit above them, never stand alone. */
+.tree-body + .note, .gates-list + .note {
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  margin-top: 0 !important;
+}
+.tree-body:has(+ .note), .gates-list:has(+ .note) > .gates-group:last-child {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* Rendered-seen repairs (Dec 18, screenshot audit at 1440 + 390):
+   nav cut after MOTHERS, Prayer heading double-carded, Heaven
+   filter row bare between trays, chained trays stacking their
+   padding into empty bands, filter chips oversized / two-across
+   on the phone instead of three. */
+
+/* Header: two-row journal masthead on desktop — wordmark and
+   theme toggle on the first row, all ten icon links in one row
+   beneath, nothing cut. Burger below 1320px, where the row
+   truly stops fitting. */
+@media (min-width: 1320px) {
+  #site-header#site-header {
+    grid-template-columns: 1fr auto;
+    column-gap: 1rem; row-gap: 0.15rem;
+    padding: 0.55rem 1.5rem 0.45rem;
+  }
+  #site-header#site-header .site-name { grid-column: 1; grid-row: 1; }
+  #site-header#site-header .nav-toggle { display: none; }
+  #site-header#site-header #theme-toggle { grid-column: 2; grid-row: 1; }
+  #site-header#site-header nav {
+    display: flex; grid-column: 1 / -1; grid-row: 2;
+    flex-wrap: nowrap; justify-self: stretch;
+    justify-content: space-between; gap: 0.7rem;
+  }
+  #site-header#site-header nav a { font-size: 13.5px; letter-spacing: 0.03em; gap: 5px; padding: 0.3rem 0.05rem; }
+  #site-header#site-header .nav-ico, #site-header#site-header .nav-ico svg { width: 15px; height: 15px; }
+}
+@media (max-width: 1319px) {
+  #site-header#site-header { grid-template-columns: 1fr auto auto; column-gap: 0.75rem; row-gap: 0.25rem; padding: 0.55rem 1rem; }
+  #site-header#site-header .site-name { grid-column: 1; grid-row: 1; min-width: 0; }
+  #site-header#site-header .site-wordmark { font-size: 13px; }
+  #site-header#site-header .nav-toggle { display: inline-flex; grid-column: 2; grid-row: 1; }
+  #site-header#site-header #theme-toggle { grid-column: 3; grid-row: 1; }
+  #site-header#site-header nav { display: none; grid-column: 1 / -1; grid-row: 2; flex-direction: column; align-items: flex-end; gap: 0.15rem; padding: 0.4rem 0 0.6rem; }
+  #site-header#site-header.nav-open nav { display: flex; }
+  #site-header#site-header nav a { font-size: 18px; padding: 0.3rem 0.05rem; }
+}
+
+/* No heading card inside its own tray. */
+.prayer-head > h1, .page-head > h1, .grid12 > h1 {
+  background: transparent !important; border: 0 !important;
+  border-radius: 0 !important; padding: 0 !important;
+}
+/* Chained trays share one padding rhythm, not stacked bands. */
+main > h1:has(+ p.dim) { padding-bottom: var(--space-2); }
+main > h1 + p.dim { padding-top: 0; padding-bottom: var(--space-3); }
+main > h1 + p.dim + .transit-grid { padding-top: 0; }
+:is(.gates-page, .alphabet-page, .chains-page) > h1 { padding-bottom: var(--space-3); }
+:is(.gates-page, .alphabet-page, .chains-page) > h1 + .grid12 { padding-top: var(--space-3); }
+.pull-line.epigraph { margin: 0 auto var(--card-gap); }
+.tree-page > .tree-layout { padding-top: var(--space-3); }
+
+/* Filter rows: chips sized to their words on desktop, attached
+   to the tray above and the cards below; three across on phone. */
+.chip-row .chip { flex: 0 1 auto !important; }
+.grid12:has(+ .chip-row), .prayer-head:has(+ .chip-row) {
+  margin-bottom: 0 !important; border-bottom: 0;
+  border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+}
+.grid12 + .chip-row, .prayer-head + .chip-row {
+  margin-top: 0 !important; border-top: 0; border-radius: 0;
+  padding: var(--space-3) var(--card-pad);
+}
+.chip-row:has(+ .gates-list), .chip-row:has(+ .prayer-list) {
+  margin-bottom: 0 !important; border-bottom: 0;
+  border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+}
+@media (max-width: 760px) {
+  .chip-row .chip { flex: 1 1 calc(33.333% - 8px) !important; padding: 10px 4px !important; }
+  .grid12 + .chip-row, .prayer-head + .chip-row { padding: 16px 24px; }
+}
+
+/* Second rendered pass: phone chips three across (min-content was
+   forcing two), Prayer cards one horizontal column on desktop so
+   the fact side never squeezes into vertical letters, first
+   Heaven card keeps its top border inside its tray. */
+@media (max-width: 760px) {
+  .chip-row { gap: 8px !important; }
+  .chip-row .chip {
+    flex: 1 1 calc(33.333% - 6px) !important;
+    min-width: 0 !important;
+    font-size: 12px !important; letter-spacing: 0.02em !important;
+    padding: 10px 2px !important;
+  }
+}
+@media (min-width: 821px) {
+  .prayer-list { grid-template-columns: minmax(0, 1fr) !important; }
+}
+.gates-group > article.card { border-top: 1px solid var(--rule) !important; }
+.prayer-head { row-gap: var(--space-3) !important; }
+@media (max-width: 760px) {
+  .chip-row.chip-row { gap: 8px !important; }
+  .chip-row.chip-row .chip { flex-basis: calc(33.333% - 6px) !important; }
+}

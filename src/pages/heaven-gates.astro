@@ -414,11 +414,18 @@ function mgOpenedBy(name) {
               || (f === 'locked' ? it.getAttribute('data-locked') === 'true' : it.getAttribute('data-class') === f);
             it.hidden = !show;
           });
-          // A filter other than 'all' leaves most sections empty, so
-          // the section heads and the contents strip hide until 'all'
-          // is active again.
-          var showSections = f === 'all';
-          headings.forEach(function (h) { h.hidden = !showSections; });
+          // Each group is one connected tray (heading + its cards):
+          // the heading stays with its cards, and a group the filter
+          // empties hides whole — no empty tray standing alone.
+          headings.forEach(function (h) { h.hidden = false; });
+          document.querySelectorAll('.gates-group').forEach(function (g) {
+            var lockedCard = g.querySelector('.locked-card');
+            if (lockedCard) lockedCard.hidden = !(f === 'all' || f === 'locked');
+            var anyVisible = Array.prototype.some.call(
+              g.querySelectorAll('article, .locked-card'),
+              function (el) { return !el.hidden; });
+            g.hidden = !anyVisible;
+          });
         });
       });
     }
