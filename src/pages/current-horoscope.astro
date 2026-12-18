@@ -1,4 +1,5 @@
 ---
+import '../styles/tokens.css';
 import { GEMATRIA, pointedOf } from '../lib/letters.js';
 import { DISPLAY, motherHtmlMap, motherTextMap, motherPillMap, motherTintMap } from '../lib/mothers.js';
 import { SIGN_ICONS } from '../lib/icons-signs.js';
@@ -45,7 +46,7 @@ const MOTHER_DATA = {
     <title>Current Horoscope</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Baskervville:ital,wght@0,400;0,500;0,700;1,400&family=Oswald:wght@400;500;600&family=IM+Fell+French+Canon:ital@0;1&family=Frank+Ruhl+Libre:wght@400;500&family=Redaction+10&family=Teko:wght@500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Baskervville:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+Hebrew:wght@400;500;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <!-- Apply saved theme before paint; day is the default, night follows
          the saved choice or the system preference -->
     <script is:inline>
@@ -63,13 +64,13 @@ const MOTHER_DATA = {
            small 1.5x, title large 1.375x. These tokens match
            src/styles/tokens.css exactly; the html root is 1.35rem so 1rem
            here is the base size on this page, same as BaseLayout pages. */
-        --text-xs: 0.72rem;
-        --text-sm: 0.85rem;
-        --text-base: 1.35rem;
-        --text-lg: 1.375rem;
-        --text-xl: 1.5rem;
-        --text-2xl: 1.75rem;
-        --text-3xl: 2.0rem;
+        --text-xs: var(--t-xs);
+        --text-sm: var(--t-sm);
+        --text-base: var(--t-base);
+        --text-lg: var(--t-lg);
+        --text-xl: var(--t-xl);
+        --text-2xl: var(--t-2xl);
+        --text-3xl: var(--t-3xl);
         /* Spacing — 8-point scale. Every gap on the page is one of these. */
         --space-1: 4px;
         --space-2: 8px;
@@ -79,38 +80,21 @@ const MOTHER_DATA = {
         --space-6: 48px;
         --space-7: 64px;
         /* Radius — cards 16px, buttons 10px, matching tokens.css. */
-        --radius-card: 16px;
-        --radius-sm: 10px;
         /* Agenda task 1 tokens — same values as tokens.css. */
-        --grid-cols: 12; --grid-gutter: 24px;
-        --prose-span: 7; --intro-span: 8; --note-span: 4; --rail-span: 4;
-        --t-display: 2.75rem; --t-label: 0.72rem;
-        --leading-display: 1.1; --leading-prose: 1.65;
-        --section-gap: 72px; --section-head-gap: 24px; --rail-top: 88px;
         /* Motion — one clean ease-out everywhere. */
-        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-        --bg: #f7f5f0;
-        --surface: #ffffff;
-        --surface-2: #efede6;
-        --ink: #1c1e26;
-        --ink-soft: #4a4d59;
-        --line: #d8d4c8;
-        --accent: #191970;
-        --accent-soft: #e3e4f2;
-        --heb: #191970;
-        --shape-ink: #191970;
-        --icon-color: #191970;
-        --fire: #b34a1f; --fire-bg: #fbe9df;
+        --bg: var(--paper);
+        --surface: var(--paper-raised);
+        --surface-2: var(--wash);
+                --ink-soft: var(--ink-dim);
+        --line: var(--rule);
+                --accent-soft: var(--wash);
+        --heb: var(--hebrew-color);
+        --shape-ink: var(--icon-color);
+                --fire: #b34a1f; --fire-bg: #fbe9df;
         --earth: #6d5a2e; --earth-bg: #f1ead3;
         --air: #3e6b7a; --air-bg: #e0eef2;
         --water: #2c4f9e; --water-bg: #e0e8fa;
         /* Header — same flat bar as the rest of the site. */
-        --header-bg: #005b96;
-        --header-ink: #ffffff;
-        --header-btn-bg: rgba(255, 255, 255, 0.12);
-        --header-btn-border: rgba(255, 255, 255, 0.35);
-        --header-active-bg: #ffffff;
-        --header-active-ink: #005b96;
       }
       /* Night — driven by data-theme="night" on <html>, set by the head
          script from the saved choice or the system preference, and flipped
@@ -120,45 +104,28 @@ const MOTHER_DATA = {
           /* Charcoal Ink C night — same palette as tokens.css, in this page's
              variable names. Element hues stay as they are: they are
              categorical (fire/earth/air/water identity), not theme. */
-          --bg: #18181F;
-          --surface: #212129;
-          --surface-2: #26262F;
-          --ink: #EFEFF1;
-          --ink-soft: #B9B9C2;
-          --line: #3A3A44;
-          --accent: #22C55E;
-          --accent-2: #4ADE80;
-          --accent-soft: #1E2B22;
-          --heb: #4ADE80;
-          --shape-ink: #22C55E;
-          --icon-color: #22C55E;
-          --fire: #eda27c; --fire-bg: #3a2a22;
+                              --surface-2: var(--wash);
+                                                            --accent-soft: var(--wash);
+                                        --fire: #eda27c; --fire-bg: #3a2a22;
           --earth: #d9c48a; --earth-bg: #37321f;
           --air: #9fd3e0; --air-bg: #22383d;
           --water: #a9c2f5; --water-bg: #232f47;
           /* Header — plain charcoal by night, emerald active state. */
-          --header-bg: #1D1D24;
-          --header-ink: #ffffff;
-          --header-btn-bg: rgba(255, 255, 255, 0.12);
-          --header-btn-border: rgba(255, 255, 255, 0.35);
-          --header-active-bg: #22C55E;
-          --header-active-ink: #0B1F12;
       }
-      html { font-size: 1.35rem; -webkit-font-smoothing: antialiased; }
+      html { font-size: var(--t-base); -webkit-font-smoothing: antialiased; }
       body {
         margin: 0;
-        background: var(--bg);
+        background-color: var(--bg);
+        background-image: var(--grid-bg);
+        background-size: 28px 28px;
         color: var(--ink);
-        font-family: "Baskervville", "IM Fell French Canon", Georgia, serif;
+        font-family: var(--font-serif);
         font-size: 1rem;
-        line-height: 1.6;
-        letter-spacing: 0.01em;
-        word-spacing: 0.05em;
+        line-height: 1.55;
         transition: background 0.5s var(--ease-out), color 0.5s var(--ease-out), border-color 0.5s var(--ease-out);
       }
-      .wrap { width: min(75vw, 1440px); margin: 0 auto; padding: 48px 0 64px; }
-      @media (max-width: 1023px) { .wrap { width: calc(100vw - 32px); } }
-      h1, h2, h3 { font-family: "Teko", "Oswald", "Arial Narrow", sans-serif; letter-spacing: .01em; word-spacing: normal; }
+      .wrap { width: var(--page-max); margin: 0 auto; padding: 48px 0 64px; }
+      h1, h2, h3 { font-family: var(--font-heading); letter-spacing: .02em; word-spacing: normal; text-transform: uppercase; }
       h1 { font-size: var(--text-3xl); font-weight: 600; letter-spacing: .01em; line-height: 1.15; margin: 0 0 1rem; }
       h2 { font-size: var(--text-2xl); font-weight: 600; line-height: 1.2; margin: 72px 0 24px; }
       h3 { font-size: var(--text-xl); font-weight: 600; line-height: 1.2; margin: 0; }
@@ -167,7 +134,7 @@ const MOTHER_DATA = {
       li { margin-bottom: 8px; }
       li:last-child { margin-bottom: 0; }
       .lede { color: var(--ink-soft); font-size: var(--text-lg); line-height: 1.55; }
-      .heb { font-family: "Frank Ruhl Libre", serif; color: var(--heb); font-weight: 500; letter-spacing: 0; word-spacing: normal; }
+      .heb { font-family: var(--font-hebrew); color: var(--heb); font-weight: 500; letter-spacing: 0; word-spacing: normal; }
       .heb-big { font-size: var(--text-2xl); line-height: 1; }
       .heb-md { font-size: var(--text-lg); line-height: 1; }
 
@@ -178,7 +145,7 @@ const MOTHER_DATA = {
       .shape-mark { color: var(--shape-ink); display: inline-flex; flex: none; }
       .shape-mark svg { display: block; }
       .shape-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
-      .gem-num { font-family: "Oswald", sans-serif; font-size: 0.75rem; letter-spacing: 0.06em; color: var(--ink-soft); line-height: 1; }
+      .gem-num { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; color: var(--ink-soft); line-height: 1; }
 
       /* Sign, organ and day icons — the same mask rules as
          src/styles/global.css: the image supplies only the shape
@@ -222,18 +189,18 @@ const MOTHER_DATA = {
         align-items: center; column-gap: 1.5rem;
         padding: 0.55rem 1.5rem;
         background: var(--header-bg);
-        border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+        border-bottom: 2px solid var(--ink);
         color: var(--header-ink);
         animation: header-in 500ms var(--ease-out) both;
       }
       #site-header .site-name { justify-self: start; text-decoration: none; background-image: none; white-space: nowrap; }
       #site-header .site-name:hover { background-image: none; color: var(--header-ink); }
-      #site-header .site-wordmark { font-family: var(--font-wordmark, "Redaction 10", "Cormorant Garamond", Georgia, serif); font-size: 15px; letter-spacing: 0.06em; color: var(--header-ink); white-space: nowrap; }
-      #site-header .site-wordmark .cursor { color: var(--header-ink); }
+      #site-header .site-wordmark { font-family: var(--font-wordmark); font-size: 15px; letter-spacing: 0.06em; color: var(--header-ink); white-space: nowrap; }
+      #site-header .site-wordmark .cursor { color: var(--accent); }
       #site-header nav { display: flex; flex-wrap: nowrap; align-items: center; gap: clamp(0.7rem, 1.4vw, 1.35rem); justify-self: end; }
       #site-header nav a {
-        font-family: var(--font-heading, "Teko", "Oswald", sans-serif);
-        font-size: 16.5px; font-weight: 600; line-height: 1.2;
+        font-family: var(--font-heading, var(--font-heading));
+        font-size: 15.5px; font-weight: 600; line-height: 1.2;
         letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap;
         padding: 0.35rem 0.05rem;
         border-bottom: 2px solid transparent;
@@ -241,18 +208,8 @@ const MOTHER_DATA = {
         color: var(--header-ink); opacity: 0.82; text-decoration: none;
         transition: opacity 200ms var(--ease-out), border-color 200ms var(--ease-out);
       }
-      #site-header nav a:hover { background: none; background-image: none; color: var(--header-ink); opacity: 1; border-bottom-color: rgba(255, 255, 255, 0.55); }
-      #site-header nav a.active { opacity: 1; border-bottom-color: #ffffff; }
-      [data-theme="night"] #site-header nav a.active { border-bottom-color: #22C55E; }
-/* Night menu bar carries the Deep Emerald accent (General):
-   brand, active link, hover underline, toggle and bar edge. */
-[data-theme="night"] #site-header { border-bottom: 1px solid rgba(34, 197, 94, 0.55); }
-[data-theme="night"] #site-header .site-wordmark { color: #22C55E; }
-[data-theme="night"] #site-header .site-wordmark .cursor { color: #22C55E; }
-[data-theme="night"] #site-header nav a:hover { color: #4ADE80; border-bottom-color: rgba(34, 197, 94, 0.65); }
-[data-theme="night"] #site-header nav a.active { color: #22C55E; border-bottom-color: #22C55E; }
-[data-theme="night"] #site-header #theme-toggle { color: #22C55E; }
-[data-theme="night"] #site-header .nav-toggle { color: #22C55E; }
+      #site-header nav a:hover { background: none; background-image: none; color: var(--accent); opacity: 1; border-bottom-color: var(--accent); }
+      #site-header nav a.active { opacity: 1; color: var(--accent); border-bottom-color: var(--accent); }
 
       #site-header nav a:focus-visible { outline: 2px solid var(--header-ink); outline-offset: 2px; }
       .nav-toggle {
@@ -264,10 +221,10 @@ const MOTHER_DATA = {
       @media (max-width: 1400px) {
         #site-header { column-gap: 1rem; padding: 0.55rem 1rem; }
         #site-header .site-wordmark { font-size: 13px; }
-        #site-header nav { gap: 0.8rem; }
-        #site-header nav a { font-size: 15px; letter-spacing: 0.04em; }
+        #site-header nav { gap: 0.55rem; }
+        #site-header nav a { font-size: 14px; letter-spacing: 0.03em; }
       }
-      @media (max-width: 1023px) {
+      @media (max-width: 1180px) {
         #site-header { grid-template-columns: 1fr auto auto; column-gap: 0.75rem; row-gap: 0.25rem; padding: 0.55rem 1rem; }
         #site-header .site-name { grid-column: 1; grid-row: 1; min-width: 0; }
         #site-header .site-wordmark { font-size: 13px; }
@@ -310,10 +267,7 @@ const MOTHER_DATA = {
         padding: 32px;
         transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background-color 300ms var(--ease-out), border-color 300ms var(--ease-out);
       }
-      .card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.20);
-      }
+      .card:hover { border-color: var(--accent); }
 
       /* Card entrance — staggered fade-up on page load (MD3
          emphasized-decelerate, medium4 400ms; 60ms stagger). Fill is
@@ -333,7 +287,7 @@ const MOTHER_DATA = {
       /* Today */
       .today-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin: 0 0 var(--space-4); }
       .day { text-align: center; }
-      .day .dname { font-family: "Oswald", sans-serif; font-size: var(--text-sm); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); display: block; }
+      .day .dname { font-family: var(--font-mono); font-size: var(--text-sm); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); display: block; }
       .day .pname { display: block; font-size: 1rem; margin-top: var(--space-2); }
       .day .gate { display: block; font-size: 1rem; color: var(--ink-soft); margin-top: var(--space-2); }
       .day .heb-big { display: block; margin-top: var(--space-2); }
@@ -341,15 +295,15 @@ const MOTHER_DATA = {
 
       /* Strongest day panel */
       .strongest { margin: 0 0 var(--space-4); }
-      .strongest .chain { font-family: "Teko", "Oswald", sans-serif; font-size: var(--text-lg); font-weight: 600; letter-spacing: .02em; margin: 0 0 20px; }
+      .strongest .chain { font-family: var(--font-heading); font-size: var(--text-lg); font-weight: 600; letter-spacing: .02em; margin: 0 0 20px; }
       .strongest p { margin-bottom: var(--space-3); }
       .strongest p:last-child { margin-bottom: 0; }
 
       /* Today's letters — the day's two letters, in the main page's card scheme */
       .today-letters-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; margin: 0 0 var(--space-4); align-items: stretch; }
       .letter-verse-card { display: flex; flex-direction: column; gap: 20px; }
-      .lv-label { font-family: "Oswald", sans-serif; font-size: var(--text-sm); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
-      .lv-name { font-family: "Frank Ruhl Libre", serif; color: var(--heb); font-size: var(--text-lg); font-weight: 500; letter-spacing: 0; word-spacing: normal; }
+      .lv-label { font-family: var(--font-mono); font-size: var(--text-sm); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+      .lv-name { font-family: var(--font-hebrew); color: var(--heb); font-size: var(--text-lg); font-weight: 500; letter-spacing: 0; word-spacing: normal; }
       .lv-english { font-size: 1rem; }
       .lv-mother { font-size: 1rem; }
       .lv-div { height: 1px; background: var(--line); }
@@ -376,14 +330,13 @@ const MOTHER_DATA = {
       [data-theme="night"] .planet-card.mother-mem { --elem-color: #93C5FD; }
       [data-theme="night"] .planet-card.mother-shin { --elem-color: #FCA5A5; }
       .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-      .planet-name { font-family: "Teko", "Oswald", sans-serif; font-size: var(--text-lg); font-weight: 600; letter-spacing: .02em; }
+      .planet-name { font-family: var(--font-heading); font-size: var(--text-lg); font-weight: 600; letter-spacing: .02em; }
       .athome {
-        font-family: "Oswald", sans-serif; font-size: var(--text-xs); letter-spacing: .07em; text-transform: uppercase;
+        font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: .07em; text-transform: uppercase;
         padding: 8px 14px; border-radius: 999px; white-space: nowrap;
-        background: var(--accent); color: #fff;
+        background: var(--accent); color: var(--accent-ink);
       }
-      [data-theme="night"] .athome { color: #18181F; }
-      .week-pair { display: flex; align-items: center; justify-content: space-around; gap: var(--space-3); padding: 0; }
+            .week-pair { display: flex; align-items: center; justify-content: space-around; gap: var(--space-3); padding: 0; }
       .week-letter { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; flex: 1; }
       .week-plus { font-size: var(--text-2xl); color: var(--ink-soft); }
       .card-div { height: 1px; background: var(--line); }
@@ -393,14 +346,14 @@ const MOTHER_DATA = {
       .cusp-note { color: var(--ink-soft); font-size: var(--text-sm); font-style: italic; }
       .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
       .fact { display: flex; flex-direction: column; gap: 8px; }
-      .fact-label { font-family: "Oswald", sans-serif; font-size: 0.72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+      .fact-label { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
       .fact-value { font-size: 1rem; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
       .reading { border-top: 1px solid var(--line); padding-top: 20px; color: var(--ink-soft); font-style: italic; font-size: 1rem; }
 
       /* The courses of the planets — one card per planet, Sunday first,
          in the same card grid and container as This week. */
       .course-day {
-        font-family: "Oswald", sans-serif; font-size: var(--text-xs); letter-spacing: .07em; text-transform: uppercase;
+        font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: .07em; text-transform: uppercase;
         padding: 8px 14px; border-radius: 999px; white-space: nowrap;
         border: 1px solid var(--line); color: var(--ink-soft);
       }
@@ -420,7 +373,7 @@ const MOTHER_DATA = {
 
       /* Element pills */
       .elem {
-        display: inline-block; font-family: "Oswald", sans-serif; font-size: var(--text-xs); letter-spacing: .07em; text-transform: uppercase;
+        display: inline-block; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: .07em; text-transform: uppercase;
         padding: 8px 14px; border-radius: 999px; white-space: nowrap;
       }
       .elem-fire { background: var(--fire-bg); color: var(--fire); }
@@ -431,7 +384,7 @@ const MOTHER_DATA = {
       /* Mother pills — Shin red, Alef green, Mem blue. Soft is the
          mother's colour on its tint; solid is white text on the
          mother's colour. Own dimension is a neutral outline pill. */
-      .mother-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-family: "Oswald", sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; vertical-align: middle; }
+      .mother-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; vertical-align: middle; }
       .mother-pill .heb { font-size: 16px; line-height: 1; color: inherit; }
       .mother-pill-sm { padding: 8px 14px; }
       .mother-pill-lg { padding: 8px 14px; font-size: 0.85rem; }
@@ -459,12 +412,12 @@ const MOTHER_DATA = {
       .intro-col { grid-column: span var(--intro-span); }
       .prose-col { grid-column: span var(--prose-span); line-height: var(--leading-prose); }
       .margin-note { grid-column: 9 / span var(--note-span); font-size: var(--text-sm); color: var(--ink-soft); line-height: 1.55; border-top: 1px solid var(--line); padding-top: var(--space-3); align-self: start; }
-      .margin-note .note-label { display: block; font-family: "Oswald", sans-serif; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); margin-bottom: var(--space-2); }
+      .margin-note .note-label { display: block; font-family: var(--font-mono); font-size: var(--t-label); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); margin-bottom: var(--space-2); }
       .section-head { margin-top: var(--section-gap); margin-bottom: var(--section-head-gap); scroll-margin-top: 118px; }
-      .section-head .section-rule { border-top: 1px solid var(--line); padding-top: var(--space-3); }
+      .section-head .section-rule { border-top: 2px solid var(--ink); padding-top: var(--space-3); }
       .section-head h2 { margin: var(--space-2) 0 0; }
-      .section-label { font-family: "Oswald", sans-serif; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
-      .contents-strip { position: sticky; top: 68px; /* header is 68px: 43px toggle row + 24px padding + 1px rule */ z-index: 9; display: flex; gap: var(--space-4); overflow-x: auto; white-space: nowrap; padding: 10px 2px; margin: var(--space-4) 0 0; background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-family: "Oswald", sans-serif; font-size: var(--text-sm); letter-spacing: 0.06em; text-transform: uppercase; scrollbar-width: none; }
+      .section-label { font-family: var(--font-mono); font-size: var(--t-label); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+      .contents-strip { position: sticky; top: 68px; /* header is 68px: 43px toggle row + 24px padding + 1px rule */ z-index: 9; display: flex; gap: var(--space-4); overflow-x: auto; white-space: nowrap; padding: 10px 2px; margin: var(--space-4) 0 0; background-color: var(--bg); background-image: var(--grid-bg); background-size: 28px 28px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: var(--text-sm); letter-spacing: 0.06em; text-transform: uppercase; scrollbar-width: none; }
       .contents-strip::-webkit-scrollbar { display: none; }
       .contents-strip a { color: var(--ink-soft); text-decoration: none; background-image: none; }
       .contents-strip a:hover { color: var(--accent); }
@@ -503,7 +456,7 @@ const MOTHER_DATA = {
       .course-table { border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; margin-bottom: var(--space-4); }
       .course-row { display: grid; grid-template-columns: 240px 1.4fr 1fr 1.2fr; gap: var(--grid-gutter); padding: 14px 24px; align-items: start; border-top: 1px solid var(--line); }
       .course-row:first-child { border-top: none; }
-      .course-row-head { font-family: "Oswald", sans-serif; font-size: var(--t-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); padding: 14px 24px; background: var(--surface-2); }
+      .course-row-head { font-family: var(--font-mono); font-size: var(--t-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); padding: 14px 24px; background: var(--surface-2); }
       .course-cell { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
       .course-cell .fact-label { display: none; }
       @media (max-width: 1023px) {
@@ -518,7 +471,7 @@ const MOTHER_DATA = {
 
       /* Mobile: single column, tighter card padding, same scale */
       @media (max-width: 640px) {
-        html { font-size: 1.15rem; }
+        html { font-size: 1.0625rem; }
         .wrap { padding: var(--space-5) 0 var(--space-6); }
         .cards { grid-template-columns: 1fr; gap: 20px; }
         .card { padding: 20px; }
@@ -547,6 +500,8 @@ const MOTHER_DATA = {
         <a href="../practice/">practice</a>
         <a href="../prayer/">prayer</a>
         <a href="../heaven-gates/">heaven gates</a>
+        <a href="../231-gates/">231 gates</a>
+        <a href="../names/">names</a>
         <a href="../mothers/">mothers</a>
         <a href="../hebrew-alphabet/">hebrew alphabet</a>
         <a href="../tree-of-life/">tree of life</a>

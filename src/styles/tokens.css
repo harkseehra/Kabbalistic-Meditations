@@ -10,93 +10,74 @@
   font-display: swap;
 }
 
+/* Blueprint journal theme (General, Dec 18): the whole theme copied
+   from the 231 Gates / Names blueprints — ivory paper, square graph
+   grid ground, flat ruled cards, red primary, navy and bronze beside
+   it, Oswald uppercase headings, IBM Plex Mono annotation labels,
+   Baskervville body, Noto Serif Hebrew. Night keeps Charcoal Ink. */
 :root {
-  /* Day — the horoscope page's warm white, site-wide. The body is a
-     warm paper white and the cards are pure white, so the cards read
-     as white against the page. The colour lives in the header only. */
-  --ink:        #1c1e26;
-  --ink-dim:    #4a4d59;
+  --ink:        #1b1c26;
+  --ink-dim:    #5d5e6b;
   --ink-bright: #000000;
-  --paper:      #f7f5f0;
-  --paper-raised: #ffffff;
-  --rule:       #d8d4c8;
-  --accent:     #1e6b41;
-  --accent-ink: #ffffff;
-  --accent-2:   #005b96;
-  --card-edge:  #d8d4c8;
-  --card-glow:  rgba(0, 91, 150, 0.10);
-  --paper-glass: rgba(247, 245, 240, 0.82);
-  /* Motion: one clean ease-out everywhere — fast start, long soft
-     settle. No symmetric ease-in-out anywhere on the site. */
+  --paper:      #f7f5ef;
+  --paper-raised: #fffdf7;
+  --wash:       #ece7d9;
+  --rule:       #d8d2c2;
+  --accent:     #b4232a;
+  --accent-ink: #fffdf7;
+  --accent-2:   #233a6b;
+  --bronze:     #9a6b2f;
+  --emerald:    #177a45;
+  --card-edge:  #d8d2c2;
+  --card-glow:  rgba(180, 35, 42, 0.08);
+  --paper-glass: rgba(247, 245, 239, 0.88);
+  --grid-line:  rgba(27, 28, 38, 0.055);
+  --grid-bg: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --theme-transition: background 0.5s var(--ease-out), color 0.5s var(--ease-out), border-color 0.5s var(--ease-out);
-  /* Icons and Hebrew share one colour per theme: midnight blue by day,
-     gold at night. V2 palette — adjustable. */
-  --icon-color: #191970;
-  --hebrew-color: #191970;
+  --icon-color: #233a6b;
+  --hebrew-color: #233a6b;
 
-  /* Header — flat, in his colours. Blue by day, green by night. */
-  --header-bg: #005b96;
-  --header-ink: #ffffff;
-  --header-btn-bg: rgba(255, 255, 255, 0.12);
-  --header-btn-border: rgba(255, 255, 255, 0.35);
-  --header-active-bg: #ffffff;
-  --header-active-ink: #005b96;
+  /* Header — journal bar: paper ground, ink text, red active rule. */
+  --header-bg: #f7f5ef;
+  --header-ink: #1b1c26;
+  --header-btn-bg: transparent;
+  --header-btn-border: #d8d2c2;
+  --header-active-bg: #b4232a;
+  --header-active-ink: #fffdf7;
 
-  /* Type — body serif is Baskervville (the Baskerville revival),
-     an experiment he asked for — IM Fell French Canon stays as the
-     fallback, so reverting is a one-token swap. Headings in Teko, the
-     GTA 5 subtitle look — condensed, bold, direct. Small uppercase
-     labels stay Oswald, which reads better small. */
-  --font-serif: "Baskervville", "IM Fell French Canon", "Cormorant Garamond", "Libre Baskerville", Georgia, serif;
-  --font-wordmark: "Redaction 10", "Cormorant Garamond", Georgia, serif;
-  --font-heading: "Teko", "Oswald", "Arial Narrow", sans-serif;
+  --font-serif: "Baskervville", Georgia, serif;
+  --font-wordmark: "Oswald", "Arial Narrow", sans-serif;
+  --font-heading: "Oswald", "Arial Narrow", sans-serif;
   --font-sans: "Oswald", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
-  --font-mono:  "Berkeley Mono", "IBM Plex Mono", "JetBrains Mono",
-                ui-monospace, Menlo, monospace;
-  --font-hebrew: "Frank Ruhl Libre", "Noto Serif Hebrew", "Taamey Frank CLM", "David Libre", serif;
+  --font-mono:  "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --font-hebrew: "Noto Serif Hebrew", "Frank Ruhl Libre", "Taamey Frank CLM", "David Libre", serif;
 
-  /* Body text spacing — readability. French Canon is a tight display
-     face; a little tracking and word space opens it up. Headings and
-     Hebrew keep their own spacing. */
-  --letter-spacing-body: 0.01em;
-  --word-spacing-body: 0.05em;
+  --letter-spacing-body: 0;
+  --word-spacing-body: 0;
 
-  /* Scale — Material Design 3 role ratios against the 21.6px body:
-     headline large 2.0x, headline medium 1.75x, headline small 1.5x,
-     title large 1.375x. Body text is 1rem (21.6px) and is not a token;
-     --t-base is the html root size only. Every heading and card title
-     on the site is one of these steps. */
   --measure: 40rem;
-  /* Page system — one container on every page, so no page feels
-     different from another (General, Dec 16: equal, proportionate).
-     Desktop: 75% of the screen, centred, equal margins both sides,
-     capped at 1440px. Mobile: full width less 16px side padding. */
+  /* Blueprint container: 1120px measure, 22px side air on desktop;
+     mobile full width less 16px each side. */
   --page-max: calc(100vw - 32px);
   --page-pad-x: 16px;
-  /* Cards breathe: one padding, one gap, everywhere. */
   --card-pad: 20px;
   --card-gap: 20px;
-  /* Inside-card rhythm: blocks apart, fact rows padded — the
-     interior breathes at the same measure as the card edge. */
   --card-inner-gap: 16px;
   --fact-pad-y: 12px;
   --page-pad-top: 48px;
   --page-pad-bottom: 64px;
-  /* Text runs the full container width — no centred narrow
-     measure wasting the width (General, Dec 16). */
   --intro-max: none;
   --text-max: none;
-  --leading: 1.6;
-  --leading-tight: 1.25;
+  --leading: 1.55;
+  --leading-tight: 1.2;
   --t-xs:   0.72rem;
   --t-sm:   0.85rem;
-  --t-base: 1.35rem;
+  --t-base: 1.125rem;
   --t-lg:   1.375rem;
   --t-xl:   1.5rem;
   --t-2xl:  1.75rem;
   --t-3xl:  2.0rem;
-  /* Spacing — 8-point scale. Every gap on the site is one of these. */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 16px;
@@ -104,77 +85,59 @@
   --space-5: 32px;
   --space-6: 48px;
   --space-7: 64px;
-  /* Radius — 10px for buttons and chips, 16px for cards and panels. */
-  --radius-sm: 10px;
-  --radius-card: 16px;
+  /* Flat ruled square cards: 6px card, 4px small. Pills stay pill. */
+  --radius-sm: 4px;
+  --radius-card: 6px;
 
-  /* Agenda task 1 (site study, Dec 16): the chart. A 12-column grid
-     inside the existing container — at 1440px a column is 96px with a
-     24px gutter. Variety comes from spans, never new widths: prose
-     spans 7–8, margin notes 3–4, cards and tables all 12. Full width
-     divided, never the centred narrow column. */
   --grid-cols: 12;
   --grid-gutter: 16px;
   --prose-span: 7;
   --intro-span: 8;
   --note-span: 4;
   --rail-span: 4;
-  /* Type: one large step above the existing scale, for the one large
-     moment per page. Existing steps unchanged. */
   --t-display: 2.75rem;
   --t-label: 0.72rem;
   --leading-display: 1.1;
-  --leading-prose: 1.65;
-  /* Link style: ink text, quiet underline at rest, accent on hover.
-     Emerald is rationed — one thing that matters per screen. */
+  --leading-prose: 1.6;
   --link-underline: color-mix(in srgb, currentColor 35%, transparent);
   --link-hover: var(--accent);
-  /* Section furniture: rule + small label + heading, breaks you can
-     feel, so a long page reads as chapters. */
   --section-gap: 72px;
   --section-head-gap: 24px;
   --rail-top: 88px;
 }
 
 [data-theme="night"] {
-  /* Charcoal Ink lightened (palette C) — night. Charcoal ground,
-     raised surfaces and rules are tints of it, Deep Emerald accent (#22C55E, bold Hebrew #4ADE80). Text is a cool off-white, not near-white: near-white on
-     dark glows and blurs (halation), which is what made it unreadable.
-     Body text 14.6:1, dim text 9.2:1, accent 7.7:1 on the background.
-     Hebrew letters are the exception: they are large display glyphs, so
-     they take Deep Emerald's bright step (#4ADE80) for maximum
-     legibility; body text stays off-white. */
-  --ink:        #EFEFF1;
-  --ink-dim:    #B9B9C2;
+  --ink:        #efeff1;
+  --ink-dim:    #a7a7b3;
   --ink-bright: #ffffff;
-  --paper:      #18181F;
-  --paper-raised: #212129;
-  --rule:       #3A3A44;
-  --accent:     #22C55E;
-  --accent-2:   #4ADE80;
-  --card-edge:  #3A3A44;
-  --card-glow:  rgba(34, 197, 94, 0.12);
-  --accent-ink: #18181F;
-  --paper-glass: rgba(24, 24, 31, 0.82);
-  --icon-color: #22C55E;
-  --hebrew-color: #4ADE80;
+  --paper:      #18181f;
+  --paper-raised: #1e1e27;
+  --wash:       #23232e;
+  --rule:       #34343f;
+  --accent:     #ff6b6b;
+  --accent-2:   #22c55e;
+  --bronze:     #c99a54;
+  --emerald:    #22c55e;
+  --card-edge:  #34343f;
+  --card-glow:  rgba(255, 107, 107, 0.10);
+  --accent-ink: #18181f;
+  --paper-glass: rgba(24, 24, 31, 0.88);
+  --grid-line:  rgba(239, 239, 241, 0.05);
+  --icon-color: #22c55e;
+  --hebrew-color: #4ade80;
 
-  /* Header — plain charcoal by night, emerald active state. */
-  --header-bg: #1D1D24;
-  --header-ink: #ffffff;
-  --header-btn-bg: rgba(255, 255, 255, 0.12);
-  --header-btn-border: rgba(255, 255, 255, 0.35);
-  --header-active-bg: #22C55E;
-  --header-active-ink: #0B1F12;
+  --header-bg: #1e1e27;
+  --header-ink: #efeff1;
+  --header-btn-bg: transparent;
+  --header-btn-border: #34343f;
+  --header-active-bg: #ff6b6b;
+  --header-active-ink: #18181f;
 }
 
-/* Desktop only: the wider measure is for grids and tables (MD3 large
-   screens use the width; feed grids go 3-up). Running text stays at a
-   readable measure — see main p in global.css. Mobile keeps 40rem. */
 @media (min-width: 1024px) {
   :root {
     --measure: 56rem;
-    --page-max: min(75vw, 1440px);
+    --page-max: min(1120px, calc(100vw - 44px));
     --card-pad: 32px;
     --card-gap: 32px;
     --card-inner-gap: 24px;

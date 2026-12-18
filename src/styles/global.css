@@ -19,7 +19,9 @@
 ::selection { background-color: var(--ink); color: var(--paper); }
 
 html {
-  background: var(--paper);
+  background-color: var(--paper);
+  background-image: var(--grid-bg);
+  background-size: 28px 28px;
   color: var(--ink);
   font-family: var(--font-serif);
   font-size: var(--t-base);
@@ -53,7 +55,7 @@ html {
 .mother-pill {
   display: inline-flex; align-items: center; gap: 6px;
   min-height: 34px; padding: 8px 14px; border-radius: 999px;
-  font-family: var(--font-sans); font-size: 0.75rem; font-weight: 600;
+  font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600;
   letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
   vertical-align: middle;
 }
@@ -95,7 +97,7 @@ html {
   margin: var(--space-4) 0 var(--space-4);
 }
 .jump-row a {
-  font-family: var(--font-sans); font-size: var(--t-xs); font-weight: 600;
+  font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 600;
   letter-spacing: 0.06em; text-transform: uppercase;
   padding: 8px 14px; min-height: 44px; display: inline-flex; align-items: center;
   border: 1px solid var(--rule); border-radius: var(--radius-sm);
@@ -104,7 +106,9 @@ html {
 .jump-row a:hover { border-color: var(--ink); color: var(--ink); background-image: none; }
 
 body {
-  background: var(--paper);
+  background-color: var(--paper);
+  background-image: var(--grid-bg);
+  background-size: 28px 28px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -162,13 +166,13 @@ a:hover { background-size: 100% 100%; color: var(--paper); }
 
 p { margin-bottom: 1.5rem; }
 
-h1, h2, h3 { font-family: var(--font-heading); line-height: var(--leading-tight); margin-bottom: 1rem; letter-spacing: -0.01em; word-spacing: normal; }
+h1, h2, h3 { font-family: var(--font-heading); line-height: var(--leading-tight); margin-bottom: 1rem; letter-spacing: 0.02em; word-spacing: normal; text-transform: uppercase; }
 h1 { font-size: var(--t-3xl); font-weight: 700; }
 h2 { font-size: var(--t-2xl); font-weight: 600; margin: 48px 0 24px; }
 @media (min-width: 1024px) { h2 { margin-top: 72px; } }
 /* Headings step down on a narrow screen, so they never read oversized on a phone. */
 @media (max-width: 640px) {
-  html { font-size: 1.15rem; line-height: 1.6; word-spacing: 0.05em; }
+  html { font-size: 1.0625rem; line-height: 1.55; }
   h1 { font-size: var(--t-2xl); }
   h2 { margin-top: 48px; }
 }
@@ -200,18 +204,18 @@ hr {
   align-items: center; column-gap: 1.5rem;
   padding: 0.55rem 1.5rem;
   background: var(--header-bg);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+  border-bottom: 2px solid var(--ink);
   color: var(--header-ink);
   animation: header-in 500ms var(--ease-out) both;
 }
 #site-header .site-name { justify-self: start; text-decoration: none; background-image: none; white-space: nowrap; }
 #site-header .site-name:hover { background-image: none; color: var(--header-ink); }
-#site-header .site-wordmark { font-family: var(--font-wordmark, "Redaction 10", "Cormorant Garamond", Georgia, serif); font-size: 15px; letter-spacing: 0.06em; color: var(--header-ink); white-space: nowrap; }
-#site-header .site-wordmark .cursor { color: var(--header-ink); }
+#site-header .site-wordmark { font-family: var(--font-wordmark); font-weight: 600; font-size: 15px; letter-spacing: 0.08em; color: var(--header-ink); white-space: nowrap; }
+#site-header .site-wordmark .cursor { color: var(--accent); }
 #site-header nav { display: flex; flex-wrap: nowrap; align-items: center; gap: clamp(0.7rem, 1.4vw, 1.35rem); justify-self: end; }
 #site-header nav a {
-  font-family: var(--font-heading, "Teko", "Oswald", sans-serif);
-  font-size: 16.5px; font-weight: 600; line-height: 1.2;
+  font-family: var(--font-heading);
+  font-size: 15.5px; font-weight: 600; line-height: 1.2;
   letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap;
   padding: 0.35rem 0.05rem;
   border-bottom: 2px solid transparent;
@@ -219,9 +223,9 @@ hr {
   color: var(--header-ink); opacity: 0.82; text-decoration: none;
   transition: opacity 200ms var(--ease-out), border-color 200ms var(--ease-out);
 }
-#site-header nav a:hover { background: none; background-image: none; color: var(--header-ink); opacity: 1; border-bottom-color: rgba(255, 255, 255, 0.55); }
-#site-header nav a.active { opacity: 1; border-bottom-color: #ffffff; }
-[data-theme="night"] #site-header nav a.active { border-bottom-color: #22C55E; }
+#site-header nav a:hover { background: none; background-image: none; color: var(--accent); opacity: 1; border-bottom-color: var(--accent); }
+#site-header nav a.active { opacity: 1; color: var(--accent); border-bottom-color: var(--accent); }
+
 #site-header nav a:focus-visible { outline: 2px solid var(--header-ink); outline-offset: 2px; }
 .nav-toggle {
   display: none; flex-direction: column; align-items: center; justify-content: center;
@@ -232,10 +236,13 @@ hr {
 @media (max-width: 1400px) {
   #site-header { column-gap: 1rem; padding: 0.55rem 1rem; }
   #site-header .site-wordmark { font-size: 13px; }
-  #site-header nav { gap: 0.8rem; }
-  #site-header nav a { font-size: 15px; letter-spacing: 0.04em; }
+  /* Eleven links since the 231 Gates and the Names joined the
+     bar (Dec 18): a step tighter so the row holds in one line
+     down to the 1180px burger breakpoint. */
+  #site-header nav { gap: 0.55rem; }
+  #site-header nav a { font-size: 14px; letter-spacing: 0.03em; }
 }
-@media (max-width: 1023px) {
+@media (max-width: 1180px) {
   #site-header { grid-template-columns: 1fr auto auto; column-gap: 0.75rem; row-gap: 0.25rem; padding: 0.55rem 1rem; }
   #site-header .site-name { grid-column: 1; grid-row: 1; min-width: 0; }
   #site-header .site-wordmark { font-size: 13px; }
@@ -288,8 +295,7 @@ footer {
   transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background 300ms var(--ease-out), border-color 300ms var(--ease-out);
 }
 .letter-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.20);
+  border-color: var(--accent);
 }
 .letter-card .label {
   font-size: var(--t-xs);
@@ -319,8 +325,7 @@ footer {
   transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background 300ms var(--ease-out), border-color 300ms var(--ease-out);
 }
 .holy-name:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.20);
+  border-color: var(--accent);
 }
 .holy-name .glyph {
   font-family: var(--font-hebrew);
@@ -348,7 +353,7 @@ footer {
 table { width: 100%; border-collapse: collapse; margin: 32px 0; font-size: var(--t-sm); }
 main li, .wrap li { margin-bottom: 8px; }
 th, td { text-align: left; padding: 14px 24px; border-bottom: 1px solid var(--rule); }
-th { color: var(--ink-dim); font-family: var(--font-sans); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; font-size: var(--t-xs); }
+th { color: var(--ink-dim); font-family: var(--font-mono); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; font-size: var(--t-xs); }
 td.hebrew { font-family: var(--font-hebrew); font-size: 1.75rem; }
 
 /* Every Hebrew display follows the same theme tone as the icons. */
@@ -406,7 +411,7 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
   .prayer-list { grid-template-columns: 1fr; }
 }
 .prayer-n {
-  font-family: var(--font-sans);
+  font-family: var(--font-mono);
   font-size: 0.55em;
   line-height: 0;
   vertical-align: super;
@@ -455,7 +460,7 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
   margin: 24px 0 12px;
 }
 .chip {
-  font-family: var(--font-sans);
+  font-family: var(--font-mono);
   font-size: var(--t-xs);
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -541,22 +546,22 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
    pictogram frames and sefirah tints keep their own colours. */
 /* Night menu bar carries the Deep Emerald accent (General):
    brand, active link, hover underline, toggle and bar edge. */
-[data-theme="night"] #site-header { border-bottom: 1px solid rgba(34, 197, 94, 0.55); }
-[data-theme="night"] #site-header .site-wordmark { color: #22C55E; }
-[data-theme="night"] #site-header .site-wordmark .cursor { color: #22C55E; }
-[data-theme="night"] #site-header nav a:hover { color: #4ADE80; border-bottom-color: rgba(34, 197, 94, 0.65); }
-[data-theme="night"] #site-header nav a.active { color: #22C55E; border-bottom-color: #22C55E; }
-[data-theme="night"] #site-header #theme-toggle { color: #22C55E; }
-[data-theme="night"] #site-header .nav-toggle { color: #22C55E; }
+[data-theme="night"] #site-header { border-bottom: 2px solid var(--ink); }
+[data-theme="night"] #site-header .site-wordmark { color: var(--header-ink); }
+[data-theme="night"] #site-header .site-wordmark .cursor { color: var(--accent); }
+[data-theme="night"] #site-header nav a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+[data-theme="night"] #site-header nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
+[data-theme="night"] #site-header #theme-toggle { color: var(--header-ink); }
+[data-theme="night"] #site-header .nav-toggle { color: var(--header-ink); }
 [data-theme="night"] .letter-card,
 [data-theme="night"] .holy-name {
   border-color: var(--rule);
   background: var(--paper-raised);
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+  box-shadow: none;
 }
 [data-theme="night"] .letter-card:hover,
 [data-theme="night"] .holy-name:hover {
-  border-color: rgba(34, 197, 94, 0.45);
+  border-color: var(--accent);
 }
 [data-theme="night"] .letter-card .label { color: var(--accent); }
 [data-theme="night"] footer { border-top-color: var(--rule); }
@@ -585,7 +590,7 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
   align-self: start;
 }
 .margin-note .note-label {
-  display: block; font-family: var(--font-sans); font-size: var(--t-label);
+  display: block; font-family: var(--font-mono); font-size: var(--t-label);
   font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--ink); margin-bottom: var(--space-2);
 }
@@ -594,7 +599,7 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
   font-weight: 600; line-height: var(--leading-display); letter-spacing: -0.01em;
 }
 .type-label {
-  font-family: var(--font-sans); font-size: var(--t-label); font-weight: 600;
+  font-family: var(--font-mono); font-size: var(--t-label); font-weight: 600;
   letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim);
 }
 .pull-line {
@@ -612,7 +617,7 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
 .text-link:hover { background-image: none; color: var(--link-hover); text-decoration-color: var(--link-hover); }
 /* Section head: rule + small label + heading. */
 .section-head { margin-top: var(--section-gap); margin-bottom: var(--section-head-gap); }
-.section-head .section-rule { border-top: 1px solid var(--rule); padding-top: var(--space-3); }
+.section-head .section-rule { border-top: 2px solid var(--ink); padding-top: var(--space-3); }
 .section-head h2 { margin: var(--space-2) 0 0; }
 /* Contents rail: quiet index, sticky beside the content it indexes. */
 .contents-rail {
@@ -634,7 +639,7 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
    Additive furniture for long pages (Horoscope duplicate carries
    the same values in its own style block). */
 .section-label {
-  font-family: var(--font-sans); font-size: var(--t-label); font-weight: 600;
+  font-family: var(--font-mono); font-size: var(--t-label); font-weight: 600;
   letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim);
 }
 .section-head { scroll-margin-top: 118px; }
@@ -642,8 +647,8 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
   position: sticky; top: 68px; z-index: 9; /* below the 68px header, never under it */
   display: flex; gap: var(--space-4); overflow-x: auto; white-space: nowrap;
   padding: 10px 2px; margin: var(--space-4) 0 0;
-  background: var(--paper); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
-  font-family: var(--font-sans); font-size: var(--t-sm);
+  background: var(--paper-raised); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono); font-size: var(--t-sm);
   letter-spacing: 0.06em; text-transform: uppercase; scrollbar-width: none;
 }
 .contents-strip::-webkit-scrollbar { display: none; }
@@ -663,7 +668,7 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
 .fact-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px 20px; }
 .fact-grid > div { min-width: 0; }
 .fact-label, .fact-grid dt {
-  display: block; font-family: var(--font-sans); font-size: var(--t-label);
+  display: block; font-family: var(--font-mono); font-size: var(--t-label);
   font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim);
   margin-bottom: 4px;
 }
@@ -684,3 +689,15 @@ a.gate-chip:hover { border-color: var(--accent); color: var(--ink); background-i
   .chip, .jump-row a, .contents-strip a { min-height: 44px; display: inline-flex; align-items: center; }
   th, td { padding: 12px 16px; }
 }
+
+/* Blueprint journal layer (Dec 18): numbered sections, mono
+   annotation voice, flat ruled cards on the square grid ground. */
+main { counter-reset: journal-section; }
+.section-head .section-label { counter-increment: journal-section; color: var(--accent); }
+.section-head .section-label::before {
+  content: counter(journal-section, decimal-leading-zero) " · ";
+  font-family: var(--font-mono); color: var(--accent);
+}
+.card, .letter-card, .holy-name, .prayer-item { box-shadow: none; }
+footer { font-family: var(--font-mono); letter-spacing: 0.04em; }
+.jump-row a, .chip { font-family: var(--font-mono); }

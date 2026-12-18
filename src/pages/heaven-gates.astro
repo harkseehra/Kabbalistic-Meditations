@@ -479,7 +479,7 @@ function mgOpenedBy(name) {
     display: flex; flex-direction: column;
     transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), border-color 300ms var(--ease-out);
   }
-  .gate-entry:hover, .mg-entry:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.20); }
+  .gate-entry:hover, .mg-entry:hover { border-color: var(--accent); }
   /* Gate anchors land below header + sticky contents strip. */
   .gate-entry, .mg-entry { scroll-margin-top: 118px; }
   /* Head zones declared: glyph 56 | shape 44 | title remainder —
@@ -506,7 +506,7 @@ function mgOpenedBy(name) {
   .gate-facts { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; text-align: center; }
   .gate-fact { min-width: 0; padding: 10px 0; border-bottom: 1px solid var(--rule); }
   .gate-fact:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .gate-fact dt { font-family: var(--font-sans); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); }
+  .gate-fact dt { font-family: var(--font-mono); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); }
   .gate-fact dd {
     margin: 4px 0 0; font-size: var(--t-sm); line-height: 1.45;
     overflow-wrap: break-word;
@@ -522,7 +522,7 @@ function mgOpenedBy(name) {
   .gate-sefirah { text-align: center; }
   .gate-sefirah-hebrew { font-family: var(--font-hebrew); font-weight: 700; font-size: var(--t-2xl); line-height: 1.35; color: var(--hebrew-color); overflow-wrap: anywhere; }
   .gate-sefirah-name { font-size: var(--t-sm); color: var(--ink-dim); margin: 16px 0 0; }
-  .gate-label { font-family: var(--font-sans); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); margin: 0 0 8px; }
+  .gate-label { font-family: var(--font-mono); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); margin: 0 0 8px; }
   [data-theme="night"] .gate-label, [data-theme="night"] .mg-label { color: var(--accent); }
   /* Gate chips: the global .gate-chip measure, 6x12, glyph beside name. */
   /* Gate chips: equal shares of the row — two, three or four
@@ -547,7 +547,7 @@ function mgOpenedBy(name) {
   .mg-head a { color: var(--ink); text-decoration: none; background-image: none; }
   .mg-head .heb { font-weight: 700; color: var(--hebrew-color); }
   .mg-line { font-size: var(--t-sm); line-height: 1.55; margin: 0; overflow-wrap: break-word; }
-  .mg-label { font-family: var(--font-sans); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); }
+  .mg-label { font-family: var(--font-mono); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); }
   .mg-gates { margin: 0; padding-left: 1.1rem; display: grid; gap: 0; }
   .mg-gates li { font-size: var(--t-sm); line-height: 1.55; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--rule); overflow-wrap: break-word; }
   .mg-gates li:last-child { border-bottom: 0; padding-bottom: 0; }
