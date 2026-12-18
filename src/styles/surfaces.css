@@ -1,0 +1,109 @@
+/* Surfaces (General, Dec 18): the square grid is the ground, never
+   the page. No text lays bare on it — every heading, intro, prose
+   block, verse, note, table and control row stands on an opaque
+   card surface, same paper-raised / rule / radius as the cards.
+   One shared layer, imported by global.css and by the three
+   standalone pages (Horoscope, Birth Chart, sandbox), so no page
+   can drift back to bare text on the grid. */
+
+.page-head, .prayer-head,
+.section-head,
+.prose-col, .intro-col, .margin-note, .contents-rail,
+.pull-line, .epigraph-block,
+.page-intro, .lede, .gates-lede, .dict-standing,
+.note, .src, .sources, .tree-legend, .chains-sources,
+.chip-row, .controls, .filters, .letter-picker, .wheel-side,
+.tree-diagram, .tree-rail, .chains-table-wrap,
+main > h1, main > div > h1,
+main > h2, main > h3, main > p, main > ul, main > ol,
+main > blockquote, main > table, main > form,
+main > div > p, main > section > p,
+footer {
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  padding: var(--card-pad);
+}
+
+/* Headings sit on their own surface band; the band carries the
+   spacing the bare heading used to carry in margin. */
+main > h1, main > div > h1 { margin: 0 0 var(--card-gap); }
+main > h2, main > h3 { margin: var(--section-gap) 0 var(--section-head-gap); }
+.page-head, .prayer-head { margin-bottom: var(--card-gap); }
+.page-head h1, .prayer-head h1 { margin-bottom: var(--space-3); }
+.section-head { padding: var(--space-4) var(--card-pad); }
+.section-head .section-rule { border-top: 2px solid var(--ink); padding-top: var(--space-3); }
+.section-head h2 { margin: var(--space-2) 0 0; }
+
+/* Prose and notes: the card is the measure now. Last paragraph
+   sits flush to the card foot; intro margin no longer strands. */
+.prose-col > :last-child, .intro-col > :last-child,
+.margin-note > :last-child, .note > :last-child,
+.page-head > :last-child, .prayer-head > :last-child { margin-bottom: 0; }
+.page-intro, main p.page-intro, .lede { margin-bottom: var(--card-gap); }
+.margin-note { border-top: 1px solid var(--rule); align-self: start; }
+.pull-line { margin: var(--space-4) 0; }
+main > p, main > div > p, main > section > p { margin-bottom: var(--card-gap); }
+main > ul, main > ol { padding-left: calc(var(--card-pad) + 1.25rem); margin-bottom: var(--card-gap); }
+main > table { margin: var(--card-gap) 0; }
+
+/* Control rows stand on a surface band; buttons keep their own
+   square shape on top of it. */
+.chip-row, .controls, .filters { padding: var(--space-3) var(--card-pad); margin: var(--card-gap) 0; }
+.letter-picker { padding: var(--space-3); margin: var(--card-gap) 0; }
+.wheel-side { padding: var(--card-pad); }
+.wheel-side .letter-picker { background: transparent; border: 0; padding: 0; }
+.tree-diagram, .tree-rail { padding: var(--space-3); }
+.tree-legend { margin-top: var(--card-gap); }
+footer { border-top: 2px solid var(--ink); border-radius: 0; }
+
+/* Nothing nested double-cards: text already inside a card or a
+   surface stays plain on that surface. */
+.card .prose-col, .card .intro-col, .card .page-intro, .card .note,
+.letter-card .prose-col, .letter-card .note,
+.prayer-item .note, .ref-card .note, .gate-entry .note,
+.page-head .intro-col, .page-head .page-intro, .page-head .margin-note,
+.prayer-head .intro-col, .prayer-head .page-intro,
+.prose-col .page-intro, .intro-col .page-intro, .intro-col .lede,
+.section-head .section-rule,
+main .card > p, main .letter-card > p, main .prayer-item > p,
+main .holy-name > p, main .ref-card > p, main .gate-entry > p,
+main .mg-entry > p, main .planet-card > p, main .week-row > p,
+main .course-row > p {
+  background: transparent; border: 0; border-radius: 0; padding: 0;
+}
+.page-head .intro-col, .prayer-head .intro-col,
+.prose-col .page-intro, .intro-col .page-intro, .intro-col .lede { margin-bottom: 0; }
+.section-head .section-rule { border-top: 2px solid var(--ink); padding-top: var(--space-3); }
+
+/* Empty or hidden text never shows as an empty card. */
+main > p:empty, .dict-standing:empty, .note:empty { display: none; }
+[hidden] { display: none !important; }
+
+@media (max-width: 640px) {
+  .page-head, .prayer-head, .prose-col, .intro-col, .margin-note,
+  .contents-rail, .pull-line, .epigraph-block, .page-intro, .lede,
+  .gates-lede, .dict-standing, .note, .src, .sources, .tree-legend,
+  .chains-sources, .wheel-side,
+  main > h1, main > div > h1, main > h2, main > h3, main > p,
+  main > ul, main > ol, main > blockquote, main > form,
+  main > div > p, main > section > p { padding: 24px; }
+  .section-head { padding: 20px 24px; }
+  .chip-row, .controls, .filters { padding: 16px 24px; }
+  main > ul, main > ol { padding-left: calc(24px + 1.25rem); }
+}
+
+/* Print: surfaces fall away, ink on paper. */
+@media print {
+  .page-head, .prayer-head, .section-head, .prose-col, .intro-col,
+  .margin-note, .contents-rail, .pull-line, .epigraph-block,
+  .page-intro, .lede, .gates-lede, .dict-standing, .note, .src,
+  .sources, .tree-legend, .chains-sources, .chip-row, .controls,
+  .filters, .letter-picker, .wheel-side, .tree-diagram, .tree-rail,
+  .chains-table-wrap, main > h1, main > div > h1, main > h2,
+  main > h3, main > p, main > ul, main > ol, main > blockquote,
+  main > table, main > form, main > div > p, main > section > p,
+  footer {
+    background: transparent; border: 0; border-radius: 0; padding: 0;
+  }
+}
