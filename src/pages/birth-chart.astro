@@ -1,4 +1,5 @@
 ---
+import { NAV_ICONS, LABEL_SIGNS } from '../lib/signs.js';
 import '../styles/tokens.css';
 import '../styles/labels.css';
 import '../styles/mobile.css';
@@ -500,16 +501,16 @@ th,td{padding:16px 20px}
       <a class="site-name" href="../"><span class="site-wordmark">KABBALISTIC MEDITATIONS<span class="cursor">▌</span></span></a>
       <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span><span></span><span></span></button>
       <nav id="site-nav">
-        <a href="../">today</a>
-        <a href="../current-horoscope/">horoscope</a>
-        <a href="../birth-chart/" class="active">birth chart</a>
-        <a href="../practice/">practice</a>
-        <a href="../prayer/">prayer</a>
-        <a href="../heaven-gates/">heaven gates</a>
-        <a href="../231-gates/">231 gates</a>
-        <a href="../mothers/">mothers</a>
-        <a href="../hebrew-alphabet/">hebrew alphabet</a>
-        <a href="../tree-of-life/">tree of life</a>
+        <a href="../"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['today']}></span>today</a>
+        <a href="../current-horoscope/"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['horoscope']}></span>horoscope</a>
+        <a href="../birth-chart/" class="active" aria-current="page"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['birth chart']}></span>birth chart</a>
+        <a href="../practice/"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['practice']}></span>practice</a>
+        <a href="../prayer/"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['prayer']}></span>prayer</a>
+        <a href="../heaven-gates/"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['heaven gates']}></span>heaven gates</a>
+        <a href="../231-gates/"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['231 gates']}></span>231 gates</a>
+        <a href="../mothers/"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['mothers']}></span>mothers</a>
+        <a href="../hebrew-alphabet/"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['hebrew alphabet']}></span>hebrew alphabet</a>
+        <a href="../tree-of-life/"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['tree of life']}></span>tree of life</a>
       </nav>
         <button class="theme-toggle" id="theme-toggle" aria-label="Toggle day and night mode" title="Toggle day and night mode">
       <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g fill="currentColor"><path d="M11.17 6.06 12.83 6.06 12 2.5Z"/><path d="M15.61 7.21 16.79 8.39 18.72 5.28Z"/><path d="M17.94 11.17 17.94 12.83 21.5 12Z"/><path d="M16.79 15.61 15.61 16.79 18.72 18.72Z"/><path d="M12.83 17.94 11.17 17.94 12 21.5Z"/><path d="M8.39 16.79 7.21 15.61 5.28 18.72Z"/><path d="M6.06 12.83 6.06 11.17 2.5 12Z"/><path d="M7.21 8.39 8.39 7.21 5.28 5.28Z"/></g></svg>
@@ -525,25 +526,25 @@ th,td{padding:16px 20px}
         </div>
       </div>
 
-      <div class="section-head" id="birth-moment"><div class="section-rule"><span class="section-label">The moment</span><h2>Your birth moment</h2></div></div>
+      <div class="section-head" id="birth-moment"><div class="section-rule"><span class="section-label">Moment</span><h2>Your birth moment</h2></div></div>
       <div class="grid12">
       <form class="form-card card form-col" id="birth-form">
         <div class="form-grid">
           <div class="field">
-            <label for="birth-date">Birth date</label>
+            <label for="birth-date">Date</label>
             <input type="date" id="birth-date" required />
           </div>
           <div class="field">
-            <label for="birth-time">Birth time</label>
+            <label for="birth-time">Time</label>
             <input type="time" id="birth-time" />
             <span class="note">If the time is not known, leave it blank — noon is used.</span>
           </div>
           <div class="field">
-            <label for="birth-place">Birthplace</label>
+            <label for="birth-place">Place</label>
             <input type="text" id="birth-place" placeholder="City, country" autocomplete="off" />
           </div>
           <div class="field">
-            <label for="birth-tz">Timezone</label>
+            <label for="birth-tz">Zone</label>
             <select id="birth-tz"></select>
           </div>
         </div>
@@ -561,7 +562,7 @@ th,td{padding:16px 20px}
         <p id="snap-note">—</p>
       </div>
 
-      <div class="section-head" id="chart-section"><div class="section-rule"><span class="section-label">The planets</span><h2>The chart — in the order of the week</h2></div></div>
+      <div class="section-head" id="chart-section"><div class="section-rule"><span class="section-label">Planets</span><h2>The chart — in the order of the week</h2></div></div>
       <div class="grid12"><p class="prose-col">The seven planets, in the order of the week — Sunday first. Each card shows the planet's double and its day to meditate, its sign as it stood at the birth moment, and the sign's letter with its body part, its sense, and its mother. The chips filter by mother; they are a filter, not the order.</p></div>
       <div class="filters" role="group" aria-label="Filter the chart by mother">
         <span>Mother</span>
@@ -576,7 +577,7 @@ th,td{padding:16px 20px}
         <p class="note">Enter a birth date, time, and place above, then calculate — the seven planets will appear here, in the order of the week, Sunday first.</p>
       </div>
 
-      <div class="section-head" id="mothers"><div class="section-rule"><span class="section-label">Temperament</span><h2>The three mothers</h2></div></div>
+      <div class="section-head" id="mothers"><div class="section-rule"><span class="section-label">Temperament</span><h2>Mothers</h2></div></div>
       <div class="grid12">
         <p class="prose-col">Above the doubles and the simples stand the three mothers of chapter 3 — Alef, Mem, and Shin. Each mother is a temperament: Alef is air, Mem is water, Shin is fire, and in chapter 3 the earth was created from water. Which mother holds which letter is the author's own definition, set out on the <a href="../mothers/">Three Mothers</a> page.</p>
         <aside class="margin-note">
@@ -810,7 +811,8 @@ th,td{padding:16px 20px}
         function set(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; }
         function fact(label, valueHtml) {
           if (!valueHtml) return '';
-          return '<div class="fact"><span class="fact-label">' + label + '</span><span class="fact-value">' + valueHtml + '</span></div>';
+          var sg={'Body':'◎','Sense':'✦','Element':'△','Mother':'א','Gate':'⌖','Name':'ה','Planet':'☉','Day':'☀','Sign':'♈','Month':'☾','Dates':'☾','Class':'◆','Place':'⌂','Year':'↻','Foundation':'▽','Strongest':'★','Ruler':'☉','Weather':'≋','Course':'↻','Next':'→','Stay':'◐','Now':'●'}[label];
+          return '<div class="fact"><span class="fact-label">' + (sg?'<span class="sign-ico" aria-hidden="true">'+sg+'</span>':'') + label + '</span><span class="fact-value">' + valueHtml + '</span></div>';
         }
         function fmtTime(hh, mm) {
           var ap = hh >= 12 ? 'PM' : 'AM';
@@ -855,13 +857,13 @@ th,td{padding:16px 20px}
               + '<span class="sign-name">' + signIcon(p.sign.name) + p.sign.name + ' ' + p.deg.toFixed(0) + '°</span>'
               + '<span class="sign-dates">' + p.sign.dates + '</span>' + cusp + '</div>';
             html += '<div class="facts">'
-              + fact('Body part', '<span>' + organIcon(p.sign.organ) + p.sign.organ + '</span>')
+              + fact('Body', '<span>' + organIcon(p.sign.organ) + p.sign.organ + '</span>')
               + fact('Sense', p.sign.sense)
               + fact('Element', '<span class="elem elem-' + p.sign.element + '">' + p.sign.element[0].toUpperCase() + p.sign.element.slice(1) + '</span>')
               + fact('Mother', MOTHER_NAME_SM[p.sign.letter])
-              + fact('Day letter\u2019s mother', MOTHER_NAME_SM[p.dbl.letter])
+              + fact('Day’s mother', MOTHER_NAME_SM[p.dbl.letter])
               + fact('Gate', p.dbl.gate)
-              + fact('Holy name', p.dbl.holy + ' <span class="heb heb-md">' + p.dbl.holyHeb + '</span>')
+              + fact('Name', p.dbl.holy + ' <span class="heb heb-md">' + p.dbl.holyHeb + '</span>')
               + '</div>';
             html += '<div class="reading">“' + VERSES[p.sign.letter] + '.” — From the prayer, Genesis 1</div>';
             html += '</div>';

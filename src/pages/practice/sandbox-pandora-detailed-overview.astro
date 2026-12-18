@@ -1,4 +1,5 @@
 ---
+import { NAV_ICONS } from '../../lib/signs.js';
 import '../../styles/tokens.css';
 import '../../styles/labels.css';
 import '../../styles/mobile.css';
@@ -496,16 +497,16 @@ th,td{padding:16px 20px}
       <a class="site-name" href="../../"><span class="site-wordmark">KABBALISTIC MEDITATIONS<span class="cursor">▌</span></span></a>
       <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span><span></span><span></span></button>
       <nav id="site-nav">
-        <a href="../../">today</a>
-        <a href="../../current-horoscope/">horoscope</a>
-        <a href="../../birth-chart/">birth chart</a>
-        <a href="../" class="active">practice</a>
-        <a href="../../prayer/">prayer</a>
-        <a href="../../heaven-gates/">heaven gates</a>
-        <a href="../../231-gates/">231 gates</a>
-        <a href="../../mothers/">mothers</a>
-        <a href="../../hebrew-alphabet/">hebrew alphabet</a>
-        <a href="../../tree-of-life/">tree of life</a>
+        <a href="../../"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['today']}></span>today</a>
+        <a href="../../current-horoscope/"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['horoscope']}></span>horoscope</a>
+        <a href="../../birth-chart/"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['birth chart']}></span>birth chart</a>
+        <a href="../" class="active" aria-current="page"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['practice']}></span>practice</a>
+        <a href="../../prayer/"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['prayer']}></span>prayer</a>
+        <a href="../../heaven-gates/"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['heaven gates']}></span>heaven gates</a>
+        <a href="../../231-gates/"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['231 gates']}></span>231 gates</a>
+        <a href="../../mothers/"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['mothers']}></span>mothers</a>
+        <a href="../../hebrew-alphabet/"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['hebrew alphabet']}></span>hebrew alphabet</a>
+        <a href="../../tree-of-life/"><span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS['tree of life']}></span>tree of life</a>
       </nav>
         <button class="theme-toggle" id="theme-toggle" aria-label="Toggle day and night mode" title="Toggle day and night mode">
       <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g fill="currentColor"><path d="M11.17 6.06 12.83 6.06 12 2.5Z"/><path d="M15.61 7.21 16.79 8.39 18.72 5.28Z"/><path d="M17.94 11.17 17.94 12.83 21.5 12Z"/><path d="M16.79 15.61 15.61 16.79 18.72 18.72Z"/><path d="M12.83 17.94 11.17 17.94 12 21.5Z"/><path d="M8.39 16.79 7.21 15.61 5.28 18.72Z"/><path d="M6.06 12.83 6.06 11.17 2.5 12Z"/><path d="M7.21 8.39 8.39 7.21 5.28 5.28Z"/></g></svg>
@@ -523,29 +524,29 @@ th,td{padding:16px 20px}
       <p>So every planet stacks in layers. Take the Sun. Its own letter is Kaph, the double. Its day is Wednesday, when the day's letter is also Kaph, and the Sun is doubled. Its gate in the soul is the left ear. Its sign is Leo, and Leo's letter is Teth, the simple — king over the dates Jul 23 – Aug 22, the right kidney, and eating. One planet, its layers each in its place.</p>
       </div></div>
 
-      <div class="section-head" id="today"><div class="section-rule"><span class="section-label">The day</span><h2>Today</h2></div></div>
+      <div class="section-head" id="today"><div class="section-rule"><span class="section-label">Day</span><h2>Today</h2></div></div>
       <p id="today-date" class="note">Today's values, worked out from the date on your device.</p>
       <div class="today-grid" aria-label="Today's horoscopic values">
         <div class="day">
-          <span class="dname">Day letter</span>
+          <span class="dname">Day</span>
           <span class="heb heb-big" id="today-day-heb">—</span>
           <span class="pname" id="today-day-name">—</span>
           <span class="gate" id="today-day-sub">—</span>
         </div>
         <div class="day">
-          <span class="dname">Sun letter</span>
+          <span class="dname">Sun</span>
           <span class="heb heb-big" id="today-sun-heb">—</span>
           <span class="pname" id="today-sun-name">—</span>
           <span class="gate" id="today-sun-sub">—</span>
         </div>
         <div class="day">
-          <span class="dname">Moon letter</span>
+          <span class="dname">Moon</span>
           <span class="heb heb-big" id="today-moon-heb">—</span>
           <span class="pname" id="today-moon-name">—</span>
           <span class="gate" id="today-moon-sub">—</span>
         </div>
         <div class="day">
-          <span class="dname">Holy name of the day</span>
+          <span class="dname">Name</span>
           <span class="heb heb-big" id="today-holy-heb">—</span>
           <span class="pname" id="today-holy-name">—</span>
           <span class="gate" id="today-holy-sub">—</span>
@@ -553,7 +554,7 @@ th,td{padding:16px 20px}
       </div>
       <div class="grid12"><p class="note prose-col">The day letter follows the weekday, Sunday first, as in chapter 4. The sun letter is the letter of the sign the sun is in today. The moon letter is the letter of the sign the moon is in, worked out from the moon's position right now — close to a sign's edge, it can fall on either side. The holy name belongs to the weekday.</p></div>
 
-      <div class="section-head" id="seven-days"><div class="section-rule"><span class="section-label">The week</span><h2>The seven days — Sefer Yetzirah order</h2></div></div>
+      <div class="section-head" id="seven-days"><div class="section-rule"><span class="section-label">Week</span><h2>The seven days — Sefer Yetzirah order</h2></div></div>
       <div class="grid12"><p class="prose-col">The week in this system begins on Sunday, and runs straight down the order of the doubles — Beth, Gimel, Daleth, Kaph, Pe, Resh, Tav. The day carries the influence of the planet whose letter rules it, and each double also rules a gate in the soul.</p></div>
       <div class="week" aria-label="The seven days in Sefer Yetzirah order">
         <div class="day"><span class="dname">Sunday</span><span class="pname">Saturn</span><span class="gate">Right eye</span><span class="heb heb-big">ב</span></div>
@@ -565,7 +566,7 @@ th,td{padding:16px 20px}
         <div class="day"><span class="dname">Saturday</span><span class="pname">Moon</span><span class="gate">Mouth</span><span class="heb heb-big">ת</span></div>
       </div>
 
-      <div class="section-head" id="in-theory"><div class="section-rule"><span class="section-label">The practice</span><h2>The seven days, in theory</h2></div></div>
+      <div class="section-head" id="in-theory"><div class="section-rule"><span class="section-label">Practice</span><h2>The seven days, in theory</h2></div></div>
       <div class="grid12"><div class="prose-col"><p>The Pokedox is the whole system in one place, so a practitioner can study it and use it. The assignments are Sefer Yetzirah's, on Sefaria — the Warsaw 1884 Hebrew text, in the Sefaria Community Translation. The week begins on Sunday. Each double is king over a planet, a day, and a gate. Each simple is king over a sign, a stretch of dates, a body part, and a sense. The mothers are Alef, king over air; Mem, king over water; and Shin, king over fire. The way of reading them here is simple: a day is strongest when the Sun stands in the signs its planet rules. That is when its letters are recited and practiced, when its organs are healed, and when its mothers are meditated on. Seven days, seven entries. This is the first iteration — each entry will be expanded.</p>
 
       </div></div>
@@ -611,7 +612,7 @@ th,td{padding:16px 20px}
       <p>Saturday — the Moon — Cancer, Jun 21 to Jul 22. One letter: Cheth. The left leg, and the sense is talking. Saturday is Shabbat, the day of rest — that is why it is strong. The Moon rules Cancer, and the Sun stands in Cancer from Jun 21 to Jul 22, so those are Saturday's strongest days. Recite Cheth on Shabbat, and meditate on the pronunciation. Follow the Shabbat commandments: do not engage in restricted labour, including the use of electronic devices. Rest, and let the leg and the speech heal. The left leg carries you, and talking is the gate of the mouth — on Shabbat both are given rest, and both are healed. We generate ourselves new life by following Shabbat.</p>
 
       </div></div>
-      <div class="section-head" id="table"><div class="section-rule"><span class="section-label">The system</span><h2>The table</h2></div></div>
+      <div class="section-head" id="table"><div class="section-rule"><span class="section-label">System</span><h2>The table</h2></div></div>
       <div class="filters" role="group" aria-label="Filter signs by element">
         <span>Element</span>
         <button class="chip" data-filter="all" aria-pressed="true">All</button>
@@ -627,8 +628,8 @@ th,td{padding:16px 20px}
             <tr>
               <th scope="col">Sign</th>
               <th scope="col">Dates</th>
-              <th scope="col">Sign letter</th>
-              <th scope="col">Body part</th>
+              <th scope="col">Letter</th>
+              <th scope="col">Body</th>
               <th scope="col">Sense</th>
               <th scope="col">Element</th>
               <th scope="col">Mother</th>
@@ -644,7 +645,7 @@ th,td{padding:16px 20px}
               <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Capricorn}`} aria-hidden="true"></span><span class="sign-name">Capricorn</span></td>
               <td data-label="Dates">Dec 22 – Jan 19</td>
               <td data-label="Letter"><span class="sign-letter-cell">Ayin <span class="heb heb-md">ע</span></span></td>
-              <td data-label="Body part">First stomach</td>
+              <td data-label="Body">First stomach</td>
               <td data-label="Sense">Play</td>
               <td data-label="Element"><span class="elem elem-earth">Earth</span></td>
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.name['Ayin']} /></span></td>
@@ -653,7 +654,7 @@ th,td{padding:16px 20px}
               <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Aquarius}`} aria-hidden="true"></span><span class="sign-name">Aquarius</span></td>
               <td data-label="Dates">Jan 20 – Feb 18</td>
               <td data-label="Letter"><span class="sign-letter-cell">Tzaddi <span class="heb heb-md">צ</span></span></td>
-              <td data-label="Body part">Stomach</td>
+              <td data-label="Body">Stomach</td>
               <td data-label="Sense">Contemplation</td>
               <td data-label="Element"><span class="elem elem-air">Air</span></td>
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.name['Tzadi']} /></span></td>
@@ -666,7 +667,7 @@ th,td{padding:16px 20px}
               <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Sagittarius}`} aria-hidden="true"></span><span class="sign-name">Sagittarius</span></td>
               <td data-label="Dates">Nov 22 – Dec 21</td>
               <td data-label="Letter"><span class="sign-letter-cell">Samekh <span class="heb heb-md">ס</span></span></td>
-              <td data-label="Body part">Bile</td>
+              <td data-label="Body">Bile</td>
               <td data-label="Sense">Excitement</td>
               <td data-label="Element"><span class="elem elem-fire">Fire</span></td>
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.name['Mem']} />&nbsp;<span class="heb heb-md">מֵם</span>&nbsp;<span class="gem-inline"> · 40</span></span></td>
@@ -675,7 +676,7 @@ th,td{padding:16px 20px}
               <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Pisces}`} aria-hidden="true"></span><span class="sign-name">Pisces</span></td>
               <td data-label="Dates">Feb 19 – Mar 20</td>
               <td data-label="Letter"><span class="sign-letter-cell">Qoph <span class="heb heb-md">ק</span></span></td>
-              <td data-label="Body part">Gizzard</td>
+              <td data-label="Body">Gizzard</td>
               <td data-label="Sense">Sleep</td>
               <td data-label="Element"><span class="elem elem-water">Water</span></td>
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.name['Alef']} />&nbsp;<span class="heb heb-md">אָלֶף</span>&nbsp;<span class="gem-inline"> · 1</span></span></td>
@@ -690,7 +691,7 @@ th,td{padding:16px 20px}
               <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Aries}`} aria-hidden="true"></span><span class="sign-name">Aries</span></td>
               <td data-label="Dates">Mar 21 – Apr 19</td>
               <td data-label="Letter"><span class="sign-letter-cell">He <span class="heb heb-md">ה</span></span></td>
-              <td data-label="Body part">Right hand</td>
+              <td data-label="Body">Right hand</td>
               <td data-label="Sense">Seeing</td>
               <td data-label="Element"><span class="elem elem-fire">Fire</span></td>
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.name['Alef']} />&nbsp;<span class="heb heb-md">אָלֶף</span>&nbsp;<span class="gem-inline"> · 1</span></span></td>
@@ -699,7 +700,7 @@ th,td{padding:16px 20px}
               <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Scorpio}`} aria-hidden="true"></span><span class="sign-name">Scorpio</span></td>
               <td data-label="Dates">Oct 23 – Nov 21</td>
               <td data-label="Letter"><span class="sign-letter-cell">Nun <span class="heb heb-md">נ</span></span></td>
-              <td data-label="Body part">Spleen</td>
+              <td data-label="Body">Spleen</td>
               <td data-label="Sense">Movement</td>
               <td data-label="Element"><span class="elem elem-water">Water</span></td>
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.name['Nun']} /></span></td>
@@ -714,7 +715,7 @@ th,td{padding:16px 20px}
               <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Leo}`} aria-hidden="true"></span><span class="sign-name">Leo</span></td>
               <td data-label="Dates">Jul 23 – Aug 22</td>
               <td data-label="Letter"><span class="sign-letter-cell">Teth <span class="heb heb-md">ט</span></span></td>
-              <td data-label="Body part">Right kidney</td>
+              <td data-label="Body">Right kidney</td>
               <td data-label="Sense">Eating</td>
               <td data-label="Element"><span class="elem elem-fire">Fire</span></td>
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.name['Tet']} /></span></td>
@@ -729,7 +730,7 @@ th,td{padding:16px 20px}
               <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Taurus}`} aria-hidden="true"></span><span class="sign-name">Taurus</span></td>
               <td data-label="Dates">Apr 20 – May 20</td>
               <td data-label="Letter"><span class="sign-letter-cell">Vav <span class="heb heb-md">ו</span></span></td>
-              <td data-label="Body part">Left hand</td>
+              <td data-label="Body">Left hand</td>
               <td data-label="Sense">Hearing</td>
               <td data-label="Element"><span class="elem elem-earth">Earth</span></td>
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.name['Vav']} /></span></td>
@@ -738,7 +739,7 @@ th,td{padding:16px 20px}
               <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Libra}`} aria-hidden="true"></span><span class="sign-name">Libra</span></td>
               <td data-label="Dates">Sep 23 – Oct 22</td>
               <td data-label="Letter"><span class="sign-letter-cell">Lamed <span class="heb heb-md">ל</span></span></td>
-              <td data-label="Body part">Liver</td>
+              <td data-label="Body">Liver</td>
               <td data-label="Sense">Work</td>
               <td data-label="Element"><span class="elem elem-air">Air</span></td>
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.name['Alef']} />&nbsp;<span class="heb heb-md">אָלֶף</span>&nbsp;<span class="gem-inline"> · 1</span></span></td>
@@ -753,7 +754,7 @@ th,td{padding:16px 20px}
               <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Gemini}`} aria-hidden="true"></span><span class="sign-name">Gemini</span></td>
               <td data-label="Dates">May 21 – Jun 20</td>
               <td data-label="Letter"><span class="sign-letter-cell">Zayn <span class="heb heb-md">ז</span></span></td>
-              <td data-label="Body part">Right leg</td>
+              <td data-label="Body">Right leg</td>
               <td data-label="Sense">Smelling</td>
               <td data-label="Element"><span class="elem elem-air">Air</span></td>
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.name['Zayin']} /></span></td>
@@ -762,7 +763,7 @@ th,td{padding:16px 20px}
               <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Virgo}`} aria-hidden="true"></span><span class="sign-name">Virgo</span></td>
               <td data-label="Dates">Aug 23 – Sep 22</td>
               <td data-label="Letter"><span class="sign-letter-cell">Yod <span class="heb heb-md">י</span></span></td>
-              <td data-label="Body part">Left kidney</td>
+              <td data-label="Body">Left kidney</td>
               <td data-label="Sense">Sex</td>
               <td data-label="Element"><span class="elem elem-earth">Earth</span></td>
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.name['Yud']} /></span></td>
@@ -777,7 +778,7 @@ th,td{padding:16px 20px}
               <td class="cell-sign"><span class={`sign-icon ${SIGN_ICONS.Cancer}`} aria-hidden="true"></span><span class="sign-name">Cancer</span></td>
               <td data-label="Dates">Jun 21 – Jul 22</td>
               <td data-label="Letter"><span class="sign-letter-cell">Cheth <span class="heb heb-md">ח</span></span></td>
-              <td data-label="Body part">Left leg</td>
+              <td data-label="Body">Left leg</td>
               <td data-label="Sense">Talking</td>
               <td data-label="Element"><span class="elem elem-water">Water</span></td>
               <td data-label="Mother"><span class="sign-letter-cell"><span set:html={MOTHER_DATA.name['Chet']} /></span></td>
@@ -786,7 +787,7 @@ th,td{padding:16px 20px}
         </table>
       </div>
 
-      <div class="section-head" id="mothers"><div class="section-rule"><span class="section-label">Temperament</span><h2>The three mothers</h2></div></div>
+      <div class="section-head" id="mothers"><div class="section-rule"><span class="section-label">Temperament</span><h2>Mothers</h2></div></div>
       <div class="grid12">
         <p class="prose-col">Above the doubles and the simples stand the three mothers of chapter 3 — Alef, Mem, and Shin. Each mother is a temperament: Alef is air, Mem is water, Shin is fire, and in chapter 3 the earth was created from water. Which mother holds which letter is the author's own definition, set out on the <a href="../../mothers/">Three Mothers</a> page.</p>
         <aside class="margin-note">
@@ -812,7 +813,7 @@ th,td{padding:16px 20px}
         </div>
       </div>
 
-      <div class="section-head" id="layers"><div class="section-rule"><span class="section-label">The stack</span><h2>How the layers sit together</h2></div></div>
+      <div class="section-head" id="layers"><div class="section-rule"><span class="section-label">Stack</span><h2>How the layers sit together</h2></div></div>
       <div class="grid12"><div class="prose-col"><p>Four kinds of letter, four kinds of rule. The mothers stand above all — three letters, each a temperament: Alef air, Mem water, Shin fire. Which mother holds which letter is the author's own definition, set out on the <a href="../../mothers/">Three Mothers</a> page. The doubles rule the planets and the days — seven letters turning through the week, each also ruling a gate in the soul: the eyes, the ears, the nostrils, and the mouth. The simples rule the signs — twelve letters, one to a sign, each with its dates, its body part, and its sense. The element belongs to the sign itself: three signs to each of the four — fire, earth, air, and water.</p>
       <p>So when you look at any one sign, you can read the whole stack at once. Its element tells you its nature, and its mother tells you its temperament — which of the three mothers it answers to. Its letter tells you its dates, its body part, and its sense. And its parent planet — with that planet's own double letter and its Sefer Yetzirah day — tells you whose house it sits in, and on which day of the week that house is doubled.</p></div></div>
 

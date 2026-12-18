@@ -60,7 +60,7 @@ const SEASONS = {
   </div>
 
 
-  <div class="section-head" id="mothers"><div class="section-rule"><span class="section-label">The three</span><h2>The mothers — 3</h2></div></div>
+  <div class="section-head" id="mothers"><div class="section-rule"><span class="section-label">Three</span><h2>The mothers — 3</h2></div></div>
 
   <div class="mothers-grid">
     {MOTHERS.map((m) => {
@@ -85,7 +85,7 @@ const SEASONS = {
     })}
   </div>
 
-  <div class="section-head" id="alphabet"><div class="section-rule"><span class="section-label">The twenty-two</span><h2>The Hebrew Alphabet</h2></div></div>
+  <div class="section-head" id="alphabet"><div class="section-rule"><span class="section-label">Twenty-two</span><h2>The Hebrew Alphabet</h2></div></div>
 
   <div class="grid12"><p class="prose-col section-intro">The alphabet in order, each letter with the mother — or mothers — that hold it, where one is defined. Sort by prayer order to see the letters as the prayer gives them. Filter by a mother to see which letters she holds.</p></div>
 
@@ -94,7 +94,7 @@ const SEASONS = {
   <p class="mothers-label">Sort</p>
   <div class="chip-row" role="group" aria-label="Sort the alphabet">
     <button type="button" class="chip is-active" data-sort="alphabet" aria-pressed="true">Alphabet order</button>
-    <button type="button" class="chip" data-sort="prayer" aria-pressed="false">Prayer order</button>
+    <button type="button" class="chip" data-sort="prayer" aria-pressed="false">Order</button>
   </div>
   </div>
   <div class="control-group">
@@ -129,13 +129,13 @@ const SEASONS = {
             </p>
             <p class="alpha-sub">{translitOf(name)} · {shapeCaption(name)}</p>
           </div>
-          <p class="alpha-gem">Gematria {gematriaOf(name)}</p>
+          <p class="alpha-gem"><span class="sign-badge" aria-label="Gematria {gematriaOf(name)}">{gematriaOf(name)}</span></p>
         </div>
       </article>
     ))}
   </section>
 
-  <div class="section-head" id="prayer-order"><div class="section-rule"><span class="section-label">Prayer order</span><h2>As per the Prayer</h2></div></div>
+  <div class="section-head" id="prayer-order"><div class="section-rule"><span class="section-label">Order</span><h2>As per the Prayer</h2></div></div>
 
   <div class="grid12"><p class="prose-col section-intro">The prayer gives the letters in the order of Genesis 1, act by act — Keter first, simply stated. The mothers of the sefirot are still to be defined.</p></div>
 
@@ -167,7 +167,7 @@ const SEASONS = {
     })}
   </section>
 
-  <div class="section-head" id="planets"><div class="section-rule"><span class="section-label">Planets and signs</span><h2>As per the Planets and Signs</h2></div></div>
+  <div class="section-head" id="planets"><div class="section-rule"><span class="section-label">Planets · signs</span><h2>As per the Planets and Signs</h2></div></div>
 
   <div class="grid12"><p class="prose-col section-intro">The seven doubles rule the week, Sunday first, and each holds signs as children — the Sun and the Moon hold one each. The mothers stand beside every letter that has one, as defined above.</p></div>
 

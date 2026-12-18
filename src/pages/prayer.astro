@@ -1,4 +1,5 @@
 ---
+import { labelSign } from '../lib/signs.js';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PRAYER_ROWS } from '../lib/prayer.js';
 import { LETTERS, DOUBLES } from '../lib/transits.js';
@@ -33,7 +34,7 @@ function rowFacts(letter) {
       ['Mother', motherNames(letter, { size: 'sm' })],
       ['Planet', dbl.planet],
       ['Day', dbl.day],
-      ['Face gate', dbl.gate],
+      ['Gate', dbl.gate],
     ];
   }
   const simple = LETTERS.find((l) => l.name === letter);
@@ -74,7 +75,7 @@ function rowFacts(letter) {
       const facts = letter ? rowFacts(letter).filter(([, value]) => value) : [];
       return (
         <article class:list={['prayer-item', { 'prayer-breath': r.n > 1 && r.n % 8 === 1 }]} id={`verse-${r.n}`} data-class={GROUP(r.cls)}>
-          <span class="prayer-n">{r.n}</span>
+          <span class="prayer-n sign-badge" aria-label="Verse {r.n}">{r.n}</span>
           <div class="prayer-verse">
             <p class="prayer-act">{r.act}</p>
           </div>
@@ -96,7 +97,7 @@ function rowFacts(letter) {
           {facts.length > 0 && (
             <dl class="prayer-facts">
               {facts.map(([label, value]) => (
-                <div class="prayer-fact"><dt>{label}</dt><dd set:html={value} /></div>
+                <div class="prayer-fact"><dt set:html={labelSign(label) + label}></dt><dd set:html={value} /></div>
               ))}
             </dl>
           )}

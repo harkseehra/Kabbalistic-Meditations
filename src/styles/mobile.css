@@ -29,11 +29,11 @@
     gap: 0 !important; text-align: left !important;
   }
   .fact-grid > div, .facts > div, .ref-facts > div, .gate-fact,
-  .prayer-facts > div, .course-facts .fact, .lv-facts > div {
+  .prayer-facts > div, .course-facts .fact {
     display: grid !important;
-    grid-template-columns: 118px minmax(0, 1fr) !important;
-    column-gap: 18px !important; align-items: baseline !important;
-    padding: 12px 0 !important; border-bottom: 1px solid var(--rule, var(--line)) !important;
+    grid-template-columns: 96px minmax(0, 1fr) !important;
+    column-gap: 14px !important; align-items: baseline !important;
+    padding: 10px 0 !important; border-bottom: 1px solid var(--rule, var(--line)) !important;
     text-align: left !important;
   }
   .fact-grid > div:last-child, .facts > div:last-child,
@@ -44,7 +44,7 @@
   .fact-label, .fact-grid dt, .ref-facts dt, .gate-fact dt,
   .prayer-facts dt, dt {
     white-space: normal !important; margin: 0 !important;
-    min-width: 118px !important;
+    min-width: 0 !important;
   }
   .fact-value, .fact-grid dd, .ref-facts dd, .gate-fact dd,
   .prayer-facts dd, dd {
@@ -58,8 +58,8 @@
   .gate-columns { grid-template-columns: minmax(0, 1fr) !important; gap: 28px !important; }
   .gate-facts { display: grid !important; }
   .gate-facts > div, .gate-facts .fact {
-    display: grid !important; grid-template-columns: 118px minmax(0,1fr) !important;
-    column-gap: 18px !important; align-items: baseline !important; padding: 10px 0 !important;
+    display: grid !important; grid-template-columns: 96px minmax(0,1fr) !important;
+    column-gap: 14px !important; align-items: baseline !important; padding: 10px 0 !important;
   }
 
   /* Week strip / rows / courses: full-width horizontal rows. */
@@ -77,9 +77,53 @@
 }
 @media (max-width: 380px) {
   .fact-grid > div, .facts > div, .ref-facts > div, .gate-fact,
-  .prayer-facts > div, .course-facts .fact, .lv-facts > div,
+  .prayer-facts > div, .course-facts .fact,
   .gate-facts > div, .gate-facts .fact {
-    grid-template-columns: 104px minmax(0, 1fr) !important; column-gap: 14px !important;
+    grid-template-columns: 88px minmax(0, 1fr) !important; column-gap: 12px !important;
   }
-  .fact-label, .fact-grid dt, .ref-facts dt, .gate-fact dt, .prayer-facts dt, dt { min-width: 104px !important; }
+  .fact-label, .fact-grid dt, .ref-facts dt, .gate-fact dt, .prayer-facts dt, dt { min-width: 0 !important; }
+}
+
+/* Screenshot audit (Dec 18): short labels, values beside them,
+   signs for counts, nothing clipped, no orphan, no void. */
+@media (max-width: 760px) {
+  /* 231 Gates head: pair and circled count share the card width;
+     the count can never run off the right edge again. */
+  .gate-head { flex-wrap: wrap !important; gap: 10px 14px !important; }
+  .gate-pair { flex: 1 1 180px !important; min-width: 0 !important; }
+  .gate-no { display: flex !important; align-items: center !important; gap: 8px !important; flex: none !important; }
+  /* Letter picker: an even grid, RTL — 22 letters in rows of six,
+     last row four. No single orphan letter standing alone. */
+  .letter-picker { display: grid !important; grid-template-columns: repeat(6, minmax(0,1fr)) !important; gap: 6px !important; }
+  .letter-picker .letter-btn { min-width: 0 !important; width: 100% !important; padding: 6px 2px !important; }
+  .letter-picker .letter-btn-name { font-size: 0.6rem !important; letter-spacing: 0.02em !important; }
+  .letter-picker-sm { grid-template-columns: repeat(11, minmax(0,1fr)) !important; }
+  .letter-picker-sm .letter-btn { min-height: 44px !important; padding: 4px 0 !important; }
+  /* Today / horoscope letter cards: glyph and its circled number
+     one grouped sign, facts beside it, no detached ring, no
+     beige slab (the divider is a hairline again), no empty void. */
+  .letter-verse-card { gap: 16px !important; padding: 20px !important; align-items: flex-start !important; }
+  .lv-glyph-col, .today-glyph-col, .week-letter, .planet-rail {
+    display: flex !important; flex-direction: column !important;
+    align-items: center !important; gap: 8px !important; text-align: center !important;
+  }
+  .lv-glyph-col { min-width: 76px !important; flex: none !important; }
+  .lv-facts { gap: 6px !important; flex: 1 1 auto !important; }
+  .lv-div { height: 1px !important; padding: 0 !important; border: 0 !important; background: var(--rule, var(--line)) !important; margin: 6px 0 !important; }
+  .today-letter-body { gap: 16px !important; }
+  .planet-rail { width: auto !important; min-width: 76px !important; }
+  /* Week rows: letters grouped, facts full width beneath. */
+  .week-row { padding: 18px 20px !important; }
+  .week-pair { gap: 10px !important; }
+  /* Cards breathe without void: tighter inner rhythm on phone. */
+  .card > * + *, .letter-card > * + * { margin-top: 16px !important; }
+  main p { margin-bottom: 1.1rem !important; }
+}
+@media (max-width: 380px) {
+  .gate-facts > div, .gate-facts .fact { grid-template-columns: 88px minmax(0,1fr) !important; column-gap: 12px !important; }
+}
+
+@media (max-width: 760px) {
+  #site-header nav a { min-height: 44px; }
+  .nav-ico, .nav-ico svg { width: 20px; height: 20px; }
 }

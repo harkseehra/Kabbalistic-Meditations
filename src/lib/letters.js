@@ -289,7 +289,7 @@ export function shapeSVG(name, size) {
     inner += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + dotR + '" fill="currentColor"/>';
   });
   const label = canonicalName(name) + ' — ' + n + (n === 1 ? ' point' : ' points');
-  return '<span class="shape-mark" role="img" aria-label="' + label + '"><svg width="' + s + '" height="' + s + '" viewBox="0 0 ' + s + ' ' + s + '" aria-hidden="true">' + inner + '</svg></span>';
+  return '<span class="shape-mark" role="img" aria-label="' + label + '"><svg width="' + s + '" height="' + s + '" viewBox="0 0 ' + s + ' ' + s + '" aria-hidden="true">' + inner + '</svg><span class="shape-num" aria-hidden="true">' + n + '</span></span>';
 }
 
 // The full record of a letter: its gematria, its gates, its shape,

@@ -72,7 +72,7 @@ const letters = ORDER.map((name) => ({
     </div>
 
 
-    <div class="section-head" id="letters"><div class="section-rule"><span class="section-label">The twenty-two</span><h2>The letters — 22</h2></div></div>
+    <div class="section-head" id="letters"><div class="section-rule"><span class="section-label">Twenty-two</span><h2>The letters — 22</h2></div></div>
 
     <div class="alphabet-grid" dir="rtl">
       {letters.map((l) => (
@@ -83,7 +83,7 @@ const letters = ORDER.map((name) => ({
           <p class="alphabet-noun">{l.pictogram.noun}{l.pictogram.reconstructed ? ' · reconstructed' : ''}</p>
           <div class="alphabet-arrow" aria-hidden="true">↓</div>
           <div class="alphabet-glyph" lang="he">{l.glyph}</div>
-          <p class="alphabet-gematria">{l.gematria}</p>
+          <p class="alphabet-gematria"><span class="sign-badge" aria-label="Gematria {l.gematria}">{l.gematria}</span></p>
           <h2>{l.display} <span class="heb" lang="he">{l.pointed}</span></h2>
           <p class="alphabet-spelling">
             {l.spelling.map((s) => DISPLAY[s]).join(' → ')}

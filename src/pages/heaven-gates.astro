@@ -1,4 +1,5 @@
 ---
+import { labelSign } from '../lib/signs.js';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PRAYER_ROWS } from '../lib/prayer.js';
 import { letterFromGlyph, letterRecord, shapeSVG } from '../lib/letters.js';
@@ -290,9 +291,9 @@ function mgOpenedBy(name) {
       const rec = letterRecord(letter);
       const facts = [];
       if (rec.group === 'double') {
-        facts.push(['Planet', rec.planet], ['Day', rec.day], ['Face gate', rec.gate], ['Foundation', rec.foundation], ['Mother', rec.motherNameSm], ['Strongest', rec.strongest.text]);
+        facts.push(['Planet', rec.planet], ['Day', rec.day], ['Gate', rec.gate], ['Foundation', rec.foundation], ['Mother', rec.motherNameSm], ['Strongest', rec.strongest.text]);
       } else if (rec.group === 'simple') {
-        facts.push(['Sign', iconBeside('sign-icon', SIGN_ICONS[rec.sign], rec.sign)], ['Hebrew month', rec.month], ['English dates', rec.dates], ['Weather', rec.weather], ['Sense', rec.sense], ['Organ', iconBeside('organ-icon', ORGAN_ICONS[rec.organ], rec.organ)], ['Ruled by', rec.planet + ' — ' + rec.rulerDay], ['Mother', rec.motherNameSm]);
+        facts.push(['Sign', iconBeside('sign-icon', SIGN_ICONS[rec.sign], rec.sign)], ['Month', rec.month], ['Dates', rec.dates], ['Weather', rec.weather], ['Sense', rec.sense], ['Organ', iconBeside('organ-icon', ORGAN_ICONS[rec.organ], rec.organ)], ['Ruler', rec.planet + ' — ' + rec.rulerDay], ['Mother', rec.motherNameSm]);
       } else {
         facts.push(['Element', rec.element], ['Place', rec.place], ['Year', rec.year]);
       }
@@ -311,7 +312,7 @@ function mgOpenedBy(name) {
               </div>
             </div>
             <div class="gate-mid">
-              <p class="gate-label">Gates — {rec.gates.length}</p>
+              <p class="gate-label sign-count">Gates <span class="sign-badge" aria-label="{rec.gates.length} gates">{rec.gates.length}</span></p>
               <div class="gate-chips">
                 {rec.gates.map((g) => {
                   const grec = letterRecord(g);
@@ -326,7 +327,7 @@ function mgOpenedBy(name) {
                 <p class="gate-locked-note">Locked — its own dimension. This letter's gates open nowhere else.</p>
               )}
               <div class="gate-through">
-                <p class="gate-label">Through the gates — {lines.length}</p>
+                <p class="gate-label sign-count">Through <span class="sign-badge" aria-label="{lines.length} lines">{lines.length}</span></p>
                 <ol class="gate-through-list">
                   {lines.map((html) => (
                     <li set:html={html} />
@@ -338,7 +339,7 @@ function mgOpenedBy(name) {
             <div class="gate-facts-col">
               <dl class="gate-facts fact-grid">
                 {compactFacts.map(([label, value]) => (
-                  <div class="gate-fact"><dt>{label}</dt><dd set:html={value} /></div>
+                  <div class="gate-fact"><dt set:html={labelSign(label) + label}></dt><dd set:html={value} /></div>
                 ))}
               </dl>
             </div>
@@ -352,7 +353,7 @@ function mgOpenedBy(name) {
       <p class="card locked-card">Three letters are locked — each its own dimension: <a href="#gate-Vav">Vav — <span class="heb">וָו</span></a>, <a href="#gate-Mem">Mem — <span class="heb">מֵם</span></a> and <a href="#gate-Nun">Nun — <span class="heb">נוּן</span></a>.</p>
     </section>
     <section class="gates-group" data-section="mother-gates">
-      <div class="section-head" id="mother-gates"><div class="section-rule"><span class="section-label">All twenty-two</span><h2>Mother Gates — 22</h2></div></div>
+      <div class="section-head" id="mother-gates"><div class="section-rule"><span class="section-label">Twenty-two</span><h2>Mother Gates — 22</h2></div></div>
       {ALPHABET.map((name) => {
         const rec = letterRecord(name);
         const gates = [...new Set(rec.gates)];
@@ -362,19 +363,19 @@ function mgOpenedBy(name) {
           <article class="card mg-entry" id={'mg-' + name}>
             <p class="mg-head"><a href={base + 'heaven-gates/#gate-' + name}><span class="heb">{rec.glyph}</span> {DISPLAY[name]} — {rec.pointed}</a> — {rec.translit} · Gematria {rec.gematria}</p>
             {mgMothers(name) && (
-              <p class="mg-line"><span class="mg-label">{mgMotherLabel(name)}:</span> <span set:html={mgMothers(name)} /></p>
+              <p class="mg-line"><span class="mg-label">{mgMotherLabel(name)}</span> <span set:html={mgMothers(name)} /></p>
             )}
-            <p class="gate-label">Gates — {gates.length}</p>
+            <p class="gate-label sign-count">Gates <span class="sign-badge" aria-label="{gates.length} gates">{gates.length}</span></p>
             <ol class="mg-gates">
               {gates.map((g) => (
                 <li set:html={mgGate(g)} />
               ))}
             </ol>
             {children && (
-              <p class="mg-line"><span class="mg-label">Children:</span> <span set:html={children} /></p>
+              <p class="mg-line"><span class="mg-label">Children</span> <span set:html={children} /></p>
             )}
             {openedBy && (
-              <p class="mg-line"><span class="mg-label">Opened by:</span> <span set:html={openedBy} /></p>
+              <p class="mg-line"><span class="mg-label">Opened</span> <span set:html={openedBy} /></p>
             )}
           </article>
         );

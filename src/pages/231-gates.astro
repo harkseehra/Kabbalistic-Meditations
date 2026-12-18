@@ -38,7 +38,7 @@ function factsOf(rec) {
       ['Class', 'Mother'],
       ['Element', rec.element],
       ['Place', rec.place],
-      ['In the year', rec.year],
+      ['Year', rec.year],
       ['Gematria', String(rec.gematria)],
     ];
   }
@@ -94,13 +94,13 @@ const initialWheel = [1, 13];
     <div class="grid12">
       <p class="page-intro intro-col">Every pair of the twenty-two letters makes a gate — 22 letters, each with the other 21, counted once: 231. Sefer Yetzirah sets them in a wheel that turns forward and back: Alef with all of them and all of them with Alef, Beth with all of them and all of them with Beth, until all creation and all speech go forth from one Name.</p>
       <aside class="margin-note">
-        <span class="note-label">The count</span>
+        <span class="note-label">Count</span>
         22 × 21 ÷ 2 = 231 gates. Each letter stands in 21 of them. Forward and reversed are the wheel's two turns.
       </aside>
     </div>
 
 
-    <div class="section-head" id="dictionary"><div class="section-rule"><span class="section-label">The dictionary</span><h2>One letter, its 21 gates</h2></div></div>
+    <div class="section-head" id="dictionary"><div class="section-rule"><span class="section-label">Dictionary</span><h2>One letter, its 21 gates</h2></div></div>
     <p class="gates-lede">Select a letter. Every gate it makes stands open below, both letters carrying their full standing.</p>
 
     <div class="letter-picker" id="dict-picker" dir="rtl" role="group" aria-label="Select a letter">
@@ -115,7 +115,7 @@ const initialWheel = [1, 13];
     <p class="dict-standing" id="dict-standing" aria-live="polite"></p>
     <div class="gate-grid" id="dict-grid"></div>
 
-    <div class="section-head" id="wheel"><div class="section-rule"><span class="section-label">The wheel</span><h2>Turn the wheel</h2></div></div>
+    <div class="section-head" id="wheel"><div class="section-rule"><span class="section-label">Wheel</span><h2>Turn the wheel</h2></div></div>
     <p class="gates-lede">Choose a letter on each side. The wheel turns forward and back through the second letter's gates; reverse exchanges the pair, as the wheel's other turn.</p>
 
     <div class="wheel-layout">
@@ -128,9 +128,9 @@ const initialWheel = [1, 13];
         </div>
       </div>
       <div class="wheel-side">
-        <p class="fact-label">First letter</p>
+        <p class="fact-label"><span class="sign-ico" aria-hidden="true">①</span>First</p>
         <div class="letter-picker letter-picker-sm" id="wheel-first" dir="rtl" role="group" aria-label="First letter"></div>
-        <p class="fact-label">Second letter</p>
+        <p class="fact-label"><span class="sign-ico" aria-hidden="true">②</span>Second</p>
         <div class="letter-picker letter-picker-sm" id="wheel-second" dir="rtl" role="group" aria-label="Second letter"></div>
         <div id="wheel-gate"></div>
       </div>
@@ -161,7 +161,7 @@ const initialWheel = [1, 13];
     }
     function letterColumn(l) {
       const rows = l.facts.map(([k, v]) =>
-        '<div><span class="fact-label">' + esc(k) + '</span><span class="fact-value">' + esc(v) + '</span></div>').join('');
+        '<div><span class="fact-label">' + ({'Body':'◎','Sense':'✦','Element':'△','Mother':'א','Gate':'⌖','Name':'ה','Planet':'☉','Day':'☀','Sign':'♈','Month':'☾','Class':'◆','Place':'⌂','Year':'↻','Foundation':'▽','Strongest':'★'}[k]?'<span class="sign-ico" aria-hidden="true">'+{'Body':'◎','Sense':'✦','Element':'△','Mother':'א','Gate':'⌖','Name':'ה','Planet':'☉','Day':'☀','Sign':'♈','Month':'☾','Class':'◆','Place':'⌂','Year':'↻','Foundation':'▽','Strongest':'★'}[k]+'</span>':'') + esc(k) + '</span><span class="fact-value">' + esc(v) + '</span></div>').join('');
       return '<div class="gate-letter">'
         + '<p class="gate-letter-head"><span class="gate-glyph" lang="he">' + esc(l.glyph) + '</span> '
         + esc(l.display) + ' <span class="heb" lang="he">' + esc(l.pointed) + '</span></p>'
@@ -194,7 +194,7 @@ const initialWheel = [1, 13];
         + '<header class="gate-head">'
         + '<p class="gate-pair">' + esc(a.display) + ' <span class="heb" lang="he">' + esc(a.pointed) + '</span>'
         + ' with ' + esc(b.display) + ' <span class="heb" lang="he">' + esc(b.pointed) + '</span></p>'
-        + '<p class="gate-no">Gate ' + gateNumber(i, j) + ' of 231</p>'
+        + '<p class="gate-no"><span class="sign-badge" aria-hidden="true">' + gateNumber(i, j) + '</span><span>Gate · 231</span></p>'
         + '</header>'
         + '<p class="gate-chain" dir="rtl" lang="he">' + esc(a.glyph) + ' ← ' + esc(b.glyph) + '</p>'
         + '<p class="gate-forms">Forward <span class="heb" lang="he">' + esc(a.glyph + b.glyph) + '</span>'
@@ -348,7 +348,7 @@ const initialWheel = [1, 13];
   :global(.gate-no) {
     font-family: var(--font-mono); font-size: var(--t-label); font-weight: 600;
     letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim);
-    margin: 0; white-space: nowrap;
+    margin: 0; white-space: nowrap; display: flex; align-items: center; gap: 8px; flex: none;
   }
   :global(.gate-chain) {
     direction: rtl; text-align: center;

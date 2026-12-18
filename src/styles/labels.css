@@ -6,11 +6,16 @@
    were 0.72rem muted mono beside larger serif / blue information
    text, so the eye read the value first and had to work to find
    what it was. The rule that kills it: a label speaks in the
-   heading voice — Oswald, uppercase, tracked, deep red, with a
-   short red tick before it — while information stays calm
-   Baskervville ink (Hebrew keeping its blue / night green).
-   Distinction is never colour alone: face, case, weight, tracking,
-   size and the tick all say "subheading" at a glance.
+   heading voice — Oswald, uppercase, tracked, deep red, no dash
+   attached (General, Dec 18: the tick read as punctuation, and
+   labels are short and precise now — Body, Sense, Gate, Name) —
+   while information stays calm Baskervville ink (Hebrew keeping
+   its blue / night green), set close beside its label, never
+   stranded across the card. Distinction is never colour alone:
+   face, case, weight and tracking say "subheading" at a glance.
+   Counts speak as signs: a circled number (gate counts, gematria
+   inside its shape), beside the existing sign / organ / day
+   icons — one sign language across every page.
    Contrast on the card ground: label 7.8:1 day, 7.0:1 night;
    information 13:1 and up. Words unchanged; presentation only.
    !important on the character properties only, because page-scoped
@@ -54,36 +59,12 @@ caption {
   font-family: var(--font-heading) !important;
   font-size: var(--label-size) !important;
   font-weight: 600 !important;
-  letter-spacing: 0.13em !important;
+  letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
   color: var(--label-ink) !important;
   line-height: 1.35 !important;
 }
 
-/* The tick: a short red rule before the label, so the eye lands
-   on the subheading before the information under it. Section
-   labels keep their journal number instead; table heads take a
-   strong rule under the row (below). */
-.fact-label::before,
-.fact-grid dt::before,
-dt::before,
-.type-label::before,
-.note-label::before,
-.letter-card .label::before,
-.gate-label::before,
-.mg-label::before,
-.ref-label::before,
-.mothers-label::before,
-.lv-label::before,
-.dname::before {
-  content: "" !important;
-  display: inline-block;
-  width: 18px;
-  height: 2px;
-  margin-inline-end: 8px;
-  vertical-align: middle;
-  background: var(--label-ink);
-}
 
 /* Table heads: same voice, ruled strongly beneath. */
 th {
@@ -126,3 +107,45 @@ td.hebrew, dd .heb, .fact-value .heb, td .heb {
   letter-spacing: 0 !important;
   text-transform: none !important;
 }
+
+/* Sign language (Dec 18): circled numbers carry counts — gates,
+   lines, gematria — so a number reads as a sign, not a sentence.
+   Existing sign / organ / day icons keep their places beside
+   their names; this badge is their numeric sibling. */
+.sign-badge {
+  display: inline-grid; place-items: center; flex: none;
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1.5px solid var(--label-ink); color: var(--label-ink);
+  font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600;
+  letter-spacing: 0; line-height: 1; text-transform: none;
+  background: var(--paper-raised, transparent);
+}
+.sign-count { display: flex !important; align-items: center; gap: 10px; }
+.gate-label.sign-count { margin-bottom: 10px; }
+
+/* Gematria: the number stands inside its shape, circled by the
+   points themselves — one sign, not a ring with a caption under
+   it drifting away from the letter. */
+.shape-mark { position: relative; }
+.shape-num {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--font-mono); font-size: 0.62rem; font-weight: 600;
+  letter-spacing: 0; color: var(--ink); pointer-events: none;
+}
+.shape-wrap { position: relative; }
+.shape-wrap .gem-num {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0; color: var(--ink); pointer-events: none;
+}
+/* Fact labels are short now; they never wrap or break. */
+.fact-label, .fact-grid dt, dt, .gate-label, .mg-label, .ref-label,
+.mothers-label, .lv-label, .dname { white-space: nowrap !important; }
+
+/* Sign language: nav icons + fact-label signs. Icon beside word,
+   never instead of it; aria-hidden, the word carries the meaning. */
+.nav-ico { display: inline-flex; flex: none; width: 18px; height: 18px; }
+.nav-ico svg { width: 18px; height: 18px; }
+#site-header nav a { display: inline-flex; align-items: center; gap: 7px; }
+.sign-ico { display: inline-flex; align-items: center; justify-content: center; width: 18px; flex: none; color: var(--accent); font-size: 0.95rem; line-height: 1; }
+.fact-label, dt { display: inline-flex; align-items: center; gap: 6px; }

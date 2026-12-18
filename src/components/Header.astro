@@ -1,4 +1,5 @@
 ---
+import { NAV_ICONS } from '../lib/signs.js';
 const base = import.meta.env.BASE_URL;
 const nav = [
   { href: `${base}`, label: 'today' },
@@ -32,8 +33,9 @@ const current = Astro.url.pathname;
           href={href}
           class:list={[{ active: isActive }]}
           style={isActive ? 'view-transition-name: active-nav' : undefined}
+          aria-current={isActive ? 'page' : undefined}
         >
-          {label}
+          <span class="nav-ico" aria-hidden="true" set:html={NAV_ICONS[label]}></span>{label}
         </a>
       );
     })}

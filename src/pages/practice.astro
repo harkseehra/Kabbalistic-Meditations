@@ -34,7 +34,7 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
   </div>
 
 
-  <div class="section-head" id="daily"><div class="section-rule"><span class="section-label">By day · by night</span><h2>The daily practice, in three parts</h2></div></div>
+  <div class="section-head" id="daily"><div class="section-rule"><span class="section-label">Day · night</span><h2>The daily practice, in three parts</h2></div></div>
   <div class="grid12"><div class="prose-col">
 
   <p>
@@ -58,14 +58,14 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
 
   </div>
   <aside class="margin-note">
-    <span class="note-label">Holy names of the week</span>
+    <span class="note-label">Names</span>
     {HOLY_NAMES.map((h) => (
       <p>{h.day} — {h.name} <span class="heb">{h.pointed}</span></p>
     ))}
   </aside>
   </div>
 
-  <div class="section-head" id="sit"><div class="section-rule"><span class="section-label">The sitting</span><h2>How to sit with a letter</h2></div></div>
+  <div class="section-head" id="sit"><div class="section-rule"><span class="section-label">Sitting</span><h2>How to sit with a letter</h2></div></div>
   <div class="grid12"><div class="prose-col">
 
   <p>
@@ -103,14 +103,14 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
 
   </div>
   <aside class="margin-note">
-    <span class="note-label">The three mothers</span>
+    <span class="note-label">Mothers</span>
     {MOTHERS.map((m) => (
       <p>{m.name} <span class="heb">{m.pointed}</span> — {m.element}, {m.place}</p>
     ))}
   </aside>
   </div>
 
-  <div class="section-head" id="letters"><div class="section-rule"><span class="section-label">The order</span><h2>The 22 letters, in three groups</h2></div></div>
+  <div class="section-head" id="letters"><div class="section-rule"><span class="section-label">Order</span><h2>The 22 letters, in three groups</h2></div></div>
   <div class="grid12"><div class="prose-col">
 
   <p>
@@ -127,7 +127,7 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
 
   </div>
   <aside class="margin-note">
-    <span class="note-label">The order</span>
+    <span class="note-label">Order</span>
     <p>3 mothers · 7 doubles · 12 commons. That order is the manner of it — do not skip ahead.</p>
   </aside>
   </div>
@@ -138,7 +138,7 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
     <p>The whole system on one page — planets, days, signs, letters, organs, senses, elements, and mothers, with today's values.</p>
   </section>
 
-  <div class="section-head" id="mothers"><div class="section-rule"><span class="section-label">Reference</span><h2>The three mothers</h2></div></div>
+  <div class="section-head" id="mothers"><div class="section-rule"><span class="section-label">Reference</span><h2>Mothers</h2></div></div>
 
 
   <div class="mothers-cards ref-cards">
@@ -149,8 +149,8 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
           <p class="ref-name">{m.pointed} — {m.name}</p>
         </div>
         <dl class="ref-facts">
-          <div><dt>Element</dt><dd>{m.element}</dd></div>
-          <div><dt>Place</dt><dd>{m.place}</dd></div>
+          <div><dt><span class="sign-ico" aria-hidden="true">△</span>Element</dt><dd>{m.element}</dd></div>
+          <div><dt><span class="sign-ico" aria-hidden="true">⌂</span>Place</dt><dd>{m.place}</dd></div>
         </dl>
       </article>
     ))}
@@ -167,9 +167,9 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
           <p class="ref-name">{d.pointed} — {DISPLAY[d.name]}</p>
         </div>
         <dl class="ref-facts">
-          <div><dt>Planet</dt><dd>{d.planet}</dd></div>
-          <div><dt>Day</dt><dd>{d.day}</dd></div>
-          <div class="ref-fact-wide"><dt>Gate</dt><dd>{d.gate}</dd></div>
+          <div><dt><span class="sign-ico" aria-hidden="true">☉</span>Planet</dt><dd>{d.planet}</dd></div>
+          <div><dt><span class="sign-ico" aria-hidden="true">☀</span>Day</dt><dd>{d.day}</dd></div>
+          <div class="ref-fact-wide"><dt><span class="sign-ico" aria-hidden="true">⌖</span>Gate</dt><dd>{d.gate}</dd></div>
         </dl>
         {motherNames(d.name) && (
         <div class="ref-block">
@@ -197,9 +197,9 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
           <p class="ref-name">{l.pointed} — {DISPLAY[l.name]}</p>
         </div>
         <dl class="ref-facts">
-          <div class="ref-fact-wide"><dt>Sign</dt><dd><span class={`sign-icon ${SIGN_ICONS[l.sign]}`} aria-hidden="true"></span>{l.sign} <span class="dim small">{rangeOf(l)}</span></dd></div>
-          <div><dt>Organ</dt><dd><span class={`organ-icon ${ORGAN_ICONS[l.organ]}`} aria-hidden="true"></span>{l.organ}</dd></div>
-          <div><dt>Sense</dt><dd>{l.sense}</dd></div>
+          <div class="ref-fact-wide"><dt><span class="sign-ico" aria-hidden="true">♈</span>Sign</dt><dd><span class={`sign-icon ${SIGN_ICONS[l.sign]}`} aria-hidden="true"></span>{l.sign} <span class="dim small">{rangeOf(l)}</span></dd></div>
+          <div><dt><span class="sign-ico" aria-hidden="true">◎</span>Organ</dt><dd><span class={`organ-icon ${ORGAN_ICONS[l.organ]}`} aria-hidden="true"></span>{l.organ}</dd></div>
+          <div><dt><span class="sign-ico" aria-hidden="true">✦</span>Sense</dt><dd>{l.sense}</dd></div>
         </dl>
         {motherNames(l.name) && (
         <div class="ref-block">
@@ -222,14 +222,14 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
           <p class="ref-name">{h.name}</p>
         </div>
         <dl class="ref-facts">
-          <div><dt>Sefirah</dt><dd>{h.sefirah}</dd></div>
-          <div><dt>Day</dt><dd>{h.day}</dd></div>
+          <div><dt><span class="sign-ico" aria-hidden="true">●</span>Sefirah</dt><dd>{h.sefirah}</dd></div>
+          <div><dt><span class="sign-ico" aria-hidden="true">☀</span>Day</dt><dd>{h.day}</dd></div>
         </dl>
       </article>
     ))}
   </div>
 
-  <div class="section-head" id="unification"><div class="section-rule"><span class="section-label">The Name</span><h2>Unification of the Sefirot</h2></div></div>
+  <div class="section-head" id="unification"><div class="section-rule"><span class="section-label">Name</span><h2>Unification of the Sefirot</h2></div></div>
   <div class="grid12"><div class="prose-col">
 
   <p>There are many levels. A soul moves level to level. An angel stays bound to its own plane.</p>
@@ -241,7 +241,7 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
   <p>Write the Name on a piece of paper and the letters sit together. That itself unifies the Sefirot.</p>
   </div>
   <aside class="margin-note">
-    <span class="note-label">The Name</span>
+    <span class="note-label">Name</span>
     <p>Yud <span class="heb">יוּד</span> · Heh <span class="heb">הֵא</span> · Vav <span class="heb">וָו</span> · Heh <span class="heb">הֵא</span></p>
     <p>Keter · Chokhmah · Binah · the six · Malkhut.</p>
   </aside>
