@@ -269,7 +269,7 @@ const MOTHER_DATA = {
         *, *::before, *::after { transition-duration: 0.001ms !important; }
       }
 
-      .wrap { width: min(1120px, calc(100vw - 44px)); max-width: 100%; margin: 0 auto; padding: 48px 0 64px; }
+      .wrap { width: var(--page-max); max-width: 100%; margin: 0 auto; padding: 48px 0 64px; }
       @media (max-width: 1023px) { .wrap { width: calc(100vw - 32px); } }
       h1, h2, h3 { font-family: var(--font-heading); letter-spacing: .02em; word-spacing: normal; text-transform: uppercase; }
       h1 { font-size: var(--text-3xl); font-weight: 600; letter-spacing: .01em; line-height: 1.2; margin: 0 0 1rem; }

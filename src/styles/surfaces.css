@@ -452,9 +452,9 @@ main > h1 + p.dim + noscript + .transit-grid {
 
 /* Header: two-row journal masthead on desktop — wordmark and
    theme toggle on the first row, all ten icon links in one row
-   beneath, nothing cut. Burger below 1320px, where the row
+   beneath, nothing cut. Burger below 1420px (nav text +18% Dec 18), where the row
    truly stops fitting. */
-@media (min-width: 1320px) {
+@media (min-width: 1420px) {
   #site-header#site-header {
     grid-template-columns: 1fr auto;
     column-gap: 1rem; row-gap: 0.15rem;
@@ -471,7 +471,7 @@ main > h1 + p.dim + noscript + .transit-grid {
   #site-header#site-header nav a { font-size: 13.5px; letter-spacing: 0.03em; gap: 5px; padding: 0.3rem 0.05rem; }
   #site-header#site-header .nav-ico, #site-header#site-header .nav-ico svg { width: 15px; height: 15px; }
 }
-@media (max-width: 1319px) {
+@media (max-width: 1419px) {
   #site-header#site-header { grid-template-columns: 1fr auto auto; column-gap: 0.75rem; row-gap: 0.25rem; padding: 0.55rem 1rem; }
   #site-header#site-header .site-name { grid-column: 1; grid-row: 1; min-width: 0; }
   #site-header#site-header .site-wordmark { font-size: 13px; }
@@ -529,12 +529,50 @@ main > h1 + p.dim + .transit-grid { padding-top: 0; }
     padding: 10px 2px !important;
   }
 }
-@media (min-width: 821px) {
+@media (min-width: 821px) and (max-width: 1199px) {
   .prayer-list { grid-template-columns: minmax(0, 1fr) !important; }
+}
+/* Wide desktop restored: Prayer verse cards two across again —
+   at 1400px each card holds verse + facts without squeezing,
+   and no card strands a void in its middle. */
+@media (min-width: 1200px) {
+  .prayer-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
 .gates-group > article.card { border-top: 1px solid var(--rule) !important; }
 .prayer-head { row-gap: var(--space-3) !important; }
 @media (max-width: 760px) {
   .chip-row.chip-row { gap: 8px !important; }
   .chip-row.chip-row .chip { flex-basis: calc(33.333% - 6px) !important; }
+}
+
+/* Wide-desktop repairs, second rendered pass (Dec 18): Prayer
+   fact side was squeezing values mid-word in two-across cards;
+   Heaven filter row stood bare on the grid between trays. */
+@media (min-width: 1200px) {
+  .prayer-item { padding: 24px !important; column-gap: 20px !important; }
+  .prayer-verse { grid-column: span 6 !important; }
+  .prayer-side { grid-column: span 5 !important; }
+  .prayer-fact dd { overflow-wrap: break-word; word-break: normal; }
+}
+.chip-row:has(+ .gates-list) {
+  background: var(--paper-raised);
+  border: 1px solid var(--rule); border-bottom: 0;
+  border-radius: 0; margin-top: 0 !important;
+  padding: var(--space-3) var(--card-pad);
+}
+.chip-row + .gates-list > .gates-group:first-child { margin-top: 0 !important; }
+/* Wordmark face on every header, standalones included. */
+#site-header .site-wordmark { font-family: var(--font-wordmark) !important; font-size: 18px !important; letter-spacing: 0.04em !important; font-weight: 400 !important; }
+@media (max-width: 1419px) { #site-header .site-wordmark { font-size: 16px !important; } }
+/* Desktop menu text bigger (General, Dec 18): 13.5px -> 16px
+   (+18%), icons 15 -> 17, gaps tightened so the row still fits. */
+@media (min-width: 1420px) {
+  /* Masthead inset from the screen edges (General, Dec 18): the
+     +18% menu row needs ~92% to stand whole — rendered proof cut
+     TREE OF LIFE at the 80% content measure, so header sits at
+     4% air each side while content keeps its formal 80%. */
+  #site-header#site-header { padding-inline: max(4vw, calc((100vw - 1320px) / 2)); }
+  #site-header#site-header nav { gap: 0.35rem; }
+  #site-header#site-header nav a { font-size: 16px; letter-spacing: 0.02em; gap: 6px; }
+  #site-header#site-header .nav-ico, #site-header#site-header .nav-ico svg { width: 17px; height: 17px; }
 }

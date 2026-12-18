@@ -47,7 +47,7 @@
   --header-active-ink: #fffdf7;
 
   --font-serif: "Baskervville", Georgia, serif;
-  --font-wordmark: "Oswald", "Arial Narrow", sans-serif;
+  --font-wordmark: "Redaction 10", Georgia, serif; /* restored Dec 18: the main title keeps its own face, distinct from Oswald headings */
   --font-heading: "Oswald", "Arial Narrow", sans-serif;
   --font-sans: "Oswald", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   --font-mono:  "IBM Plex Mono", ui-monospace, Menlo, monospace;
@@ -57,7 +57,7 @@
   --word-spacing-body: 0;
 
   --measure: 40rem;
-  /* Blueprint container: 1120px measure, 22px side air on desktop;
+  /* Container: desktop 80% centred, capped 1280px (Dec 18);
      mobile full width less 16px each side. */
   --page-max: calc(100vw - 32px);
   --page-pad-x: 16px;
@@ -91,8 +91,8 @@
 
   --grid-cols: 12;
   --grid-gutter: 24px;
-  --prose-span: 7;
-  --intro-span: 8;
+  --prose-span: 8;
+  --intro-span: 9;
   --note-span: 4;
   --rail-span: 4;
   --t-display: 2.75rem;
@@ -145,9 +145,18 @@
 @media (min-width: 1024px) {
   :root {
     --measure: 56rem;
-    --page-max: min(1120px, calc(100vw - 44px));
-    --card-pad: 40px;
-    --card-gap: 40px;
+    /* Desktop width, conservative (General, Dec 18, corrected):
+       not edge-to-edge, not narrow. Formal centred measure —
+       content 80% of the viewport, ~10% air each side, capped
+       at 1280px on very wide screens. Grids/spans fill it. */
+    --page-max: min(1280px, 80vw);
+    --card-pad: 28px;
+    --card-gap: 28px;
+    /* Desktop scroll eased (General, Dec 18): original layout
+       density — sections closer, page opens sooner. */
+    --section-gap: 56px;
+    --page-pad-top: 36px;
+    --page-pad-bottom: 64px;
     --card-inner-gap: 28px;
     --grid-gutter: 32px;
   }

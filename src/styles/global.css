@@ -544,7 +544,7 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
 .prose-col { grid-column: span var(--prose-span); line-height: var(--leading-prose); }
 .intro-col { grid-column: span var(--intro-span); }
 .margin-note {
-  grid-column: 9 / span var(--note-span);
+  grid-column: 10 / span 3;
   font-size: var(--t-sm); color: var(--ink-dim); line-height: 1.55;
   border-top: 1px solid var(--rule); padding-top: var(--space-3);
   align-self: start;
@@ -619,7 +619,7 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
   font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim);
   margin-bottom: 4px;
 }
-.fact-value, .fact-grid dd { font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
+.fact-value, .fact-grid dd { font-size: 1rem; line-height: 1.45; overflow-wrap: break-word; }
 .gate-chip {
   display: inline-flex; align-items: center; gap: 0.45rem;
   padding: 6px 12px; min-height: 34px; border: 1px solid var(--rule);
@@ -629,7 +629,7 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
 a.gate-chip:hover { border-color: var(--accent); color: var(--ink); background-image: none; }
 .gate-chip-locked { border-style: dashed; color: var(--ink-dim); }
 .gate-chip-heb { font-family: var(--font-hebrew); font-weight: 700; font-size: 1.2em; line-height: 1; color: var(--hebrew-color); }
-@media (max-width: 1599px) { .fact-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 1199px) { .fact-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 @media (max-width: 820px) { .card-grid { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 640px) {
   .fact-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
@@ -673,9 +673,9 @@ h1,h2,h3{overflow-wrap:break-word}
 [data-theme="night"] .mother-name-alef{color:#86EFAC}
 [data-theme="night"] .mother-name-mem{color:#93C5FD}
 .elem,.day-name{background:transparent!important;padding:0!important;white-space:normal!important;overflow-wrap:break-word}
-.gate-chip{border:0!important;background:transparent!important;padding:6px 4px!important;min-height:44px;text-decoration:underline;text-underline-offset:4px;white-space:normal;overflow-wrap:anywhere}
+.gate-chip{border:0!important;background:transparent!important;padding:6px 4px!important;min-height:44px;text-decoration:underline;text-underline-offset:4px;white-space:normal;overflow-wrap:break-word}
 .gate-chip-locked{text-decoration:none}
-.chip{border-radius:var(--radius-sm)!important;padding:12px 18px!important;min-height:48px;white-space:normal!important;overflow-wrap:anywhere;text-align:center}
+.chip{border-radius:var(--radius-sm)!important;padding:12px 18px!important;min-height:48px;white-space:normal!important;overflow-wrap:break-word;text-align:center}
 main p,main li,main td,main th,main dd,main dt,main a,main button,main span{overflow-wrap:break-word}
 main p,main li,main dd,main dt{white-space:normal}
 .card,.letter-card,.holy-name,.prayer-item,.ref-card,.gate-entry,.mg-entry,.planet-card,.week-row,.course-row{padding:var(--card-pad)!important}
@@ -695,3 +695,13 @@ th,td{padding:16px 20px}
   th,td{padding:14px 16px}
   main p{margin-bottom:1.5rem}
 }
+
+/* Desktop width restored (General, Dec 18): text wraps like text —
+   balanced headings, pretty prose, no mid-word breaks anywhere. */
+h1,h2,h3{text-wrap:balance}
+main p,main li{text-wrap:pretty;overflow-wrap:break-word;word-break:normal;hyphens:none}
+
+/* Wordmark in Redaction 10 (restored): larger, quieter tracking —
+   the title is not another Oswald heading. */
+#site-header .site-wordmark{font-size:18px;letter-spacing:0.04em;font-weight:400}
+@media(max-width:1319px){#site-header .site-wordmark{font-size:16px}}
