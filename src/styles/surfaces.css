@@ -669,3 +669,87 @@ main > h1 + p.dim + .transit-grid { padding-top: 0; }
   .gates-group { padding: 14px !important; }
   .gate-entry, .mg-entry { padding: 16px !important; }
 }
+
+/* Bare-text audit repairs (General, Dec 18): prose grids standing
+   alone (home epigraph, sandbox theory entries) and Chains kind
+   sections after the first stood bare on the grid — only the
+   first sibling under a head got the tray. Every prose grid and
+   every chains kind now carries its own connected surface. */
+main > .grid12:has(> :is(.prose-col, .intro-col, .pull-line)),
+.chains-page .chains-kind {
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  padding: var(--card-pad);
+}
+.chains-page .chains-kind { margin-top: 0; }
+.chains-page .section-head + .chains-kind {
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.chains-page .chains-kind + .chains-kind {
+  border-top: 0;
+  border-radius: 0;
+}
+.chains-page .chains-kind:last-of-type {
+  border-bottom-left-radius: var(--radius-card);
+  border-bottom-right-radius: var(--radius-card);
+}
+@media (max-width: 640px) {
+  main > .grid12:has(> :is(.prose-col, .intro-col, .pull-line)),
+  .chains-page .chains-kind { padding: 24px; }
+}
+
+/* Centred balance (General, Dec 18): 231 gate two columns centred
+   within the card, Tree legend centred in its caption card. */
+.gate-columns {
+  width: min(100%, 620px);
+  margin-inline: auto;
+  justify-content: center;
+}
+.gate-letter, .gate-letter-head { text-align: center; }
+.gate-facts { justify-items: center; text-align: center; }
+.gate-facts .fact-label { justify-content: center; }
+.tree-caption .tree-legend { text-align: center; }
+
+/* Chains simples table: cell padding ate the columns — chain and
+   month squeezed into stacked wraps. Tighter cells, wider chain. */
+@media (min-width: 641px) {
+  .chains-table th, .chains-table td { padding: 14px 12px; }
+  .chains-table td:last-child { min-width: 19rem; }
+  .chains-table td:nth-child(3) { min-width: 10.5rem; }
+}
+@media (min-width: 641px) {
+  .chains-table { table-layout: fixed; }
+  .chains-table td:last-child, .chains-table td:nth-child(3) { min-width: 0; }
+  .chains-table th:nth-child(1) { width: 11%; }
+  .chains-table th:nth-child(2) { width: 9%; }
+  .chains-table th:nth-child(3) { width: 15%; }
+  .chains-table th:nth-child(4) { width: 10%; }
+  .chains-table th:nth-child(5) { width: 11%; }
+  .chains-table th:nth-child(6) { width: 8%; }
+  .chains-table th:nth-child(7) { width: 9%; }
+  .chains-table th:nth-child(8) { width: 11%; }
+  .chains-table th:nth-child(9) { width: 16%; }
+  .chains-table th, .chains-table td { overflow-wrap: break-word; }
+}
+@media (min-width: 641px) {
+  .chains-table th:nth-child(1) { width: 10%; }
+  .chains-table th:nth-child(2) { width: 11%; }
+  .chains-table th:nth-child(3) { width: 14%; }
+  .chains-table th:nth-child(4) { width: 9%; }
+  .chains-table th:nth-child(5) { width: 10%; }
+  .chains-table th:nth-child(6) { width: 7%; }
+  .chains-table th:nth-child(7) { width: 8%; }
+  .chains-table th:nth-child(8) { width: 11%; }
+  .chains-table th:nth-child(9) { width: 20%; }
+  .chains-table td:nth-child(2) { overflow-wrap: normal; word-break: normal; }
+}
+@media (min-width: 641px) {
+  .chains-table th:nth-child(5) { width: 9%; }
+  .chains-table th:nth-child(6) { width: 8%; }
+  .chains-table th:nth-child(7) { width: 9%; }
+  .chains-table th:nth-child(9) { width: 18%; }
+  .chains-table td { overflow-wrap: normal; word-break: normal; }
+}

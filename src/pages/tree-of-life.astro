@@ -2404,9 +2404,19 @@ function mobileTreeSvg() {
   .tree-rail { order: 1; min-width: 0; width: 100%; }
   .tree-frame {
     order: 2; margin: var(--space-4) 0 0; min-width: 0;
-    width: min(94vw, 1900px); align-self: center; flex: none;
+    width: min(100%, 1900px); align-self: center; flex: none;
   }
-  .tree-caption { padding-top: var(--space-3); }
+  /* Pillars + path legend: one connected card under the diagram,
+     never bare text below the diagram's border (General, Dec 18). */
+  .tree-caption {
+    margin-top: var(--card-gap);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-card);
+    padding: var(--space-4) var(--card-pad);
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
   .tree-caption .tree-pillars { margin-top: 0; }
   .tree-caption .tree-legend { margin-bottom: 0; }
   .tree-rail-note {
