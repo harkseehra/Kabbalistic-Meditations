@@ -86,8 +86,8 @@
   --space-6: 64px;
   --space-7: 80px;
   /* Flat ruled square cards: 6px card, 4px small. No labels-as-pills anywhere (Dec 18). */
-  --radius-sm: 4px;
-  --radius-card: 6px;
+  --radius-sm: 10px; /* modern roundedness (General, Dec 18): ~30% sweet spot */
+  --radius-card: 18px; /* generous modern corners on every card/tray, never pill */
 
   --grid-cols: 12;
   --grid-gutter: 24px;
@@ -147,9 +147,10 @@
     --measure: 56rem;
     /* Desktop width, conservative (General, Dec 18, corrected):
        not edge-to-edge, not narrow. Formal centred measure —
-       content 80% of the viewport, ~10% air each side, capped
-       at 1280px on very wide screens. Grids/spans fill it. */
-    --page-max: min(1280px, 80vw);
+       content truly 80% of the viewport, ~10% air each side.
+       No pixel cap — the 1280 cap shrank it to ~67% on a 1920
+       screen (General, Dec 18: looked ~60%). Grids fill it. */
+    --page-max: 80vw;
     --card-pad: 28px;
     --card-gap: 28px;
     /* Desktop scroll eased (General, Dec 18): original layout

@@ -576,3 +576,96 @@ main > h1 + p.dim + .transit-grid { padding-top: 0; }
   #site-header#site-header nav a { font-size: 16px; letter-spacing: 0.02em; gap: 6px; }
   #site-header#site-header .nav-ico, #site-header#site-header .nav-ico svg { width: 17px; height: 17px; }
 }
+
+/* Margin-note squeeze repair (General, Dec 18 screenshot): the
+   Practice quote grid held a bare <p> after the span-10 pull-line,
+   so grid auto-placement stranded it in the single remaining
+   column — one letter per line, 62px wide, 4066px tall — and the
+   Mothers note sat outside the grid at full width. Markup fixed
+   (prose-col + note inside the grid); these rules stop recurrence
+   and widen notes where the 80% measure narrows them. */
+.grid12 > .pull-line {
+  background: transparent; border: 0; border-radius: 0; padding: 0;
+  margin: 0;
+}
+@media (min-width: 1024px) {
+  /* No bare paragraph ever auto-places into a leftover column. */
+  .grid12 > p:not(.prose-col):not(.intro-col):not(.pull-line):not(.note):not(.lede):not(.page-intro) {
+    grid-column: span var(--prose-span);
+  }
+}
+/* Below 1440 the 80% measure shrinks a span-3 note to 218px at
+   1280 and 166px at 1024 — squeezed. Give the note four columns
+   (intro yields one) until the full desktop measure returns. */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .grid12 > .margin-note { grid-column: 9 / span 4; }
+  .grid12:has(> .margin-note) > .intro-col { grid-column: span 8; }
+}
+
+/* True 80% + Prayer horizontal + icon air (General, Dec 18):
+   width cap removed in tokens (80vw uncapped); Prayer cards are
+   horizontal strips, not tall two-across blocks — number, verse,
+   then letter/facts, facts in TWO columns inside the same card,
+   shorter card, less scrolling; sign icons get proper air. */
+@media (min-width: 821px) {
+  .prayer-list { grid-template-columns: minmax(0, 1fr) !important; gap: 20px !important; }
+  .prayer-item {
+    grid-template-columns: 3rem minmax(0, 1.1fr) minmax(0, 1.4fr) !important;
+    column-gap: 28px !important; padding: 22px 26px !important;
+  }
+  .prayer-n, .prayer-verse, .prayer-side { grid-column: auto !important; }
+  .prayer-side {
+    display: grid; grid-template-columns: 168px minmax(0, 1fr);
+    column-gap: 24px; align-content: start;
+  }
+  .prayer-hebrew { grid-column: 1; grid-row: 1; }
+  .prayer-meta { grid-column: 1; grid-row: 2; }
+  .prayer-gem { grid-column: 1; grid-row: 3; }
+  .prayer-facts {
+    grid-column: 2; grid-row: 1 / span 3;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px; margin: 0 !important;
+    border-top: 0 !important; border-left: 1px solid var(--rule);
+    padding-left: 24px;
+  }
+  .prayer-fact { padding: 7px 0 !important; }
+}
+@media (max-width: 820px) {
+  /* Phone: facts two columns in the card too — label over value,
+     half the height of the old one-column fact stack. */
+  .prayer-facts {
+    display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 20px !important; gap: 0 20px !important;
+  }
+  .prayer-facts > div {
+    display: block !important; padding: 8px 0 !important;
+  }
+  .prayer-fact dd { margin-top: 2px !important; }
+}
+/* Icon-to-text air, site-wide: label signs, sign/organ icons in
+   fact values, nav icons — never sitting on the word. */
+.sign-ico { margin-right: 4px; }
+.fact-label, dt { gap: 10px !important; }
+.sign-icon, .organ-icon { margin-inline-end: 0.65rem !important; }
+.gate-fact dd, .prayer-fact dd { gap: 10px !important; }
+#site-header nav a { gap: 10px !important; }
+.gate-chip { gap: 0.65rem !important; }
+
+/* Rendered squeeze repairs, second pass: Prayer facts at 1440
+   (label+value in one 156px column wrapped values letter by
+   letter) and Heaven card head/chips on phone. */
+@media (min-width: 821px) {
+  .prayer-item { grid-template-columns: 3rem minmax(0, 0.95fr) minmax(0, 1.55fr) !important; }
+  .prayer-side { grid-template-columns: 152px minmax(0, 1fr); }
+  .prayer-fact { display: block !important; }
+  .prayer-fact dd { text-align: left !important; margin-top: 2px !important; }
+}
+@media (max-width: 760px) {
+  .gate-head { grid-template-columns: 44px 36px minmax(0, 1fr) !important; gap: 10px !important; }
+  .gate-chips .gate-chip { flex: 1 1 30% !important; }
+}
+@media (max-width: 760px) {
+  /* Tray + card padding stacked ate 60px a side on phone. */
+  .gates-group { padding: 14px !important; }
+  .gate-entry, .mg-entry { padding: 16px !important; }
+}
