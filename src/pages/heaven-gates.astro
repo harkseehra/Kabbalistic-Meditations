@@ -260,14 +260,6 @@ function mgOpenedBy(name) {
     </aside>
   </div>
 
-  <nav class="contents-strip" aria-label="Contents">
-    <a href="#sefirot">Sefirot</a>
-    <a href="#mothers">Mothers</a>
-    <a href="#doubles">Doubles</a>
-    <a href="#elementals">Elementals</a>
-    <a href="#locked">Locked</a>
-    <a href="#mother-gates">Mother Gates</a>
-  </nav>
 
   <div class="chip-row" role="group" aria-label="Filter by class">
     <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">All</button>
@@ -298,9 +290,9 @@ function mgOpenedBy(name) {
       const rec = letterRecord(letter);
       const facts = [];
       if (rec.group === 'double') {
-        facts.push(['Planet', rec.planet], ['Day', rec.day], ['Face gate', rec.gate], ['Foundation', rec.foundation], ['Mother', rec.motherPillSm], ['Strongest', rec.strongest.text]);
+        facts.push(['Planet', rec.planet], ['Day', rec.day], ['Face gate', rec.gate], ['Foundation', rec.foundation], ['Mother', rec.motherNameSm], ['Strongest', rec.strongest.text]);
       } else if (rec.group === 'simple') {
-        facts.push(['Sign', iconBeside('sign-icon', SIGN_ICONS[rec.sign], rec.sign)], ['Hebrew month', rec.month], ['English dates', rec.dates], ['Weather', rec.weather], ['Sense', rec.sense], ['Organ', iconBeside('organ-icon', ORGAN_ICONS[rec.organ], rec.organ)], ['Ruled by', rec.planet + ' — ' + rec.rulerDay], ['Mother', rec.motherPillSm]);
+        facts.push(['Sign', iconBeside('sign-icon', SIGN_ICONS[rec.sign], rec.sign)], ['Hebrew month', rec.month], ['English dates', rec.dates], ['Weather', rec.weather], ['Sense', rec.sense], ['Organ', iconBeside('organ-icon', ORGAN_ICONS[rec.organ], rec.organ)], ['Ruled by', rec.planet + ' — ' + rec.rulerDay], ['Mother', rec.motherNameSm]);
       } else {
         facts.push(['Element', rec.element], ['Place', rec.place], ['Year', rec.year]);
       }
@@ -405,7 +397,6 @@ function mgOpenedBy(name) {
       var chips = document.querySelectorAll('.chip-row .chip');
       var items = document.querySelectorAll('.gates-list article');
       var headings = document.querySelectorAll('.gates-group .section-head');
-      var jumpRow = document.querySelector('.contents-strip');
       if (!chips.length) return;
       chips.forEach(function (chip) {
         if (chip.dataset.bound) return;
@@ -427,7 +418,6 @@ function mgOpenedBy(name) {
           // is active again.
           var showSections = f === 'all';
           headings.forEach(function (h) { h.hidden = !showSections; });
-          if (jumpRow) jumpRow.hidden = !showSections;
         });
       });
     }
@@ -445,7 +435,6 @@ function mgOpenedBy(name) {
      Colour in bold Hebrew, icons, labels; plain card surface. */
   .intro-col { margin-bottom: 0; }
   .margin-note p { margin: 0; }
-  .contents-strip[hidden] { display: none !important; }
   .chip-row { margin: 16px 0 0; gap: 12px; }
   .chip-row .chip { padding: 8px 14px; min-height: 44px; flex: 1 1 15%; justify-content: center; text-align: center; }
   /* Section separation is the section-head's own 72px break; the
@@ -500,7 +489,7 @@ function mgOpenedBy(name) {
   .gate-facts-col { margin-top: auto; padding-top: 16px; }
   .gate-mid { margin-bottom: 16px; }
   /* Fact grid: two equal columns at every width — the card is
-     half the container, four columns squeezed pills into orphans.
+     half the container, four columns squeezed labels into orphans.
      Label over value, centred, hairline under each row. A lone
      last fact (mothers' Year) spans both columns. */
   .gate-facts { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; text-align: center; }
@@ -511,13 +500,6 @@ function mgOpenedBy(name) {
     margin: 4px 0 0; font-size: var(--t-sm); line-height: 1.45;
     overflow-wrap: break-word;
     display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
-  }
-  /* Pills behave: equal shares of the fact cell, centred, one
-     measure 8x14 even where the data supplies the small variant.
-     Two mothers wrap to two even rows, never a ragged orphan. */
-  .gate-fact :global(.mother-pill) {
-    flex: 1 1 38%; justify-content: center; text-align: center;
-    padding: 8px 14px; min-height: 34px; white-space: normal;
   }
   .gate-sefirah { text-align: center; }
   .gate-sefirah-hebrew { font-family: var(--font-hebrew); font-weight: 700; font-size: var(--t-2xl); line-height: 1.35; color: var(--hebrew-color); overflow-wrap: anywhere; }
@@ -564,8 +546,7 @@ function mgOpenedBy(name) {
     .gate-entry, .gate-sefirah, .mg-entry, .locked-card { padding: 20px; }
     .gate-glyph { font-size: 2rem; }
     .gate-chips :global(.gate-chip) { padding: 8px 10px; min-height: 44px; flex-basis: 30%; }
-    .gate-fact :global(.mother-pill) { min-height: 44px; padding: 8px 10px; }
-    .gate-head { grid-template-columns: 48px 40px minmax(0, 1fr); gap: 12px; }
+      .gate-head { grid-template-columns: 48px 40px minmax(0, 1fr); gap: 12px; }
     .chip-row .chip { flex-basis: 30%; }
     .note { margin-top: 48px; }
   }

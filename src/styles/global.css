@@ -45,34 +45,6 @@ html {
   letter-spacing: 0;
 }
 
-/* Mother pills — Shin red, Alef green, Mem blue. One shape for all
-   three; the personality is the colour + the Hebrew glyph + the name.
-   Solid is white text on the mother's colour (filter chips active, the
-   three mother cards); soft is the mother's colour on its tint (filter
-   chips at rest, mother lines, fact values). Own dimension is a neutral
-   outline pill. The glyph inside a pill takes the pill's text colour,
-   never the Hebrew tint. */
-.mother-pill {
-  display: inline-flex; align-items: center; gap: 6px;
-  min-height: 34px; padding: 8px 14px; border-radius: 999px;
-  font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600;
-  letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
-  vertical-align: middle;
-}
-.mother-pill .heb { font-size: 16px; line-height: 1; color: inherit; }
-.mother-pill-sm { min-height: 30px; padding: 6px 12px; }
-.mother-pill-lg { min-height: 40px; padding: 8px 14px; font-size: 0.85rem; }
-.mother-pill-lg .heb { font-size: 20px; }
-.mother-pill-solid.mother-pill-shin { background: #B91C1C; color: #fff; }
-.mother-pill-solid.mother-pill-alef { background: #15803D; color: #fff; }
-.mother-pill-solid.mother-pill-mem { background: #1D4ED8; color: #fff; }
-.mother-pill-soft.mother-pill-shin { background: #FDECEC; color: #B91C1C; }
-.mother-pill-soft.mother-pill-alef { background: #E7F5EB; color: #15803D; }
-.mother-pill-soft.mother-pill-mem { background: #E8EEFB; color: #1D4ED8; }
-[data-theme="night"] .mother-pill-soft.mother-pill-shin { background: #3A2320; color: #FCA5A5; }
-[data-theme="night"] .mother-pill-soft.mother-pill-alef { background: #1D3325; color: #86EFAC; }
-[data-theme="night"] .mother-pill-soft.mother-pill-mem { background: #1F2A4A; color: #93C5FD; }
-.mother-pill-own { background: transparent; border: 1px solid var(--rule); color: var(--ink-dim); }
 
 /* Mother filter chips (mothers page): soft tint at rest, solid when
    active. The glyph inside a chip takes the chip's text colour. */
@@ -89,21 +61,6 @@ html {
 [data-theme="night"] .chip[data-mother-filter="shin"] { background: #3A2320; color: #FCA5A5; }
 .chip[data-mother-filter] .heb { color: inherit; }
 
-/* Jump rows — in-page anchors at the top of a long page (Heaven Gates,
-   Mothers). Links, not filter chips, so the chip filter scripts never
-   bind them. */
-.jump-row {
-  display: flex; flex-wrap: wrap; gap: 12px;
-  margin: var(--space-4) 0 var(--space-4);
-}
-.jump-row a {
-  font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 600;
-  letter-spacing: 0.06em; text-transform: uppercase;
-  padding: 8px 14px; min-height: 44px; display: inline-flex; align-items: center;
-  border: 1px solid var(--rule); border-radius: var(--radius-sm);
-  background: transparent; color: var(--ink); background-image: none;
-}
-.jump-row a:hover { border-color: var(--ink); color: var(--ink); background-image: none; }
 
 body {
   background-color: var(--paper);
@@ -196,7 +153,7 @@ hr {
   to { opacity: 1; }
 }
 /* Slim text bar (General, option A): brand left, plain text links
-   in one row, theme toggle right. No pills. Active page carries an
+   in one row, theme toggle right. No labels. Active page carries an
    underline — white by day on the blue bar, Deep Emerald by night. */
 #site-header {
   position: sticky; top: 0; z-index: 10;
@@ -359,7 +316,7 @@ td.hebrew { font-family: var(--font-hebrew); font-size: 1.75rem; }
 /* Every Hebrew display follows the same theme tone as the icons. */
 td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color); }
 
-/* Page switches: one clean crossfade plus the nav pill morph.
+/* Page switches: one clean crossfade plus the nav label morph.
    Both run on the same ease-out. */
 @keyframes vt-fade-out {
   to { opacity: 0; }
@@ -542,7 +499,7 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
 
 /* Night — Deep Emerald accent on charcoal (palette C ground).
    Cards stay plain; the colour lives in the bold Hebrew, the icons,
-   labels and active states. Day is untouched. Mother pills,
+   labels and active states. Day is untouched. Mother labels,
    pictogram frames and sefirah tints keep their own colours. */
 /* Night menu bar carries the Deep Emerald accent (General):
    brand, active link, hover underline, toggle and bar edge. */
@@ -635,7 +592,7 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
   :root { --section-gap: 48px; }
 }
 
-/* Agenda tasks 3+6 — sticky contents strip + section label.
+/* Agenda tasks 3+6 — section label.
    Additive furniture for long pages (Horoscope duplicate carries
    the same values in its own style block). */
 .section-label {
@@ -643,19 +600,6 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
   letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim);
 }
 .section-head { scroll-margin-top: 118px; }
-.contents-strip {
-  position: sticky; top: 68px; z-index: 9; /* below the 68px header, never under it */
-  display: flex; gap: var(--space-4); overflow-x: auto; white-space: nowrap;
-  padding: 10px 2px; margin: var(--space-4) 0 0;
-  background: var(--paper-raised); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
-  font-family: var(--font-mono); font-size: var(--t-sm);
-  letter-spacing: 0.06em; text-transform: uppercase; scrollbar-width: none;
-}
-.contents-strip::-webkit-scrollbar { display: none; }
-.contents-strip a { color: var(--ink-dim); text-decoration: none; background-image: none; }
-.contents-strip a:hover { color: var(--accent); background-image: none; }
-@media (max-width: 1023px) { .contents-strip { top: 65px; } }
-@media (max-width: 640px) { .contents-strip { top: 62px; } }
 
 /* Blueprint rebuild (Dec 16, approved whole): the one card window,
    fact grid and gate chip, existing once. Everything open. */
@@ -676,7 +620,7 @@ td.hebrew, .card-letter, .prayer-hebrew, article bdi { color: var(--hebrew-color
 .gate-chip {
   display: inline-flex; align-items: center; gap: 0.45rem;
   padding: 6px 12px; min-height: 34px; border: 1px solid var(--rule);
-  border-radius: 999px; color: var(--ink); text-decoration: none; font-size: var(--t-sm);
+  border-radius: var(--radius-sm); color: var(--ink); text-decoration: none; font-size: var(--t-sm);
   background-image: none;
 }
 a.gate-chip:hover { border-color: var(--accent); color: var(--ink); background-image: none; }
@@ -686,7 +630,7 @@ a.gate-chip:hover { border-color: var(--accent); color: var(--ink); background-i
 @media (max-width: 820px) { .card-grid { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 640px) {
   .fact-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .chip, .jump-row a, .contents-strip a { min-height: 44px; display: inline-flex; align-items: center; }
+  .chip { min-height: 44px; display: inline-flex; align-items: center; }
   th, td { padding: 12px 16px; }
 }
 
@@ -700,21 +644,51 @@ main { counter-reset: journal-section; }
 }
 .card, .letter-card, .holy-name, .prayer-item { box-shadow: none; }
 footer { font-family: var(--font-mono); letter-spacing: 0.04em; }
-.jump-row a, .chip { font-family: var(--font-mono); }
+.chip { font-family: var(--font-mono); }
 
-/* Wireframes blueprint (Dec 18, approved): pills never escape cards,
+/* Wireframes blueprint (Dec 18, approved): labels never escape cards,
    text wraps at phone measure, proportions stepped not squeezed. */
 html,body{overflow-x:clip}
 main,main *,footer *{min-width:0}
 main p,main li,main td,main th,.card,.letter-card,.prayer-item{overflow-wrap:break-word}
-.mother-pill,.chip,.gate-chip,.jump-row a{max-width:100%;white-space:normal;text-align:center;overflow-wrap:anywhere}
-.chip-row,.jump-row{display:flex;flex-wrap:wrap}
+.chip-row{display:flex;flex-wrap:wrap}
 img,svg{max-width:100%}
 h1,h2,h3{overflow-wrap:break-word}
 @media(max-width:640px){
-  .card,.letter-card,.holy-name,.prayer-item{padding:16px}
-  .fact-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
   th,td{padding:10px 12px}
-  .mother-pill{padding:7px 10px;font-size:.7rem}
+}
+
+/* Dec 18, General's order: no pills, no top submenu row, text wraps,
+   generous spacing. Mother/element/day labels are plain text; gate
+   links are plain text; filter controls are square buttons. */
+.mother-name{display:inline;overflow-wrap:break-word}
+.mother-name .heb{font-size:1.15em;color:inherit}
+.mother-name-shin{color:#B91C1C}.mother-name-alef{color:#15803D}.mother-name-mem{color:#1D4ED8}
+.mother-name-own{color:var(--ink-dim)}
+[data-theme="night"] .mother-name-shin{color:#FCA5A5}
+[data-theme="night"] .mother-name-alef{color:#86EFAC}
+[data-theme="night"] .mother-name-mem{color:#93C5FD}
+.elem,.day-name{background:transparent!important;padding:0!important;white-space:normal!important;overflow-wrap:break-word}
+.gate-chip{border:0!important;background:transparent!important;padding:6px 4px!important;min-height:44px;text-decoration:underline;text-underline-offset:4px;white-space:normal;overflow-wrap:anywhere}
+.gate-chip-locked{text-decoration:none}
+.chip{border-radius:var(--radius-sm)!important;padding:12px 18px!important;min-height:48px;white-space:normal!important;overflow-wrap:anywhere;text-align:center}
+main p,main li,main td,main th,main dd,main dt,main a,main button,main span{overflow-wrap:break-word}
+main p,main li,main dd,main dt{white-space:normal}
+.card,.letter-card,.holy-name,.prayer-item,.ref-card,.gate-entry,.mg-entry,.planet-card,.week-row,.course-row{padding:var(--card-pad)!important}
+.card>*+*{margin-top:var(--card-inner-gap)}
+.card-grid,.letters-cards,.holy-names-cards,.mothers-cards,.doubles-cards,.ref-cards,.cards,.today-grid,.week-grid{gap:var(--card-gap)!important}
+.fact-grid,.facts{gap:24px 28px!important}
+.chip-row,.filters,.gate-chips,.fact-line,.compact-gates{gap:16px!important}
+.section-head{margin-top:var(--section-gap);margin-bottom:var(--section-head-gap);scroll-margin-top:88px}
+main p{margin-bottom:1.75rem;line-height:1.65}
+main li{margin-bottom:12px;line-height:1.6}
+th,td{padding:16px 20px}
+.fact-label,.fact-grid dt{margin-bottom:8px}
+@media(max-width:640px){
+  :root{--section-gap:64px}
+  .card,.letter-card,.holy-name,.prayer-item,.ref-card,.gate-entry,.mg-entry,.planet-card,.week-row,.course-row{padding:24px!important}
+  .fact-grid,.facts{gap:20px!important}
+  th,td{padding:14px 16px}
+  main p{margin-bottom:1.5rem}
 }

@@ -16,7 +16,7 @@
 // from the codex, which states them the same way.
 
 import { LETTERS, DOUBLES, MOTHERS } from './transits.js';
-import { motherLine, motherText, motherPills, signsOfMother } from './mothers.js';
+import { motherLine, motherText, motherNames, signsOfMother } from './mothers.js';
 
 export const GEMATRIA = {
   Alef: 1, Bet: 2, Gimel: 3, Dalet: 4, He: 5, Vav: 6, Zayin: 7,
@@ -317,8 +317,8 @@ export function letterRecord(name) {
     rec.year = YEAR_SEAL[canon];
     rec.mother = 'Mother';
     rec.motherHtml = 'Mother';
-    rec.motherPill = motherPills(canon);
-    rec.motherPillSm = motherPills(canon, { size: 'sm' });
+    rec.motherName = motherNames(canon);
+    rec.motherNameSm = motherNames(canon, { size: 'sm' });
     rec.signs = signsOfMother(canon);
     return rec;
   }
@@ -332,8 +332,8 @@ export function letterRecord(name) {
     rec.foundation = FOUNDATIONS[canon];
     rec.mother = motherText(canon);
     rec.motherHtml = motherLine(canon);
-    rec.motherPill = motherPills(canon);
-    rec.motherPillSm = motherPills(canon, { size: 'sm' });
+    rec.motherName = motherNames(canon);
+    rec.motherNameSm = motherNames(canon, { size: 'sm' });
     rec.strongest = strongestDays(dbl.planet);
     return rec;
   }
@@ -350,8 +350,8 @@ export function letterRecord(name) {
     rec.element = simple.element;
     rec.mother = motherText(canon);
     rec.motherHtml = motherLine(canon);
-    rec.motherPill = motherPills(canon);
-    rec.motherPillSm = motherPills(canon, { size: 'sm' });
+    rec.motherName = motherNames(canon);
+    rec.motherNameSm = motherNames(canon, { size: 'sm' });
     rec.planet = simple.planet;
     const ruler = DOUBLES.find((d) => d.planet === simple.planet);
     rec.rulerDay = ruler ? ruler.day : '';

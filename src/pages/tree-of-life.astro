@@ -1003,9 +1003,6 @@ function mobileTreeSvg() {
       <p class="page-intro intro-col">The map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. Da’at is drawn dashed: it is not counted among the ten.</p>
     </div>
 
-    <nav class="contents-strip" aria-label="Contents">
-      <a href="#diagram">The diagram</a><a href="#body-of-the-sefirot">The Body of the Sefirot</a>
-    </nav>
 
     <div class="tree-print-head" id="tree-print-head" hidden>
       <p class="tree-print-site">Kabbalistic Meditations</p>
@@ -2445,7 +2442,6 @@ function mobileTreeSvg() {
      sit in the common page container; the diagram stands wide
      and centred below the controls (older view, restored). */
   .tree-page > .page-head,
-  .tree-page > .contents-strip,
   .tree-page > .tree-print-head,
   .tree-page > .tree-body {
     max-width: var(--page-max);
@@ -2655,7 +2651,7 @@ function mobileTreeSvg() {
     stroke-width: 32;
     stroke-linejoin: round;
   }
-  /* Gate order badge: a small numbered pill shown only while
+  /* Gate order badge: a small numbered label shown only while
      a gates view selects the gate. On desktop it sits in the
      card's clear upper area, right of the name and pointed
      spelling and left of the gematria seal; on mobile it sits
@@ -3170,7 +3166,7 @@ function mobileTreeSvg() {
   .tree-print-toolbar { display: flex; gap: 12px; margin-top: var(--space-3); }
   .tree-print-toggle, .tree-print-btn {
     font: inherit; cursor: pointer; padding: 8px 14px;
-    border: 1px solid var(--rule); border-radius: 999px;
+    border: 1px solid var(--rule); border-radius: var(--radius-sm);
     background: var(--paper-raised); color: var(--ink);
   }
   .tree-print-toggle[aria-pressed="true"], .tree-print-btn {
@@ -3180,7 +3176,7 @@ function mobileTreeSvg() {
     background: #fff; color: #111; padding: var(--space-4);
     border: 1px solid #ddd; border-radius: var(--radius-card);
   }
-  .tree-print-mode > .page-head, .tree-print-mode > .contents-strip,
+  .tree-print-mode > .page-head,
   .tree-print-mode > h1, .tree-print-mode > p, .tree-print-mode .tree-focus,
   .tree-print-mode .tree-caption, .tree-print-mode .tree-rail-note,
   .tree-print-mode .tree-today-note,

@@ -71,12 +71,6 @@ const letters = ORDER.map((name) => ({
       <p class="page-intro intro-col">The twenty-two letters, in order — each letter with its Proto-Sinaitic ancestor picture and the noun it was named for, its name, and its name spelled out in Hebrew.</p>
     </div>
 
-    <nav class="contents-strip alphabet-index" dir="rtl" aria-label="Contents">
-      <a href="#letters">Letters — 22</a>
-      {letters.map((l) => (
-        <a href={'#letter-' + l.name} aria-label={l.display} title={l.display}><span class="heb" lang="he">{l.glyph}</span></a>
-      ))}
-    </nav>
 
     <div class="section-head" id="letters"><div class="section-rule"><span class="section-label">The twenty-two</span><h2>The letters — 22</h2></div></div>
 

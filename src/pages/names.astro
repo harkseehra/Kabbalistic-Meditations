@@ -62,11 +62,6 @@ const ladder = PRAYER_ROWS
       </aside>
     </div>
 
-    <nav class="contents-strip" aria-label="Contents">
-      <a href="#week">The week of names</a>
-      <a href="#ladder">The ladder</a>
-      <a href="#sources">Sources</a>
-    </nav>
 
     <div class="section-head" id="week"><div class="section-rule"><span class="section-label">The week</span><h2>Seven days, seven names</h2></div></div>
     <p class="names-lede">The page opens on today. Select any day and the ladder below answers; select a rung of the ladder and the week answers.</p>
@@ -198,7 +193,7 @@ const ladder = PRAYER_ROWS
   }
   :global(.today-pointed) {
     font-family: var(--font-hebrew); font-weight: 700;
-    color: var(--hebrew-color); white-space: nowrap;
+    color: var(--hebrew-color); white-space: normal; overflow-wrap: anywhere;
   }
   :global(.today-facts) {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));

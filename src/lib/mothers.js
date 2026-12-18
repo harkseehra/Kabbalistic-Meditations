@@ -206,56 +206,43 @@ export function filterKeysMap() {
   return map;
 }
 
-// The mother pill: glyph + English name in one pill, coloured by
-// mother — Shin red, Alef green, Mem blue. Solid is white text on the
-// mother's colour (filter chips active, the three mother cards); soft
-// is the mother's colour on its tint (filter chips at rest, mother
-// lines, fact values). Own dimension and a special character are
-// neutral outline pills. A letter with no mother line carries
-// no pill at all (the General, 16 Dec 2026). Size 'sm' is the 24px
-// fact-value pill; 'lg' is the 36px mother-card pill, which also
-// carries the element word.
+// The mother line as plain text (General, Dec 18: labels removed
+// entirely — they served no purpose). Glyph + English name, the
+// mother's colour in the text only; own dimension and a special
+// character are plain words. Size 'lg' also carries the element.
 const MOTHER_ELEMENT = { Alef: 'Air', Mem: 'Water', Shin: 'Fire' };
 
-export function motherPill(motherKey, { solid = false, size = '' } = {}) {
+export function motherName(motherKey, { size = '' } = {}) {
   const key = String(motherKey || 'own').toLowerCase();
-  const sizeCls = size ? ' mother-pill-' + size : '';
-  if (key === 'own') {
-    return '<span class="mother-pill mother-pill-own' + sizeCls + '">Own dimension</span>';
-  }
-  if (key === 'special') {
-    return '<span class="mother-pill mother-pill-own' + sizeCls + '">Special character</span>';
-  }
+  if (key === 'own') return '<span class="mother-name mother-name-own">Own dimension</span>';
+  if (key === 'special') return '<span class="mother-name mother-name-own">Special character</span>';
   if (key === 'none') return '';
   const canon = canonicalName(motherKey);
   const name = DISPLAY[canon] || motherKey;
   const label = size === 'lg' ? name + ' — ' + MOTHER_ELEMENT[canon] : name;
-  const fill = solid ? 'mother-pill-solid' : 'mother-pill-soft';
-  return '<span class="mother-pill mother-pill-' + key + ' ' + fill + sizeCls + '"><span class="heb">' + GLYPH[canon] + '</span> ' + label + '</span>';
+  return '<span class="mother-name mother-name-' + key + '"><span class="heb">' + GLYPH[canon] + '</span> ' + label + '</span>';
 }
 
-// The mother line as pills: the mother — or mothers — that hold the
-// letter, each as a pill, with the qualifier ('first', 'second') left
-// as plain text beside it. Two mothers → two pills in order. A mother
-// herself is her own pill.
-export function motherPills(name, opts = {}) {
+// The mother line as plain text: the mother — or mothers — that hold
+// the letter, with the qualifier ('first', 'second') beside it.
+// Two mothers stand in order; a mother herself is her own name.
+export function motherNames(name, opts = {}) {
   const m = HIS_MOTHERS[canonicalName(name)];
   if (!m) return '';
-  if (m.kind === 'mother') return motherPill(name, opts);
-  if (m.kind === 'special') return motherPill('special', opts);
-  const special = isSpecial(name) ? ' ' + motherPill('special', opts) : '';
-  if (m.kind === 'own') return motherPill('own', opts) + special;
+  if (m.kind === 'mother') return motherName(name, opts);
+  if (m.kind === 'special') return motherName('special', opts);
+  const special = isSpecial(name) ? ' ' + motherName('special', opts) : '';
+  if (m.kind === 'own') return motherName('own', opts) + special;
   if (m.kind === 'none') return special ? special.trim() : '';
-  if (m.second) return motherPill(m.first, opts) + ' first, ' + motherPill(m.second, opts) + ' second' + special;
-  return motherPill(m.first, opts) + special;
+  if (m.second) return motherName(m.first, opts) + ' first, ' + motherName(m.second, opts) + ' second' + special;
+  return motherName(m.first, opts) + special;
 }
 
-// Pre-rendered pill maps for the standalone pages, whose client
-// scripts cannot import this module: the soft pill and the small soft
-// pill, keyed as the mother HTML map is.
-export function motherPillMap(opts = {}) {
+// Pre-rendered mother-name maps for the standalone pages, whose
+// client scripts cannot import this module.
+export function motherNameMap(opts = {}) {
   const map = {};
-  for (const name of Object.keys(HIS_MOTHERS)) map[name] = motherPills(name, opts);
+  for (const name of Object.keys(HIS_MOTHERS)) map[name] = motherNames(name, opts);
   map.Yod = map.Yud;
   map.Pe = map.Peh;
   map.Qof = map.Kuf;

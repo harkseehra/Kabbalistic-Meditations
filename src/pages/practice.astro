@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { LETTERS, HOLY_NAMES, MOTHERS, DOUBLES } from '../lib/transits.js';
 import { SIGN_ICONS } from '../lib/icons-signs.js';
 import { ORGAN_ICONS } from '../lib/icons-organs.js';
-import { DISPLAY, motherPills } from '../lib/mothers.js';
+import { DISPLAY, motherNames } from '../lib/mothers.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.end[0] - 1]} ${l.end[1]}`;
@@ -33,9 +33,6 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
   </aside>
   </div>
 
-  <nav class="contents-strip" aria-label="Contents">
-    <a href="#daily">Daily practice</a><a href="#sit">How to sit</a><a href="#letters">22 letters</a><a href="#mothers">Three mothers</a><a href="#days">Seven days</a><a href="#twelve">Twelve letters</a><a href="#holy-names">Holy names</a><a href="#unification">Unification</a>
-  </nav>
 
   <div class="section-head" id="daily"><div class="section-rule"><span class="section-label">By day · by night</span><h2>The daily practice, in three parts</h2></div></div>
   <div class="grid12"><div class="prose-col">
@@ -174,10 +171,10 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
           <div><dt>Day</dt><dd>{d.day}</dd></div>
           <div class="ref-fact-wide"><dt>Gate</dt><dd>{d.gate}</dd></div>
         </dl>
-        {motherPills(d.name) && (
-        <div class="ref-pills">
-          <p class="ref-pills-label">Mother</p>
-          <div class="pill-row" set:html={motherPills(d.name)} />
+        {motherNames(d.name) && (
+        <div class="ref-block">
+          <p class="ref-label">Mother</p>
+          <div class="fact-line" set:html={motherNames(d.name)} />
         </div>
         )}
       </article>
@@ -204,10 +201,10 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
           <div><dt>Organ</dt><dd><span class={`organ-icon ${ORGAN_ICONS[l.organ]}`} aria-hidden="true"></span>{l.organ}</dd></div>
           <div><dt>Sense</dt><dd>{l.sense}</dd></div>
         </dl>
-        {motherPills(l.name) && (
-        <div class="ref-pills">
-          <p class="ref-pills-label">Mother</p>
-          <div class="pill-row" set:html={motherPills(l.name)} />
+        {motherNames(l.name) && (
+        <div class="ref-block">
+          <p class="ref-label">Mother</p>
+          <div class="fact-line" set:html={motherNames(l.name)} />
         </div>
         )}
       </article>
@@ -260,11 +257,11 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
   .pokedox-band { margin: var(--space-5) 0 0; padding: 24px 32px; }
   /* Reference cards — one symmetrical window (audit Dec 16):
      centred head (glyph over pointed name), hairline, fact grid
-     two equal columns label-over-value, mother pills in their own
+     two equal columns label-over-value, mother labels in their own
      bottom row filling the card width evenly. Rows fill the
      12-column chart exactly — mothers 4+4+4, doubles and holy
      names 3+3+3+3 then 4+4+4 (seven, no orphan), twelve 3x4 —
-     so every row's edges align. Pills sit at the card foot
+     so every row's edges align. Labels sit at the card foot
      (margin-top auto), level across the row. */
   .ref-cards {
     display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -300,21 +297,13 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
   .ref-facts .sign-icon, .ref-facts .organ-icon {
     width: 1.25rem; height: 1.25rem; margin-right: 0.4rem; vertical-align: -0.25rem;
   }
-  .ref-pills { margin-top: auto; padding-top: 16px; }
-  .ref-pills-label {
+  .ref-block { margin-top: auto; padding-top: 16px; }
+  .ref-label {
     font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 600;
     letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim);
     text-align: center; margin: 0 0 8px;
   }
-  /* Pills behave: one row, equal shares of the card width, centred
-     text, wrapping to a second even row only when two mothers and
-     a special character stand together. No orphan pill, no ragged
-     right edge. */
-  .pill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .pill-row :global(.mother-pill) {
-    flex: 1 1 38%; justify-content: center; text-align: center;
-    padding: 8px 14px; min-height: 34px;
-  }
+  .fact-line{gap:16px;justify-content:center;text-align:center}
   @media (max-width: 1279px) {
     /* Narrow desktop: three across, the seventh double/holy name
        spans the row — still no orphan, facts keep their measure. */
@@ -335,6 +324,5 @@ const rangeOf = (l) => `${MONTHS[l.start[0] - 1]} ${l.start[1]} – ${MONTHS[l.e
     .ref-glyph { font-size: 1.9rem; }
     .ref-glyph-name { font-size: 1.35rem; }
     .ref-name { font-size: 1.05rem; }
-    .pill-row :global(.mother-pill) { min-height: 44px; padding: 8px 10px; }
   }
 </style>

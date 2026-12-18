@@ -16,8 +16,8 @@ import {
   DISPLAY,
   GLYPH,
   MOTHER_CHILDREN,
-  motherPill,
-  motherPills,
+  motherName,
+  motherNames,
   filterKeys,
 } from '../lib/mothers.js';
 
@@ -59,12 +59,6 @@ const SEASONS = {
     </div>
   </div>
 
-  <nav class="contents-strip" aria-label="Contents">
-    <a href="#mothers">Mothers</a>
-    <a href="#alphabet">Alphabet</a>
-    <a href="#prayer-order">Prayer order</a>
-    <a href="#planets">Planets</a>
-  </nav>
 
   <div class="section-head" id="mothers"><div class="section-rule"><span class="section-label">The three</span><h2>The mothers — 3</h2></div></div>
 
@@ -77,7 +71,7 @@ const SEASONS = {
             <p class="glyph">{m.glyph}</p>
           </div>
           <div class="mother-card-body">
-            <p class="mother-card-pill" set:html={motherPill(m.name, { solid: true, size: 'lg' })} />
+            <p class="mother-card-name" set:html={motherName(m.name, { solid: true, size: 'lg' })} />
             <p class="name">{DISPLAY[m.name]} — {m.pointed}</p>
             <p class="meta">{ELEMENT_LINE[m.name]}</p>
             <p class="meta">{SEASONS[m.name]}</p>
@@ -131,7 +125,7 @@ const SEASONS = {
             <p class="alpha-line">
               <span class="alpha-glyph">{GLYPH[name]}</span>
               <span class="alpha-name">{DISPLAY[name]} — {pointedOf(name)}</span>
-              {motherPills(name) && <span class="alpha-mother" set:html={motherPills(name)} />}
+              {motherNames(name) && <span class="alpha-mother" set:html={motherNames(name)} />}
             </p>
             <p class="alpha-sub">{translitOf(name)} · {shapeCaption(name)}</p>
           </div>
@@ -164,7 +158,7 @@ const SEASONS = {
             <div>
               <div class="prayer-glyph">{GLYPH[letter]}</div>
               <p class="prayer-name">{DISPLAY[letter]} — {pointedOf(letter)}</p>
-              {motherPills(letter) && <p class="prayer-mother" set:html={motherPills(letter)} />}
+              {motherNames(letter) && <p class="prayer-mother" set:html={motherNames(letter)} />}
             </div>
           </div>
           <p class="prayer-verse">“{r.act}”</p>
@@ -185,11 +179,11 @@ const SEASONS = {
           <p class="label">{d.day} — {d.planet}</p>
           <p class="glyph">{d.glyph}</p>
           <p class="name">{DISPLAY[d.name]} — {d.pointed}</p>
-          {motherPills(d.name) && <p class="meta" set:html={motherPills(d.name)} />}
+          {motherNames(d.name) && <p class="meta" set:html={motherNames(d.name)} />}
           <p><strong>Children — {children.length === 1 ? '1 sign' : children.length + ' signs'}</strong></p>
           {children.map((c) => (
             <p class="planet-child">
-              <span class="child-glyph">{c.glyph}</span> <span class={`sign-icon ${SIGN_ICONS[c.sign]}`} aria-hidden="true"></span>{c.sign} — {DISPLAY[c.name]} — {pointedOf(c.name)} · {englishDates(c.sign)}{motherPills(c.name) && <> · <span set:html={motherPills(c.name)} /></>}
+              <span class="child-glyph">{c.glyph}</span> <span class={`sign-icon ${SIGN_ICONS[c.sign]}`} aria-hidden="true"></span>{c.sign} — {DISPLAY[c.name]} — {pointedOf(c.name)} · {englishDates(c.sign)}{motherNames(c.name) && <> · <span set:html={motherNames(c.name)} /></>}
             </p>
           ))}
         </article>
@@ -286,17 +280,17 @@ const SEASONS = {
   }
   .alpha-entry { scroll-margin-top: 118px; }
   .alpha-list [hidden] { display: none !important; }
-  :global(.mother-pill) { max-width: 100%; }
-  /* Horizontal mother cards: glyph left, pill, name, element,
+  :global(.mother-name) { max-width: 100%; }
+  /* Horizontal mother cards: glyph left, label, name, element,
      season and children down the right. */
   .mother-card { display: flex; gap: var(--card-inner-gap); align-items: flex-start; }
   .mother-card-glyph { flex: none; }
   .mother-card-glyph .glyph { margin: 0; }
   .mother-card-body { flex: 1; min-width: 0; }
   .mother-card-body p { overflow-wrap: break-word; }
-  .mother-card-pill { margin: 0 0 var(--card-inner-gap); }
+  .mother-card-name { margin: 0 0 var(--card-inner-gap); }
   /* Alphabet: two compact cards across desktop (span 6 each), one
-     on phone — shape left, glyph + name + pointed + mother pill in
+     on phone — shape left, glyph + name + pointed + mother label in
      one wrapping line, gematria right, translit and shape below. */
   .alpha-list {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -321,7 +315,7 @@ const SEASONS = {
   }
   .alpha-gem {
     flex: none; margin: 0; padding-top: 0.2rem;
-    font-size: var(--t-sm); color: var(--ink-dim); white-space: nowrap;
+    font-size: var(--t-sm); color: var(--ink-dim); white-space: normal; overflow-wrap: anywhere;
   }
   /* Prayer order: two across, one below 820px where the verse
      measure would squeeze. */

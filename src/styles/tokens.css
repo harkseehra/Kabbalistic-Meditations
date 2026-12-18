@@ -61,15 +61,15 @@
      mobile full width less 16px each side. */
   --page-max: calc(100vw - 32px);
   --page-pad-x: 16px;
-  --card-pad: 20px;
-  --card-gap: 20px;
-  --card-inner-gap: 16px;
-  --fact-pad-y: 12px;
-  --page-pad-top: 48px;
-  --page-pad-bottom: 64px;
+  --card-pad: 24px;
+  --card-gap: 28px;
+  --card-inner-gap: 20px;
+  --fact-pad-y: 16px;
+  --page-pad-top: 64px;
+  --page-pad-bottom: 96px;
   --intro-max: none;
   --text-max: none;
-  --leading: 1.55;
+  --leading: 1.65;
   --leading-tight: 1.2;
   --t-xs:   0.72rem;
   --t-sm:   0.85rem;
@@ -80,17 +80,17 @@
   --t-3xl:  2.0rem;
   --space-1: 4px;
   --space-2: 8px;
-  --space-3: 16px;
-  --space-4: 24px;
-  --space-5: 32px;
-  --space-6: 48px;
-  --space-7: 64px;
-  /* Flat ruled square cards: 6px card, 4px small. Pills stay pill. */
+  --space-3: 20px;
+  --space-4: 32px;
+  --space-5: 40px;
+  --space-6: 64px;
+  --space-7: 80px;
+  /* Flat ruled square cards: 6px card, 4px small. No labels-as-pills anywhere (Dec 18). */
   --radius-sm: 4px;
   --radius-card: 6px;
 
   --grid-cols: 12;
-  --grid-gutter: 16px;
+  --grid-gutter: 24px;
   --prose-span: 7;
   --intro-span: 8;
   --note-span: 4;
@@ -101,8 +101,8 @@
   --leading-prose: 1.6;
   --link-underline: color-mix(in srgb, currentColor 35%, transparent);
   --link-hover: var(--accent);
-  --section-gap: 72px;
-  --section-head-gap: 24px;
+  --section-gap: 96px;
+  --section-head-gap: 32px;
   --rail-top: 88px;
 }
 
@@ -138,9 +138,9 @@
   :root {
     --measure: 56rem;
     --page-max: min(1120px, calc(100vw - 44px));
-    --card-pad: 32px;
-    --card-gap: 32px;
-    --card-inner-gap: 24px;
-    --grid-gutter: 24px;
+    --card-pad: 40px;
+    --card-gap: 40px;
+    --card-inner-gap: 28px;
+    --grid-gutter: 32px;
   }
 }

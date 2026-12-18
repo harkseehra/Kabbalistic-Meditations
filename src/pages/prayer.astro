@@ -4,7 +4,7 @@ import { PRAYER_ROWS } from '../lib/prayer.js';
 import { LETTERS, DOUBLES } from '../lib/transits.js';
 import { letterFromGlyph, gematriaOf, shapeSVG, shapeCaption, pointedOf } from '../lib/letters.js';
 import { SHAPES_3D, SHAPE_3D_CAPTION } from '../lib/shapes3d.js';
-import { DISPLAY, motherPills } from '../lib/mothers.js';
+import { DISPLAY, motherNames } from '../lib/mothers.js';
 import { SIGN_ICONS } from '../lib/icons-signs.js';
 import { ORGAN_ICONS } from '../lib/icons-organs.js';
 
@@ -30,7 +30,7 @@ function rowFacts(letter) {
   const dbl = DOUBLES.find((d) => d.name === letter);
   if (dbl) {
     return [
-      ['Mother', motherPills(letter, { size: 'sm' })],
+      ['Mother', motherNames(letter, { size: 'sm' })],
       ['Planet', dbl.planet],
       ['Day', dbl.day],
       ['Face gate', dbl.gate],
@@ -40,7 +40,7 @@ function rowFacts(letter) {
   if (simple) {
     const ruler = DOUBLES.find((d) => d.planet === simple.planet);
     return [
-      ['Mother', motherPills(letter, { size: 'sm' })],
+      ['Mother', motherNames(letter, { size: 'sm' })],
       ['Planet', simple.planet],
       ['Day', ruler ? ruler.day : ''],
       ['Sign', iconBeside('sign-icon', SIGN_ICONS[simple.sign], simple.sign)],
@@ -57,9 +57,6 @@ function rowFacts(letter) {
     <p class="intro-col">Below is prayer.</p>
   </div>
 
-  <nav class="contents-strip" aria-label="Contents">
-    <a href="#verse-1">1–8</a><a href="#verse-9">9–16</a><a href="#verse-17">17–24</a><a href="#verse-25">25–32</a>
-  </nav>
 
   <div class="chip-row" role="group" aria-label="Filter by class">
     <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">All</button>
