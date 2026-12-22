@@ -23,10 +23,19 @@ const glyphOf = Object.fromEntries(
 // with only its defining titles — a mother her element, a simple
 // its organ and month, a double its day and foundation. Nothing
 // more. All values from letterRecord, the site's one source.
+// On this page only (22 December 2026), a simple's month stands
+// as its English month range, no Hebrew month name.
+const ENGLISH_MONTH_RANGE = {
+  Nisan: 'March–April', Iyyar: 'April–May', Siwan: 'May–June',
+  Tammuz: 'June–July', Av: 'July–August', Elul: 'August–September',
+  Tishri: 'September–October', Marcheshwan: 'October–November',
+  Kislew: 'November–December', Tevet: 'December–January',
+  Shevat: 'January–February', Adar: 'February–March',
+};
 function gateTitles(name) {
   const rec = letterRecord(name);
   if (rec.group === 'mother') return [rec.element];
-  if (rec.group === 'simple') return [rec.organ, rec.month];
+  if (rec.group === 'simple') return [rec.organ, ENGLISH_MONTH_RANGE[rec.month]];
   const day = rec.day === 'Saturday' ? 'Shabbat' : rec.day;
   return [day, rec.foundation];
 }
@@ -57,7 +66,7 @@ const letters = ORDER.map((name) => ({
       // month, the sign's own title on this page.
       organ: simple ? rec.organ : null,
       sign: simple ? rec.sign : null,
-      month: simple ? rec.month : null,
+      month: simple ? ENGLISH_MONTH_RANGE[rec.month] : null,
     };
   }),
 }));
