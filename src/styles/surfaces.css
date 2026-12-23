@@ -565,16 +565,18 @@ main > h1 + p.dim + .transit-grid { padding-top: 0; }
 #site-header .site-wordmark { font-family: var(--font-wordmark) !important; font-size: 18px !important; letter-spacing: 0.04em !important; font-weight: 400 !important; }
 @media (max-width: 1419px) { #site-header .site-wordmark { font-size: 16px !important; } }
 /* Desktop menu text bigger (General, Dec 18): 13.5px -> 16px
-   (+18%), icons 15 -> 17, gaps tightened so the row still fits. */
+   (+18%), icons 15 -> 17, gaps tightened so the row still fits.
+   23 Dec: the 231 Wheel makes eleven links — 14.5px and a 2.5vw
+   masthead inset so the whole row stands at 1440, nothing cut. */
 @media (min-width: 1420px) {
   /* Masthead inset from the screen edges (General, Dec 18): the
      +18% menu row needs ~92% to stand whole — rendered proof cut
      TREE OF LIFE at the 80% content measure, so header sits at
      4% air each side while content keeps its formal 80%. */
-  #site-header#site-header { padding-inline: max(4vw, calc((100vw - 1320px) / 2)); }
-  #site-header#site-header nav { gap: 0.35rem; }
-  #site-header#site-header nav a { font-size: 16px; letter-spacing: 0.02em; gap: 6px; }
-  #site-header#site-header .nav-ico, #site-header#site-header .nav-ico svg { width: 17px; height: 17px; }
+  #site-header#site-header { padding-inline: max(2.5vw, calc((100vw - 1380px) / 2)); }
+  #site-header#site-header nav { gap: 0.3rem; }
+  #site-header#site-header nav a { font-size: 14.5px; letter-spacing: 0.01em; gap: 5px !important; }
+  #site-header#site-header .nav-ico, #site-header#site-header .nav-ico svg { width: 15px; height: 15px; }
 }
 
 /* Margin-note squeeze repair (General, Dec 18 screenshot): the

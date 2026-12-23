@@ -14,6 +14,7 @@ export const NAV_ICONS = {
   prayer: svg('<path d="M12 4v16M6 8c2-1.5 4-2 6-2s4 .5 6 2v12c-2-1.5-4-2-6-2s-4 .5-6 2Z"/>'),
   'heaven gates': svg('<path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18M12 21v-8"/>'),
   '231 gates': svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>'),
+  '231 wheel': svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M21 12h-3.5M12 3v3.5M3 12h3.5M12 21v-3.5"/>'),
   mothers: svg('<circle cx="7" cy="9" r="3.2"/><circle cx="17" cy="9" r="3.2"/><circle cx="12" cy="16.5" r="3.2"/>'),
   'hebrew alphabet': svg('<path d="M5 5l14 14M19 5L5 19M12 3v18"/>'),
   'tree of life': svg('<circle cx="12" cy="4" r="2"/><circle cx="6" cy="10" r="2"/><circle cx="18" cy="10" r="2"/><circle cx="12" cy="14" r="2"/><circle cx="12" cy="20" r="2"/><path d="M12 6 7 8.5M12 6l5 2.5M7.5 11.5 11 13M16.5 11.5 13 13M12 16v2"/>'),
