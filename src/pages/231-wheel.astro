@@ -22,9 +22,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <section class="connected-unit" aria-label="The wheel">
       <div class="section-head"><div class="section-rule"><span class="section-label">The Wheel</span><h2>21–27 December, where they stand</h2></div></div>
       <div class="card wheel-tray">
-        <div class="wheel-layout">
+        <div class="wheel-layout wheel-layout-main">
           <div class="wheel-stage">
-            <svg id="wheel-svg" viewBox="-10 -10 420 420" tabindex="0" role="button" aria-label="Static letter wheel. Press Enter for the next day"></svg>
+            <svg id="wheel-svg" viewBox="-16 -16 432 432" tabindex="0" role="button" aria-label="Static letter wheel. Press Enter for the next day"></svg>
             <div class="wheel-key" aria-label="How to read the wheel">
               <span><i class="key-ring key-m"></i>Mothers</span>
               <span><i class="key-ring key-d"></i>Seven doubles</span>
@@ -93,19 +93,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     gap: 48px;
     align-items: start;
   }
+  /* First wheel a bit bigger than the Native Chart, same language. */
+  .wheel-layout-main { grid-template-columns: minmax(0, 1.5fr) minmax(290px, 0.8fr); }
   .wheel-stage { display: flex; flex-direction: column; align-items: center; gap: 20px; min-width: 0; }
   .wheel-page svg {
-    width: min(100%, 680px);
+    width: min(100%, 660px);
     aspect-ratio: 1;
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
   }
-  #wheel-svg { cursor: pointer; }
+  #wheel-svg { cursor: pointer; width: min(100%, 740px); }
   #wheel-svg:focus { outline: none; }
   #wheel-svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .wheel-page :global(svg text) {
-    font: bold 21px var(--font-hebrew);
+    font: bold 23px var(--font-hebrew);
     text-anchor: middle;
     dominant-baseline: central;
     fill: var(--ink);
@@ -209,7 +211,20 @@ const wheels=[
  {l:'הוזחטילנסעצק',r:180,c:'var(--c)',s:-1}
 ];
 const days=[['Monday 21','ג','ט'],['Tuesday 22','ד','י'],['Wednesday 23','כ','ע'],['Thursday 24','פ','נ'],['Friday 25','ר','ס'],['Saturday 26','ת','ט'],['Sunday 27','ב','ה']];
-wheels.forEach(w=>add('circle',{class:'ring',cx:200,cy:200,r:w.r}).style.stroke=w.c);
+// Actual wheel, in the Native Chart's language (General, 23 Dec): true
+// wedge sectors, each letter standing in its own sector — mothers 120°,
+// seven sectors of 360/7, twelve of 30° — a bit larger than the Native
+// bands. Wedges tint in their ring colour where the letter is lit.
+const wheelBands=[[38,86],[98,146],[158,202]]; // centres 62/122/180 = letter radii, 12-unit gaps
+const wedgeG=add('g',{}),wedges=[];
+const ptW=(r,deg)=>{const t=deg*Math.PI/180;return[200+r*Math.cos(t),200+r*Math.sin(t)]};
+wheels.forEach((w,k)=>[...w.l].forEach((ch,i)=>{
+  const cen=w.s*i*360/w.l.length,half=180/w.l.length,[r1,r2]=wheelBands[k];
+  const[x1,y1]=ptW(r2,cen-half),[x2,y2]=ptW(r2,cen+half),[x3,y3]=ptW(r1,cen+half),[x4,y4]=ptW(r1,cen-half);
+  const p=add('path',{d:`M${x1} ${y1} A${r2} ${r2} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${r1} ${r1} 0 0 0 ${x4} ${y4} Z`,'stroke-width':1},wedgeG);
+  p.style.stroke='var(--rule)';
+  wedges.push({p,w,k,ch});
+}));
 const links=add('g',{}),nodes=[];
 let allOn=false;
 const off=new Set();
@@ -239,7 +254,7 @@ const chainLines=['var(--chain-blue)','var(--chain-green)'].map(c=>{
 });
 const haloG=add('g',{});
 wheels.forEach(w=>[...w.l].forEach((ch,i)=>{
-  const g=add('g',{}),o=add('circle',{r:15,'stroke-width':1.3},g),t=add('text',{},g);
+  const g=add('g',{}),o=add('circle',{r:17.5,'stroke-width':1.3},g),t=add('text',{},g);
   t.textContent=ch;nodes.push({g,o,t,w,i,ch});
 }));
 const card=document.querySelector('#wheel-card');
@@ -268,10 +283,16 @@ const dayBtns=days.map((d,i)=>{
 function draw(){
   const seen=days.filter((_,i)=>!off.has(i));
   const lit=allOn?['',seen.map(d=>d[1]).join(''),seen.map(d=>d[2]).join('')]:['מ',days[day][1],days[day][2]];
+  wedges.forEach(({p,w,k,ch})=>{
+    const on=lit[k].includes(ch);
+    p.style.cssText=`fill:${on?w.c:'var(--card)'};fill-opacity:${on?.2:1};stroke:var(--rule)`;
+  });
   nodes.forEach(n=>{
     const t=n.w.s*n.i*360/n.w.l.length*Math.PI/180,on=lit[wheels.indexOf(n.w)].includes(n.ch);
     n.g.setAttribute('transform',`translate(${200+n.w.r*Math.cos(t)} ${200+n.w.r*Math.sin(t)})`);
-    n.o.style.cssText=`fill:${on?n.w.c:'var(--bg)'};stroke:${n.w.c}`;
+    // Lit letter stands on a filled disc; unlit, the glyph stands in its
+    // wedge with no button around it.
+    n.o.style.cssText=`fill:${on?n.w.c:'transparent'};stroke:${on?n.w.c:'transparent'}`;
     n.t.style.fill=on?'var(--bg)':n.w.c;
   });
   // Blue day-spelling chain and green sign-spelling chain for this day,
@@ -283,7 +304,7 @@ function draw(){
   chains.forEach((ch,k)=>{
     [...new Set(ch)].forEach(c=>{
       const [x,y]=posAny(c).split(','),both=chains[0].includes(c)&&chains[1].includes(c);
-      const h=add('circle',{cx:x,cy:y,r:both?(k?20.6:17.8):18,fill:'none','stroke-width':2.6},haloG);
+      const h=add('circle',{cx:x,cy:y,r:both?(k?21.8:19):19.8,fill:'none','stroke-width':2.6},haloG);
       h.style.stroke=k?'var(--chain-green)':'var(--chain-blue)';
     });
   });
@@ -317,7 +338,7 @@ show();
 // full-spelling chain of each child sign letter — every chain in spelling
 // order across the rings (Kaph = Kaph-Pe, Lamed = Lamed-Mem-Daleth, ...).
 const nsvg=document.querySelector('#native-svg');
-const bands=[[40,84],[100,144],[158,194]];
+const bands=[[38,86],[98,146],[158,202]]; // same bands as first wheel: centres 62/122/180
 const pname={'ב':'בֵּית','ג':'גִּימֶל','ד':'דָּלֶת','כ':'כַּף','פ':'פֵּא','ר':'רֵישׁ','ת':'תָּו','ה':'הֵא','ו':'וָו','ז':'זַיִן','ח':'חֵית','ט':'טֵית','י':'יוּד','ל':'לָמֶד','נ':'נוּן','ס':'סָמֶךְ','ע':'עַיִן','צ':'צַדִּי','ק':'קוֹף'};
 const nativeDays=[
  {day:'Sunday',f:'ב',planet:'Saturn',col:'#4a5a9e',children:[['ע','Capricorn'],['צ','Aquarius']]},
