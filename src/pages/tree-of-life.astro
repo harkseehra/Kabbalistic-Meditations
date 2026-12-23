@@ -3,7 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { PRAYER_ROWS } from '../lib/prayer.js';
 import { LETTERS } from '../lib/transits.js';
 import { letterRecord, letterFromGlyph, gatesOf, GATES, MONTHS } from '../lib/letters.js';
-import { DISPLAY, canonicalName } from '../lib/mothers.js';
+import { DISPLAY as DISPLAY_BASE, canonicalName } from '../lib/mothers.js';
+import { PRAYER_ORDER, PRAYER_DIRECTION, britishName } from '../lib/prayer-order.js';
+import { prayerSquare } from '../lib/tree-diagram.js';
 import { CHAINS, CHAIN_CATEGORIES } from '../lib/chains.js';
 import { PROPHET_GATES, DIVINE_NAME_GATES } from '../lib/prophets.js';
 import { SIGN_ICONS } from '../lib/icons-signs.js';
@@ -11,6 +13,12 @@ import { mobileTreeSvg as sharedMobileTreeSvg, MOBILE_NODES } from '../lib/tree-
 import '../styles/tree-diagram.css';
 
 const BASE = import.meta.env.BASE_URL;
+
+// British spellings on this adapted Tree view (General,
+// 23 Dec 2026): Vau, Zayin, Tau — and Chokhmah for the
+// sefirah, via britishName. Internal keys (Vav, Zayin, Tav,
+// Chakhmah) stay as the data tables hold them.
+const DISPLAY = { ...DISPLAY_BASE, Vav: 'Vau', Zayin: 'Zayin', Tav: 'Tau' };
 
 // The ten sefirot, from the prayer rows themselves — name, pointed
 // Hebrew, prayer order and Genesis verse — with the divine name only
@@ -312,7 +320,7 @@ function todayNoteText(pair, date) {
   const g = gatesOfPair(pair);
   const dayList = g.dayGates.map(pointedName).join(', ');
   const planetList = g.planetGates.map(pointedName).join(', ');
-  const sefs = g.sefirot.map((x) => x + ' ' + (SEFIROT.find((y) => y.name === x)?.pointed ?? '')).join(', ');
+  const sefs = g.sefirot.map((x) => britishName(x) + ' ' + (SEFIROT.find((y) => y.name === x)?.pointed ?? '')).join(', ');
   const when = date
     ? `${pair.day.weekday === 'Saturday' ? 'Saturday — Shabbat' : pair.day.weekday} ${date.getDate()} ${ENGLISH_MONTHS[date.getMonth()]} ${date.getFullYear()}`
     : pair.day.weekday;
@@ -377,7 +385,7 @@ function gatesOfPair(pair) {
         for (const h of srcGates) {
           if (h === g) continue;
           if (!SEF_CONSONANTS[s].includes(GLYPH_BY_LETTER[h])) continue;
-          const text = `${s} holds ${pointedName(h)}`;
+          const text = `${britishName(s)} holds ${pointedName(h)}`;
           if (!closings.includes(text)) closings.push(text);
         }
       }
@@ -389,7 +397,7 @@ function gatesNoteText(pair) {
   const g = gatesOfPair(pair);
   const dayList = g.dayGates.map(pointedName).join(', ');
   const planetList = g.planetGates.map(pointedName).join(', ');
-  let text = `Today's gates — ${pointedName(pair.day.tree)}: ${dayList} · ${pointedName(pair.planet.tree)}: ${planetList} — bringing ${g.sefirot.join(', ')}`;
+  let text = `Today's gates — ${pointedName(pair.day.tree)}: ${dayList} · ${pointedName(pair.planet.tree)}: ${planetList} — bringing ${g.sefirot.map(britishName).join(', ')}`;
   if (g.closings.length) text += '. ' + g.closings.join('; ') + '.';
   return text;
 }
@@ -548,17 +556,17 @@ function birthSummaryNote(chart) {
 function birthPlanetNote(chart, planet) {
   const p = chart.planets.find((x) => x.planet === planet);
   const sefs = birthSefirot([p.double, p.signLetter]);
-  return `${p.planet} in ${p.signName} — ${DISPLAY[p.double]} ${BIRTH_HEB(p.double)}, ${DISPLAY[p.signLetter]} ${BIRTH_HEB(p.signLetter)} — bringing ${sefs.join(', ')}.`;
+  return `${p.planet} in ${p.signName} — ${DISPLAY[p.double]} ${BIRTH_HEB(p.double)}, ${DISPLAY[p.signLetter]} ${BIRTH_HEB(p.signLetter)} — bringing ${sefs.map(britishName).join(', ')}.`;
 }
 function birthDayNote(chart) {
   const sefs = birthSefirot([chart.dayLetter]);
-  return `Day letter — ${DISPLAY[chart.dayLetter]} ${BIRTH_HEB(chart.dayLetter)}, ${chart.weekday} — bringing ${sefs.join(', ')}.`;
+  return `Day letter — ${DISPLAY[chart.dayLetter]} ${BIRTH_HEB(chart.dayLetter)}, ${chart.weekday} — bringing ${sefs.map(britishName).join(', ')}.`;
 }
 function birthAllNote(chart) {
   const letters = birthChartLetters(chart);
   const sefs = birthSefirot(letters);
   const named = letters.map((l) => `${DISPLAY[l]} ${BIRTH_HEB(l)}`).join(', ');
-  let text = `Birth chart — all letters: ${named} — bringing ${sefs.join(', ')}.`;
+  let text = `Birth chart — all letters: ${named} — bringing ${sefs.map(britishName).join(', ')}.`;
   const missing = birthMissingSignLetters(chart);
   if (missing.length) {
     const miss = missing.map((l) => `${DISPLAY[l]} ${BIRTH_HEB(l)}`).join(', ');
@@ -631,6 +639,9 @@ const TODAY_DATA = {
   // Sign icons for the Birth Chart options, so the client
   // re-render keeps the icon beside the sign name.
   signIcons: SIGN_ICONS,
+  // The Prayer Order, for the walk (src/lib/prayer-order.js).
+  prayerOrder: PRAYER_ORDER,
+  britishSef: { Chakhmah: 'Chokhmah' },
 };
 
 // The prayer row of each letter, for the verse on the doubles' cards.
@@ -785,15 +796,30 @@ function wrapText(text, maxChars) {
 // beside it on the sign line. A double carries its planet, its day,
 // its face gate, and its prayer verse. A mother carries its element
 // and its place — no planet, no sign. Every line is labelled, so the
-// category is never guessed at. The block is centred between the
-// rule under the header and the foot of the card.
+// category is never guessed at. The block is centred in the
+// card, both ways (General, 23 Dec 2026: proper padding, fact
+// block centred and balanced, no text crossing any border,
+// dead space reduced). Card 480x345, content padding 36 a
+// side; the label column is 112 wide (the longest label,
+// FACE GATE, measures 109.7 in the mono face), 16 of gutter,
+// then the value. Each card's block is as wide as its widest
+// line — verse included — and that block stands centred, so
+// a mother's two short lines and a simple's four long ones
+// each sit in the middle of their card, not against its left
+// edge with the right half dead. Vertically the block is
+// centred between the header rule (y=132) and the foot
+// padding (y=321); fewer lines breathe wider apart.
 function rectLines(letter) {
   const rec = letterRecord(letter);
   const rows = [];
   if (rec.group === 'simple') {
     const idx = LETTERS.findIndex((l) => l.name === letter);
     rows.push({ label: 'PARENT', value: rec.planet + '’s child' });
-    rows.push({ label: 'ORGAN · SENSE', value: rec.organ + ' · ' + rec.sense });
+    // Label shortened from 'ORGAN · SENSE': right-anchored at
+    // the label column, the long label started outside the
+    // card's left border (audit, 22 Dec 2026). The sense
+    // stands in the value, as it always did.
+    rows.push({ label: 'ORGAN', value: rec.organ + ' · ' + rec.sense });
     // The date range is joined with an unspaced en-dash, so it stays
     // unbroken on one line — Sagittarius's "Nov 22 – Dec 21" runs 29
     // characters with the spaced dash and wraps, leaving "21" alone.
@@ -815,16 +841,30 @@ function rectLines(letter) {
   for (const r of rows) {
     if (r.verse) {
       for (const v of r.verse) flat.push({ verse: v });
-    } else if (width22(r.value) > 285) {
-      wrapByWidth(r.value, 285).forEach((v, i) => flat.push(i === 0 ? { label: r.label, value: v } : { value: v, cont: true }));
+    } else if (width22(r.value) > 280) {
+      wrapByWidth(r.value, 280).forEach((v, i) => flat.push(i === 0 ? { label: r.label, value: v } : { value: v, cont: true }));
     } else {
       flat.push({ label: r.label, value: r.value });
     }
   }
+  const LABEL_COL = 112;
+  const GUTTER = 16;
+  let blockW = 0;
+  for (const ln of flat) {
+    const w = ln.verse
+      ? width22('“' + ln.verse + '”') * 0.96
+      : LABEL_COL + GUTTER + width22(ln.value);
+    if (w > blockW) blockW = w;
+  }
+  blockW = Math.min(blockW, RECT_W - 72);
+  const blockLeft = Math.round((RECT_W - blockW) / 2);
   const n = flat.length;
-  const top = 144 + (192 - ((n - 1) * 36 + 22.5)) / 2 + 16.5;
+  const spacing = n <= 2 ? 48 : n === 4 ? 40 : 34;
+  const firstBaseline = Math.round((150 + 321) / 2 - ((n - 1) * spacing) / 2 + 8);
   flat.forEach((ln, i) => {
-    ln.y = Math.round(top + i * 36);
+    ln.y = firstBaseline + i * spacing;
+    ln.labelX = blockLeft + LABEL_COL;
+    ln.valueX = blockLeft + LABEL_COL + GUTTER;
   });
   return flat;
 }
@@ -942,6 +982,7 @@ function mobileTreeSvg() {
     sefirot: SEFIROT,
     routes: ROUTE_SEGMENTS_MOBILE,
     uid: 'M',
+    prayerCurrent: 'Keter',
   });
 }
 ---
@@ -951,7 +992,7 @@ function mobileTreeSvg() {
     <div class="page-head grid12">
       <h1 class="span-12">The Tree of Life</h1>
 
-      <p class="page-intro intro-col">The map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. Da’at is drawn dashed: it is not counted among the ten.</p>
+      <p class="page-intro intro-col">The map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. Da’at is drawn dashed and faded: it is not counted among the ten, and carries no number. The red square on each letter and each sefirah is its place in the Prayer Order — how creation unveiled, step by step; the circled seal on a letter card is its gematria.</p>
     </div>
 
 
@@ -960,6 +1001,38 @@ function mobileTreeSvg() {
       <h2 class="tree-print-title">The Tree of Life</h2>
       <p class="tree-print-subtitle" id="tree-print-subtitle">All</p>
     </div>
+
+    {/* The Prayer Order — all 32 steps open above the diagram,
+        nothing behind a toggle (General, 23 Dec 2026). The
+        Prayer provides the alphabets and the sefirot; the
+        numbering is the direction. Walk it with Previous and
+        Next, or tap a step: that sefirah or path lights on
+        the Tree below. */}
+    <section class="tree-prayer" aria-label="The Prayer Order — 32 steps">
+      <div class="tree-prayer-head">
+        <h2>The Prayer Order</h2>
+        <p>Thirty-two steps, as the Prayer unveils them — 1 Keter, 2 He, 3 Chokhmah, 4 Beth, and so through to 32 Tau. The red square is the direction; the circled seal on a letter card is the gematria. Da’at stands faded and unnumbered: not an official part of the chart.</p>
+      </div>
+      <div class="tree-prayer-walk" role="group" aria-label="Walk the order">
+        <button type="button" class="tree-prayer-btn" id="tree-prayer-prev" disabled>← Previous</button>
+        <p class="tree-prayer-counter" id="tree-prayer-counter" aria-live="polite">Step 1 of 32 — Keter <span class="tree-prayer-heb" lang="he">כֶּתֶר</span> · In the beginning God created</p>
+        <button type="button" class="tree-prayer-btn" id="tree-prayer-next">Next →</button>
+        <button type="button" class="tree-prayer-btn tree-prayer-all" id="tree-prayer-all">Show all</button>
+      </div>
+      <ol class="tree-prayer-steps">
+        {PRAYER_ORDER.map((step) => (
+          <li>
+            <button type="button" class:list={['tree-prayer-step', { 'is-current': step.n === 1 }]} data-step={step.n} aria-pressed={step.n === 1 ? 'true' : 'false'}>
+              <span class="tree-prayer-step-square" aria-hidden="true">{step.n}</span>
+              <span class="tree-prayer-step-text">
+                <span class="tree-prayer-step-name">{step.name} <span class="tree-prayer-heb" lang="he">{step.pointed}</span></span>
+                <span class="tree-prayer-step-act">{step.act}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
 
     <div class="tree-layout" id="diagram">
       <figure class="tree-frame">
@@ -991,22 +1064,33 @@ function mobileTreeSvg() {
                 <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class={'tree-line tree-line-' + p.dir} data-dir={p.dir} data-letter={p.letter} />
                 <g class="tree-card" data-dir={p.dir} data-letter={p.letter}>
                   <rect x={c.x} y={c.y} width={RECT_W} height={RECT_H} rx="15" class="tree-card-box" />
-                  <text x={c.x + 33} y={c.y + 99} class="tree-card-glyph">{c.glyph}</text>
-                  <text x={c.x + 105} y={c.y + 75} class="tree-card-name">{c.display}</text>
-                  <text x={c.x + 105} y={c.y + 111} class="tree-card-pointed">{c.pointed}</text>
-                  <circle cx={c.x + 423} cy={c.y + 78} r="34.5" class="tree-card-seal" />
-                  <text x={c.x + 423} y={c.y + 88} class="tree-card-seal-num" text-anchor="middle">{c.gematria}</text>
-                  <line x1={c.x + 24} y1={c.y + 138} x2={c.x + 456} y2={c.y + 138} class="tree-card-rule" />
+                  {/* Header, grouped and balanced inside 36 of
+                      padding: glyph centred in its own column,
+                      name and pointed Hebrew beside it; the
+                      direction square and the gematria seal
+                      stand together at the right, one cluster,
+                      tops and bottoms level at y=36 and y=108. */}
+                  <text x={c.x + 70} y={c.y + 108} class="tree-card-glyph" text-anchor="middle">{c.glyph}</text>
+                  <text x={c.x + 112} y={c.y + 78} class="tree-card-name">{c.display}</text>
+                  <text x={c.x + 112} y={c.y + 114} class="tree-card-pointed">{c.pointed}</text>
+                  <circle cx={c.x + 408} cy={c.y + 72} r="36" class="tree-card-seal" />
+                  <text x={c.x + 408} y={c.y + 82} class="tree-card-seal-num" text-anchor="middle">{c.gematria}</text>
+                  {/* Prayer direction in the red square, at the
+                      order-badge place, beside the circled
+                      gematria seal. Square = direction,
+                      circle = gematria. */}
+                  <Fragment set:html={prayerSquare(c.x + 324, c.y + 72, 72, PRAYER_DIRECTION[p.letter])} />
+                  <line x1={c.x + 36} y1={c.y + 132} x2={c.x + 444} y2={c.y + 132} class="tree-card-rule" />
                   {c.lines.map((ln) =>
                     ln.verse ? (
-                      <text x={c.x + 24} y={c.y + ln.y} class="tree-card-verse">“{ln.verse}”</text>
+                      <text x={c.x + 240} y={c.y + ln.y} class="tree-card-verse" text-anchor="middle">“{ln.verse}”</text>
                     ) : ln.label ? (
-                      <text x={c.x + 24} y={c.y + ln.y} class="tree-card-fact">
-                        <tspan class="tree-card-label" x={c.x + 156} text-anchor="end">{ln.label}</tspan>
-                        <tspan x={c.x + 171}>{ln.value}</tspan>
+                      <text y={c.y + ln.y} class="tree-card-fact">
+                        <tspan class="tree-card-label" x={c.x + ln.labelX} text-anchor="end">{ln.label}</tspan>
+                        <tspan x={c.x + ln.valueX}>{ln.value}</tspan>
                       </text>
                     ) : (
-                      <text x={c.x + 171} y={c.y + ln.y} class="tree-card-fact">{ln.value}</text>
+                      <text x={c.x + ln.valueX} y={c.y + ln.y} class="tree-card-fact">{ln.value}</text>
                     ),
                   )}
                 </g>
@@ -1022,8 +1106,8 @@ function mobileTreeSvg() {
                     selected name/spelling (1st, 2nd, 3rd...),
                     shown only while a gates view picks it. */}
                 <g class="tree-order-badge" data-letter={p.letter}>
-                  <rect x={c.x + 256} y={c.y + 22} width="104" height="104" rx="52" data-cx={c.x + 308} class="tree-order-badge-box" />
-                  <text x={c.x + 308} y={c.y + 74} class="tree-order-badge-num" text-anchor="middle" dominant-baseline="central"></text>
+                  <rect x={c.x + 272} y={c.y + 20} width="104" height="104" rx="52" data-cx={c.x + 324} class="tree-order-badge-box" />
+                  <text x={c.x + 324} y={c.y + 72} class="tree-order-badge-num" text-anchor="middle" dominant-baseline="central"></text>
                 </g>
               </g>
             );
@@ -1038,7 +1122,7 @@ function mobileTreeSvg() {
           {/* Da'at — dashed, drawn after the paths so they pass behind it.
               It ends no path, so it belongs to no direction and dims
               under any focus. */}
-          <g class="tree-sefirah" data-dirs="" data-name="Daat">
+          <g class="tree-sefirah tree-daat" data-dirs="" data-name="Daat">
             <circle cx={NODES.Daat.x} cy={NODES.Daat.y} r={DAAT_RADIUS} class="tree-circle tree-circle-daat" />
             <circle cx={NODES.Daat.x} cy={NODES.Daat.y} r={DAAT_RADIUS - 15} class="tree-circle-ring" />
             <text x={NODES.Daat.x} y={NODES.Daat.y - 27} class="tree-sefirah-name" text-anchor="middle">Da’at</text>
@@ -1048,11 +1132,11 @@ function mobileTreeSvg() {
           {SEFIROT.map((s) => {
             const n = NODES[s.name];
             return (
-              <g class="tree-sefirah" data-dirs={sefirahDirs(s.name).join(' ')} data-name={s.name}>
+              <g class={'tree-sefirah' + (s.name === 'Keter' ? ' tree-prayer-current' : '')} data-dirs={sefirahDirs(s.name).join(' ')} data-name={s.name}>
                 <circle cx={n.x} cy={n.y} r={RADIUS} class="tree-circle" />
                 {s.colour && <circle cx={n.x} cy={n.y} r={RADIUS - 2.625} class={'tree-tint tree-tint-' + s.colour} />}
                 <circle cx={n.x} cy={n.y} r={RADIUS - 18} class="tree-circle-ring" />
-                <text x={n.x} y={n.y - 57} class="tree-sefirah-name" text-anchor="middle">{s.name}</text>
+                <text x={n.x} y={n.y - 57} class="tree-sefirah-name" text-anchor="middle">{britishName(s.name)}</text>
                 <text x={n.x} y={n.y + 15} class="tree-sefirah-heb" text-anchor="middle">{s.pointed}</text>
                 <text x={n.x} y={n.y + 57} class="tree-sefirah-body" text-anchor="middle">{BODY_PART[s.name]}</text>
                 {s.divine ? (
@@ -1061,6 +1145,8 @@ function mobileTreeSvg() {
                 {s.divine ? (
                   <text x={n.x} y={n.y + 130} class="tree-sefirah-divine-heb" text-anchor="middle">{s.divine.pointed}</text>
                 ) : null}
+                {/* Direction square on the rim, upper right. */}
+                <Fragment set:html={prayerSquare(n.x + 100, n.y - 150, 88, PRAYER_DIRECTION[s.name])} />
               </g>
             );
           })}
@@ -1249,14 +1335,14 @@ function mobileTreeSvg() {
           <tbody>
             {BODY_ROWS.map((r) => (
               <tr>
-                <td><span class="tree-body-name">{r.name}</span>{' '}<span class="tree-body-heb">{r.pointed}</span></td>
+                <td><span class="tree-body-name">{britishName(r.name)}</span>{' '}<span class="tree-body-heb">{r.pointed}</span></td>
                 <td class="tree-body-part">{r.body}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p class="tree-body-note">Of Chakhmah and Binah it is written (Deuteronomy 29:28), “The hidden things belong to Havayah Elokeinu.” Of Keter it is written (Isaiah 46:10), “From the beginning He tells the end.”</p>
+      <p class="tree-body-note">Of Chokhmah and Binah it is written (Deuteronomy 29:28), “The hidden things belong to Havayah Elokeinu.” Of Keter it is written (Isaiah 46:10), “From the beginning He tells the end.”</p>
       <p class="tree-body-note">“Of You, there is no imagining, and there is no likeness” (Patach Eliyahu §21).</p>
     </section>
 
@@ -1348,6 +1434,17 @@ function mobileTreeSvg() {
         const birthNote = document.getElementById('tree-birth-note');
         let birthChart = null;
         let birthSelection = null;
+        // The Prayer Order walk: step position, and whether the
+        // walk is lighting the Tree (it does not dim on first
+        // paint — all 32 squares stand visible until the walk
+        // is taken up).
+        let prayerStep = 1;
+        let prayerWalking = false;
+        const prayerPrev = document.getElementById('tree-prayer-prev');
+        const prayerNext = document.getElementById('tree-prayer-next');
+        const prayerAll = document.getElementById('tree-prayer-all');
+        const prayerCounter = document.getElementById('tree-prayer-counter');
+        const prayerStepBtns = document.querySelectorAll('.tree-prayer-step');
         if (!svgs.length || !buttons.length || document.documentElement.dataset.treeBound) return;
         document.documentElement.dataset.treeBound = '1';
         const data = JSON.parse(document.getElementById('tree-today-data').textContent);
@@ -1359,6 +1456,7 @@ function mobileTreeSvg() {
         const PLAIN = Object.fromEntries(Object.entries(data.canon).map(([k, v]) => [v, k]));
         function plainName(c) { return PLAIN[c] || c; }
         function pointedName(c) { return data.display[c] + ' ' + data.pointed[c]; }
+        function britishSef(x) { return data.britishSef[x] || x; }
         var RAD = Math.PI / 180, DEG = 180 / Math.PI;
         function norm360(x) { return ((x % 360) + 360) % 360; }
         function helio(el, T) {
@@ -1445,7 +1543,7 @@ function mobileTreeSvg() {
           const g = gatesOfPair(pair);
           const dayList = g.dayGates.map(pointedName).join(', ');
           const planetList = g.planetGates.map(pointedName).join(', ');
-          const sefs = g.sefirot.map((x) => x + ' ' + data.sefPointed[x]).join(', ');
+          const sefs = g.sefirot.map((x) => britishSef(x) + ' ' + data.sefPointed[x]).join(', ');
           const when = (pair.day.weekday === 'Saturday' ? 'Saturday \u2014 Shabbat' : pair.day.weekday)
             + ' ' + pair.date.getDate() + ' ' + WEEK_MONTHS[pair.date.getMonth()] + ' ' + pair.date.getFullYear();
           let text = when + ' \u2014 1 ' + pointedName(canon(pair.day.letter)) + ', ' + pair.day.planet + ', flows ' + DIR_WORDS[dd]
@@ -1508,7 +1606,17 @@ function mobileTreeSvg() {
             });
           });
         }
+        function clearPrayerWalk() {
+          prayerWalking = false;
+          svgs.forEach((svg) => svg.querySelectorAll('.tree-prayer-dim, .tree-prayer-current').forEach((el) => el.classList.remove('tree-prayer-dim', 'tree-prayer-current')));
+          prayerStepBtns.forEach((b) => {
+            const on = Number(b.dataset.step) === prayerStep;
+            b.classList.toggle('is-current', on);
+            b.setAttribute('aria-pressed', String(on));
+          });
+        }
         function clearDayDim() {
+          clearPrayerWalk();
           clearOrderBadges();
           svgs.forEach((svg) => svg.querySelectorAll('.tree-route-overlay.is-on').forEach((el) => el.classList.remove('is-on')));
           svgs.forEach((svg) => svg.querySelectorAll('.tree-today-dim, .tree-gates-dim, .tree-allgates-dim, .tree-allgates-fade, .tree-allgates-line, .tree-chains-dim, .tree-chains-line, .tree-prophets-dim, .tree-prophets-line, .tree-birth-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim', 'tree-allgates-dim', 'tree-allgates-fade', 'tree-allgates-line', 'tree-chains-dim', 'tree-chains-line', 'tree-prophets-dim', 'tree-prophets-line', 'tree-birth-dim')));
@@ -1568,7 +1676,7 @@ function mobileTreeSvg() {
                 for (const h of srcGates) {
                   if (h === g) continue;
                   if (!data.sefConsonants[s].includes(data.glyphs[h])) continue;
-                  const text = s + ' holds ' + pointedName(h);
+                  const text = britishSef(s) + ' holds ' + pointedName(h);
                   if (!closings.includes(text)) closings.push(text);
                 }
               }
@@ -1582,7 +1690,7 @@ function mobileTreeSvg() {
           const planetList = g.planetGates.map(pointedName).join(', ');
           let text = "Today's gates — " + pointedName(canon(pair.day.letter)) + ': ' + dayList
             + ' · ' + pointedName(canon(pair.planet.letter)) + ': ' + planetList
-            + ' — bringing ' + g.sefirot.join(', ');
+            + ' — bringing ' + g.sefirot.map(britishSef).join(', ');
           if (g.closings.length) text += '. ' + g.closings.join('; ') + '.';
           return text;
         }
@@ -1695,7 +1803,7 @@ function mobileTreeSvg() {
         // is named here as the diagram names it: Da’at דַּעַת.
         function sefirahName(s) {
           if (s === 'Daat') return 'Da’at דַּעַת';
-          return s + ' ' + data.sefPointed[s];
+          return britishSef(s) + ' ' + data.sefPointed[s];
         }
         function chainElHtml(el, faded) {
           const text = el.startsWith('S:') ? sefirahName(el.slice(2)) : pointedName(el);
@@ -1942,12 +2050,12 @@ function mobileTreeSvg() {
               .map((l) => data.display[l] + ' ' + data.pointed[l]).join(' \u2192 ');
             if (entry.routes.length === 1) {
               const r = entry.routes[0];
-              html += ' Route to ' + r.via + ' ' + data.sefPointed[r.via] + ': '
+              html += ' Route to ' + britishSef(r.via) + ' ' + data.sefPointed[r.via] + ': '
                 + routeLettersNamed(r) + '.'
                 + hebrewChainHtml(r.letters);
             } else {
               const last = entry.gates[entry.gates.length - 1];
-              const routeNamed = (r) => r.via + ' ' + data.sefPointed[r.via] + ': '
+              const routeNamed = (r) => britishSef(r.via) + ' ' + data.sefPointed[r.via] + ': '
                 + routeLettersNamed(r);
               // routesTo names a sefirah the roads end at
               // (Yosef: Binah); routesToGate a gate that is
@@ -1956,7 +2064,7 @@ function mobileTreeSvg() {
               // which closes each route's Hebrew sequence.
               const destGate = entry.routesToGate || last;
               const dest = entry.routesTo
-                ? entry.routesTo + ' ' + data.sefPointed[entry.routesTo]
+                ? britishSef(entry.routesTo) + ' ' + data.sefPointed[entry.routesTo]
                 : data.display[destGate] + ' ' + data.pointed[destGate];
               html += ' Routes to ' + dest + ' — '
                 + entry.routes.map(routeNamed).join(' \u00b7 ') + '.'
@@ -2115,17 +2223,17 @@ function mobileTreeSvg() {
         function birthPlanetNote(chart, planet) {
           const p = chart.planets.find((x) => x.planet === planet);
           const sefs = birthSefirot([p.double, p.signLetter]);
-          return p.planet + ' in ' + p.signName + ' — ' + data.display[p.double] + ' ' + birthHeb(p.double) + ', ' + data.display[p.signLetter] + ' ' + birthHeb(p.signLetter) + ' — bringing ' + sefs.join(', ') + '.';
+          return p.planet + ' in ' + p.signName + ' — ' + data.display[p.double] + ' ' + birthHeb(p.double) + ', ' + data.display[p.signLetter] + ' ' + birthHeb(p.signLetter) + ' — bringing ' + sefs.map(britishSef).join(', ') + '.';
         }
         function birthDayNote(chart) {
           const sefs = birthSefirot([chart.dayLetter]);
-          return 'Day letter — ' + data.display[chart.dayLetter] + ' ' + birthHeb(chart.dayLetter) + ', ' + chart.weekday + ' — bringing ' + sefs.join(', ') + '.';
+          return 'Day letter — ' + data.display[chart.dayLetter] + ' ' + birthHeb(chart.dayLetter) + ', ' + chart.weekday + ' — bringing ' + sefs.map(britishSef).join(', ') + '.';
         }
         function birthAllNote(chart) {
           const letters = birthChartLetters(chart);
           const sefs = birthSefirot(letters);
           const named = letters.map((l) => data.display[l] + ' ' + birthHeb(l)).join(', ');
-          let text = 'Birth chart — all letters: ' + named + ' — bringing ' + sefs.join(', ') + '.';
+          let text = 'Birth chart — all letters: ' + named + ' — bringing ' + sefs.map(britishSef).join(', ') + '.';
           const missing = birthMissingSignLetters(chart);
           if (missing.length) {
             const miss = missing.map((l) => data.display[l] + ' ' + birthHeb(l)).join(', ');
@@ -2196,6 +2304,50 @@ function mobileTreeSvg() {
           });
         }
 
+        // Walk the Prayer Order: the current step's sefirah or
+        // path stands lit and ringed, the rest dims — the same
+        // 0.15 as every other view, on both diagrams.
+        function applyPrayerWalk() {
+          const step = data.prayerOrder[prayerStep - 1];
+          prayerWalking = true;
+          clearOrderBadges();
+          svgs.forEach((svg) => {
+            svg.removeAttribute('data-focus');
+            svg.querySelectorAll('.tree-today-dim, .tree-gates-dim, .tree-allgates-dim, .tree-allgates-fade, .tree-allgates-line, .tree-chains-dim, .tree-chains-line, .tree-prophets-dim, .tree-prophets-line, .tree-birth-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim', 'tree-allgates-dim', 'tree-allgates-fade', 'tree-allgates-line', 'tree-chains-dim', 'tree-chains-line', 'tree-prophets-dim', 'tree-prophets-line', 'tree-birth-dim'));
+            svg.querySelectorAll('.tree-card, .tree-letter, .tree-line').forEach((el) => {
+              const on = step.kind === 'letter' && el.dataset.letter === step.key;
+              el.classList.toggle('tree-prayer-current', on);
+              el.classList.toggle('tree-prayer-dim', !on);
+            });
+            svg.querySelectorAll('.tree-sefirah').forEach((el) => {
+              const on = step.kind === 'sefirah' && el.dataset.name === step.key;
+              el.classList.toggle('tree-prayer-current', on);
+              el.classList.toggle('tree-prayer-dim', !on);
+            });
+          });
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.focus === 'all')));
+          if (todayNote) todayNote.hidden = true;
+          if (todayPicker) todayPicker.hidden = true;
+          if (gatesNote) gatesNote.hidden = true;
+          if (allGatesNote) allGatesNote.hidden = true;
+          if (picker) picker.hidden = true;
+          if (gateExtNote) gateExtNote.hidden = true;
+          if (gateExtPicker) gateExtPicker.hidden = true;
+          if (chainsNote) chainsNote.hidden = true;
+          if (chainsPicker) chainsPicker.hidden = true;
+          if (prophetsNote) prophetsNote.hidden = true;
+          if (prophetsPicker) prophetsPicker.hidden = true;
+          if (birthPanel) birthPanel.hidden = true;
+          prayerStepBtns.forEach((b) => {
+            const on = Number(b.dataset.step) === prayerStep;
+            b.classList.toggle('is-current', on);
+            b.setAttribute('aria-pressed', String(on));
+          });
+          if (prayerCounter) prayerCounter.innerHTML = 'Step ' + step.n + ' of 32 — ' + step.name
+            + ' <span class="tree-prayer-heb" lang="he">' + step.pointed + '</span> · ' + step.act;
+          if (prayerPrev) prayerPrev.disabled = prayerStep <= 1;
+          if (prayerNext) prayerNext.disabled = prayerStep >= 32;
+        }
         function setFocus(dir) {
           clearDayDim();
           svgs.forEach((svg) => {
@@ -2312,6 +2464,17 @@ function mobileTreeSvg() {
           clearDayDim();
           applyToday();
         }));
+        if (prayerPrev) prayerPrev.addEventListener('click', () => {
+          if (prayerStep > 1) { prayerStep -= 1; applyPrayerWalk(); }
+        });
+        if (prayerNext) prayerNext.addEventListener('click', () => {
+          if (prayerStep < 32) { prayerStep += 1; applyPrayerWalk(); }
+        });
+        if (prayerAll) prayerAll.addEventListener('click', () => setFocus('all'));
+        prayerStepBtns.forEach((b) => b.addEventListener('click', () => {
+          prayerStep = Number(b.dataset.step);
+          applyPrayerWalk();
+        }));
         buttons.forEach((b) => b.addEventListener('click', () => setFocus(b.dataset.focus)));
       }
       bindTreeFocus();
@@ -2368,6 +2531,7 @@ function mobileTreeSvg() {
      sit in the common page container; the diagram stands wide
      and centred below the controls (older view, restored). */
   .tree-page > .page-head,
+  .tree-page > .tree-prayer,
   .tree-page > .tree-print-head,
   .tree-page > .tree-body {
     max-width: var(--page-max);
@@ -2454,18 +2618,18 @@ function mobileTreeSvg() {
   }
   .tree-card-glyph {
     font-family: "Stam Ashkenaz CLM", "Frank Ruhl Libre", serif;
-    font-size: 81px;
+    font-size: 72px;
     fill: var(--accent);
   }
   .tree-card-name {
     font-family: var(--font-serif);
-    font-size: 30px;
+    font-size: 34px;
     font-weight: 700;
     fill: var(--ink);
   }
   .tree-card-pointed {
     font-family: var(--font-hebrew);
-    font-size: 26px;
+    font-size: 28px;
     fill: var(--ink);
   }
   .tree-card-seal {
@@ -2583,6 +2747,117 @@ function mobileTreeSvg() {
   }
   @media (max-width: 1023px) {
     .tree-body-note { max-width: none; }
+  }
+
+  /* The Prayer Order — one connected card above the diagram:
+     heading, walk controls and all 32 steps open together,
+     nothing behind a toggle. Square = direction. */
+  .tree-prayer {
+    margin-top: var(--space-4);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-card);
+    padding: var(--space-4) var(--card-pad);
+  }
+  .tree-prayer-head h2 { margin: 0 0 var(--space-2); }
+  .tree-prayer-head p {
+    margin: 0;
+    font-size: var(--t-sm);
+    color: var(--ink-dim);
+    line-height: 1.55;
+    max-width: 72ch;
+  }
+  .tree-prayer-walk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--rule);
+  }
+  .tree-prayer-btn {
+    font-family: var(--font-mono);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+  .tree-prayer-btn:hover:not(:disabled) { border-color: var(--accent); }
+  .tree-prayer-btn:disabled { opacity: 0.4; cursor: default; }
+  .tree-prayer-counter {
+    flex: 1 1 260px;
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: var(--t-base, 1rem);
+    color: var(--ink);
+  }
+  .tree-prayer-heb { font-family: var(--font-hebrew); color: var(--hebrew-color); }
+  .tree-prayer-steps {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: var(--space-3) 0 0;
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .tree-prayer-steps li { min-width: 0; }
+  .tree-prayer-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+    text-align: left;
+    font: inherit;
+    color: var(--ink);
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-card);
+    padding: 12px;
+    cursor: pointer;
+  }
+  .tree-prayer-step:hover { border-color: var(--accent); }
+  .tree-prayer-step.is-current {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .tree-prayer-step-square {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 4px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: var(--t-sm);
+  }
+  .tree-prayer-step-name {
+    display: block;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .tree-prayer-step-act {
+    display: block;
+    margin-top: 4px;
+    font-size: var(--t-sm);
+    color: var(--ink-dim);
+    line-height: 1.4;
+  }
+  @media (max-width: 1023px) {
+    .tree-prayer-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .tree-prayer-steps { grid-template-columns: minmax(0, 1fr); }
   }
   /* Direction focus — the selector above the diagram. Buttons are
      the site's own controls; the pressed one takes the accent. */
@@ -2867,7 +3142,7 @@ function mobileTreeSvg() {
     background: #fff; color: #111; padding: var(--space-4);
     border: 1px solid #ddd; border-radius: var(--radius-card);
   }
-  .tree-print-mode > .page-head,
+  .tree-print-mode > .page-head, .tree-print-mode > .tree-prayer,
   .tree-print-mode > h1, .tree-print-mode > p, .tree-print-mode .tree-focus,
   .tree-print-mode .tree-caption, .tree-print-mode .tree-rail-note,
   .tree-print-mode .tree-today-note,

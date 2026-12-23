@@ -170,7 +170,7 @@
   .tree-svg[data-focus="diag"] .tree-sefirah:not([data-dirs~="diag"]) {
     opacity: 0.15;
   }
-.tree-svg .tree-today-dim, .tree-svg .tree-gates-dim, .tree-svg .tree-allgates-dim, .tree-svg .tree-chains-dim, .tree-svg .tree-prophets-dim, .tree-svg .tree-birth-dim {
+.tree-svg .tree-today-dim, .tree-svg .tree-gates-dim, .tree-svg .tree-allgates-dim, .tree-svg .tree-chains-dim, .tree-svg .tree-prophets-dim, .tree-svg .tree-birth-dim, .tree-svg .tree-prayer-dim {
     opacity: 0.15;
   }
 .tree-svg .tree-allgates-fade {
@@ -192,6 +192,47 @@
   }
 .tree-route-overlay.is-on { opacity: 1; }
 .tree-route-arrowhead { fill: #d97706; }
+/* The Prayer Order direction square — red, on every letter
+   card, on every sefirah's rim, beside every plain-Tree glyph.
+   Square = direction; the circled seal remains the gematria. */
+.tree-prayer-square { transition: opacity 300ms var(--ease-out); }
+.tree-prayer-square-box {
+    fill: var(--accent);
+    stroke: var(--paper);
+    stroke-width: 5;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+.tree-prayer-square-num {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    fill: var(--paper);
+    stroke: none;
+  }
+/* Da'at — kept, dashed, unnumbered, and faded: not an official
+   part of the chart, the thought is not official (General,
+   23 Dec 2026). Less visibility, never removed. */
+.tree-sefirah.tree-daat { opacity: 0.42; }
+.tree-circle-daat { stroke-dasharray: 10 14; }
+/* Walk the order: the current step stands ringed in the accent
+   while the rest of the Tree dims (the same 0.15 as every
+   other view). */
+.tree-svg .tree-prayer-current .tree-card-box {
+    stroke: var(--accent);
+    stroke-width: 8;
+  }
+.tree-svg .tree-sefirah.tree-prayer-current .tree-circle {
+    stroke: var(--accent);
+    stroke-width: 10;
+  }
+.tree-svg .tree-line.tree-prayer-current {
+    opacity: 1;
+    stroke-width: 36;
+  }
+.tree-svg .tree-prayer-current .tree-prayer-square-box {
+    stroke: var(--ink);
+    stroke-width: 7;
+  }
 /* In a gate card the plain mobile Tree stands at card width,
    letters always shown (they are the gate), divine names at
    the mobile diagram's sizes. */

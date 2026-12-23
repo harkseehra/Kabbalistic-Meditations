@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { letterRecord, pointedOf } from '../lib/letters.js';
-import { DISPLAY } from '../lib/mothers.js';
 import { PRAYER_ROWS } from '../lib/prayer.js';
 import { TREE_DIVINE, TREE_COLOURS } from '../lib/tree-diagram.js';
+import { britishName } from '../lib/prayer-order.js';
 import '../styles/tree-diagram.css';
 
 // The Tree inside a gate is the original Tree of Life page's
@@ -67,7 +67,7 @@ const letters = ORDER.map((name) => {
   const rec = letterRecord(name);
   return {
     name,
-    display: DISPLAY[name],
+    display: britishName(name),
     glyph: rec.glyph,
     pointed: pointedOf(name),
     group: rec.group,
@@ -149,7 +149,7 @@ const initialWheel = [1, 13];
     </section>
   </div>
 
-  <script type="application/json" id="gates-data" set:html={JSON.stringify({ letters, initialDict, initialWheel, treePaths: TREE_PATHS, sefirot: SEFIROT, glyphs: GLYPHS })}></script>
+  <script type="application/json" id="gates-data" set:html={JSON.stringify({ letters, initialDict, initialWheel, treePaths: TREE_PATHS, sefirot: SEFIROT, glyphs: GLYPHS, british: Object.fromEntries(SEFIROT.map((x) => [x.name, britishName(x.name)])) })}></script>
   <script>
     import { mobileTreeSvg } from '../lib/tree-diagram.js';
     function initGates() {
@@ -194,8 +194,9 @@ const initialWheel = [1, 13];
     }
     function treeReading(i,j){
       const A=TP[L[i].name],B=TP[L[j].name],r=road(i,j);
-      const join=r.length===1?'The two paths meet at '+r[0]+'.':'The road between them runs '+r.join(' → ')+'.';
-      return esc(L[i].display)+' stands on '+A[0]+'–'+A[1]+'; '+esc(L[j].display)+' stands on '+B[0]+'–'+B[1]+'. '+join;
+      const bn=(x)=>data.british[x]||x;
+      const join=r.length===1?'The two paths meet at '+bn(r[0])+'.':'The road between them runs '+r.map(bn).join(' → ')+'.';
+      return esc(L[i].display)+' stands on '+bn(A[0])+'–'+bn(A[1])+'; '+esc(L[j].display)+' stands on '+bn(B[0])+'–'+bn(B[1])+'. '+join;
     }
     function gateCard(i, j) {
       const a = L[i], b = L[j];

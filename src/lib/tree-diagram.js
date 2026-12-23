@@ -3,6 +3,20 @@
 // in the 231 Gates use the same Tree we already built on the
 // Tree of Life page, especially its mobile view — not a new
 // diagram). The Tree page and the 231 Gates both render this.
+// Prayer Order adaptation (General, 23 Dec 2026): every letter
+// and every sefirah carries its direction in a red square —
+// the numbering as the Prayer unveils it, from the one source
+// (src/lib/prayer-order.js). Da'at stays dashed, unnumbered
+// and faded: not an official part of the chart.
+import { PRAYER_DIRECTION, britishName } from './prayer-order.js';
+
+// A red direction square centred at (cx, cy). Square =
+// direction; the circled seal on the extended cards remains
+// the gematria. Never confused.
+export function prayerSquare(cx, cy, size, n, extraClass = '', dataAttrs = '') {
+  const h = size / 2;
+  return `<g class="tree-prayer-square ${extraClass}" ${dataAttrs} aria-hidden="true"><rect x="${cx - h}" y="${cy - h}" width="${size}" height="${size}" rx="6" class="tree-prayer-square-box" /><text x="${cx}" y="${cy}" class="tree-prayer-square-num" style="font-size:${Math.round(size * 0.52)}px" text-anchor="middle" dominant-baseline="central">${n}</text></g>`;
+}
 export const TREE_PATHS = [
   { letter: 'He', from: 'Keter', to: 'Chakhmah', t: 0.5 },
   { letter: 'Vav', from: 'Keter', to: 'Binah', t: 0.5 },
@@ -75,6 +89,7 @@ export function mobileTreeSvg(opts = {}) {
   const routes = opts.routes || [];
   const highlight = opts.highlight || [];
   const uid = opts.uid || 'M';
+  const prayerCurrent = opts.prayerCurrent || null;
   const gradId = 'sefirahGrad' + uid, arrowId = 'routeArrow' + uid;
   let s = '<svg class="tree-svg tree-svg-mobile" viewBox="0 0 1640 5790" role="img" aria-label="The Tree of Life: ten sefirot joined by twenty-two paths, one for each Hebrew letter">';
   s += '<defs><radialGradient id="' + gradId + '" cx="38%" cy="30%" r="80%">'
@@ -84,6 +99,7 @@ export function mobileTreeSvg(opts = {}) {
     + '</radialGradient>'
     + '<marker id="' + arrowId + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="tree-route-arrowhead" /></marker></defs>';
   s += '<rect x="0" y="0" width="1640" height="5790" class="tree-ground" />';
+  const letterSquares = [];
   for (const p of TREE_PATHS) {
     const a = MOBILE_NODES[p.from], b = MOBILE_NODES[p.to];
     const t = p.t ?? 0.5;
@@ -93,12 +109,15 @@ export function mobileTreeSvg(opts = {}) {
     s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="tree-line tree-line-${p.dir}${lit ? ' tree-allgates-line' : dim}" data-dir="${p.dir}" data-letter="${p.letter}" />`;
     s += `<text x="${gx}" y="${gy}" class="tree-letter${dim}" data-dir="${p.dir}" data-letter="${p.letter}" text-anchor="middle" dominant-baseline="central">${glyphs[p.letter] || ''}</text>`;
     s += `<g class="tree-order-badge" data-letter="${p.letter}"><rect x="${gx - 52}" y="${gy - 233}" width="104" height="96" rx="48" data-cx="${gx}" class="tree-order-badge-box" /><text x="${gx}" y="${gy - 185}" class="tree-order-badge-num" text-anchor="middle" dominant-baseline="central"></text></g>`;
+    // The direction square stands clear of the glyph and of the
+    // gate-order badge above it, so neither number hides the other.
+    letterSquares.push(prayerSquare(gx + 118, gy - 128, 88, PRAYER_DIRECTION[p.letter], 'tree-letter' + dim, `data-dir="${p.dir}" data-letter="${p.letter}"`));
   }
   for (const seg of routes) {
     s += `<line x1="${seg.x1}" y1="${seg.y1}" x2="${seg.x2}" y2="${seg.y2}" class="tree-route-overlay" data-route-entry="${seg.entry}" data-route-letter="${seg.letter}" marker-end="url(#${arrowId})" />`;
   }
   const d = MOBILE_NODES.Daat;
-  s += `<g class="tree-sefirah" data-dirs="" data-name="Daat">`
+  s += `<g class="tree-sefirah tree-daat" data-dirs="" data-name="Daat">`
     + `<circle cx="${d.x}" cy="${d.y}" r="${DAAT_RADIUS}" class="tree-circle tree-circle-m tree-circle-daat" style="fill:url(#${gradId})" />`
     + `<circle cx="${d.x}" cy="${d.y}" r="${DAAT_RADIUS - 15}" class="tree-circle-ring" />`
     + `<text x="${d.x}" y="${d.y - 27}" class="tree-sefirah-name" text-anchor="middle">Da’at</text>`
@@ -106,17 +125,24 @@ export function mobileTreeSvg(opts = {}) {
   for (const sf of sefirot) {
     const n = MOBILE_NODES[sf.name];
     if (!n) continue;
-    s += `<g class="tree-sefirah" data-dirs="${sefirahDirs(sf.name).join(' ')}" data-name="${sf.name}">`
+    s += `<g class="tree-sefirah${sf.name === prayerCurrent ? ' tree-prayer-current' : ''}" data-dirs="${sefirahDirs(sf.name).join(' ')}" data-name="${sf.name}">`
       + `<circle cx="${n.x}" cy="${n.y}" r="${RADIUS}" class="tree-circle tree-circle-m" style="fill:url(#${gradId})" />`
       + (sf.colour ? `<circle cx="${n.x}" cy="${n.y}" r="${RADIUS - 2.625}" class="tree-tint tree-tint-${sf.colour}" />` : '')
       + `<circle cx="${n.x}" cy="${n.y}" r="${RADIUS - 18}" class="tree-circle-ring" />`
-      + `<text x="${n.x}" y="${n.y - 57}" class="tree-sefirah-name" text-anchor="middle">${sf.name}</text>`
+      + `<text x="${n.x}" y="${n.y - 57}" class="tree-sefirah-name" text-anchor="middle">${britishName(sf.name)}</text>`
       + `<text x="${n.x}" y="${n.y + 15}" class="tree-sefirah-heb" text-anchor="middle">${sf.pointed}</text>`
       + `<text x="${n.x}" y="${n.y + 57}" class="tree-sefirah-body" text-anchor="middle">${TREE_BODY_PART[sf.name]}</text>`
       + (sf.divine ? `<text x="${n.x}" y="${n.y + 102}" class="tree-sefirah-divine" text-anchor="middle">${sf.divine.name}</text>` : '')
       + (sf.divine ? `<text x="${n.x}" y="${n.y + 130}" class="tree-sefirah-divine-heb" text-anchor="middle">${sf.divine.pointed}</text>` : '')
+      // Direction square on the circle's rim, upper right —
+      // stuck to the sefirah, never floating, no text inside
+      // the circle.
+      + prayerSquare(n.x + 100, n.y - 150, 88, PRAYER_DIRECTION[sf.name])
       + `</g>`;
   }
+  // Letter squares last, so no sefirah circle ever covers a
+  // direction number (Cheth's 9 stood half behind Chesed).
+  s += letterSquares.join('');
   s += '</svg>';
   return s;
 }

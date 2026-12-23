@@ -12,7 +12,38 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
   <p class="dim" id="today-line">Loading today's transits…</p>
   <noscript><p>Today's letters need JavaScript — the sun and moon positions are computed in your browser, live.</p></noscript>
 
-  <div class="transit-grid">
+  <div class="transit-grid" id="today-grid">
+    <section class="letter-card today-letter" id="dayletter-card">
+      <p class="label">Day letter</p>
+      <div class="today-letter-body">
+        <div class="today-glyph-col">
+          <p class="glyph" id="dayletter-glyph">–</p>
+        </div>
+        <div class="today-facts">
+          <p class="name"><span id="dayletter-name">…</span> <span class="pointed" id="dayletter-pointed"></span></p>
+          <p class="meta" id="dayletter-meta"></p>
+          <p class="meta" id="dayletter-mother"></p>
+          <p id="dayletter-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="letter-card today-letter" id="daysign-card">
+      <p class="label">Day sign</p>
+      <div class="today-letter-body">
+        <div class="today-glyph-col">
+          <p class="glyph" id="daysign-glyph">–</p>
+        </div>
+        <div class="today-facts">
+          <p class="name"><span id="daysign-name">…</span> <span class="pointed" id="daysign-pointed"></span></p>
+          <p class="meta" id="daysign-meta"></p>
+          <p class="meta" id="daysign-mother"></p>
+          <p class="dim small" id="daysign-range"></p>
+          <p id="daysign-note"></p>
+        </div>
+      </div>
+    </section>
+
     <section class="letter-card today-letter" id="day-card">
       <p class="label">Sun</p>
       <div class="today-letter-body">
@@ -66,8 +97,11 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
     <div class="prose-col">
       <p class="small">
         If this is all new to you, here is the whole idea in one breath. The sun spends about
-        a month in each sign, and each sign carries a Hebrew letter — that is the day's letter.
-        The moon moves faster, changing signs every couple of days — that is the night's letter.
+        a month in each sign, and each sign carries a Hebrew letter — that is the day sign.
+        Each weekday carries its own double letter — that is the day letter, counted beside
+        the day sign. The moon moves faster, changing signs every couple of days — that is
+        the night's letter. On Wednesday the day letter is Kaph, the Sun's own double, and on
+        Shabbat Tau, the Moon's, so that luminary is counted in the day letter itself.
         And each weekday carries a holy name of its own. That is everything this page shows you,
         computed live for today.
       </p>
@@ -89,6 +123,9 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
   <script>
     import { sunLetter, moonLetter, holyNameOfDay, sunRange, nextMoonIngress, DOUBLES, HOLY_NAMES } from '../lib/transits.js';
     import { DISPLAY, motherNames } from '../lib/mothers.js';
+    // British spellings on this page (General's standing rule).
+    const BRITISH = { ...DISPLAY, Vav: 'Vau', Zayin: 'Zayin', Tav: 'Tau' };
+    const display = (n) => BRITISH[n] || n;
 
     // Runs on first load and again on every animated page switch, so
     // returning to Today re-renders the letters instead of leaving the
@@ -107,7 +144,7 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
 
       const set = (prefix, letter, meta) => {
         document.getElementById(`${prefix}-glyph`).textContent = letter.glyph;
-        document.getElementById(`${prefix}-name`).textContent = DISPLAY[letter.name] || letter.name;
+        document.getElementById(`${prefix}-name`).textContent = display(letter.name);
         document.getElementById(`${prefix}-pointed`).textContent = letter.pointed;
         document.getElementById(`${prefix}-meta`).textContent = meta;
         const motherEl = document.getElementById(`${prefix}-mother`);
@@ -121,11 +158,35 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
       set('night', night.letter, `${night.letter.sign} · ${night.letter.translit}`);
 
       document.getElementById('day-range').textContent = sunRange(dayLetter);
+      // Day letter (weekday double) + day sign (sun's sign letter),
+      // counted beside Sun and Moon — the main philosophy now.
+      // Wednesday Kaph is the Sun's own double and Shabbat Tau the
+      // Moon's: that luminary is already counted in the day letter,
+      // so its card stands down and three cards show, not four.
+      const double = DOUBLES[now.getDay()];
+      document.getElementById('dayletter-glyph').textContent = double.glyph;
+      document.getElementById('dayletter-name').textContent = display(double.name);
+      document.getElementById('dayletter-pointed').textContent = double.pointed;
+      document.getElementById('dayletter-meta').textContent = `${double.day} · ${double.planet}`;
+      const dlMother = document.getElementById('dayletter-mother');
+      dlMother.innerHTML = motherNames(double.name);
+      dlMother.hidden = !dlMother.innerHTML;
+      document.getElementById('dayletter-note').textContent = `${double.gate}.`;
+
+      set('daysign', dayLetter, `${dayLetter.sign} · ${dayLetter.translit}`);
+      document.getElementById('daysign-range').textContent = sunRange(dayLetter);
+
+      const sunCounted = double.planet === 'Sun';
+      const moonCounted = double.planet === 'Moon';
+      document.getElementById('day-card').hidden = sunCounted;
+      document.getElementById('night-card').hidden = moonCounted;
+      document.getElementById('today-grid').classList.toggle('is-three', sunCounted || moonCounted);
+
       const next = nextMoonIngress(now);
       if (next) {
         const d = next.date.toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
         document.getElementById('night-next').innerHTML =
-          `Moon enters ${next.sign} — ${DISPLAY[next.letter.name] || next.letter.name} <span class="pointed">${next.letter.pointed}</span>, ${d}`;
+          `Moon enters ${next.sign} — ${display(next.letter.name)} <span class="pointed">${next.letter.pointed}</span>, ${d}`;
       }
 
       document.getElementById('holy-glyph').textContent = holy.pointed;
@@ -141,7 +202,7 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
         <div class="week-cell${i === now.getDay() ? ' is-today' : ''}">
           <span class="week-cell-day">${d.day.slice(0, 3)}</span>
           <span class="week-cell-glyph">${d.glyph}</span>
-          <span class="week-cell-name">${DISPLAY[d.name] || d.name} <span class="pointed">${d.pointed}</span></span>
+          <span class="week-cell-name">${display(d.name)} <span class="pointed">${d.pointed}</span></span>
           <span class="week-cell-holy">${HOLY_NAMES[i].name} <span class="pointed">${HOLY_NAMES[i].pointed}</span></span>
         </div>`).join('');
     }
@@ -151,6 +212,10 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
 
 <style>
   /* Diagram A: card interior divided — glyph 2 cols, facts 4 — no void. */
+  #today-grid.is-three { grid-template-columns: repeat(3, 1fr); }
+  #today-grid .letter-card[hidden] { display: none; }
+  @media (max-width: 1023px) { #today-grid.is-three { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { #today-grid.is-three { grid-template-columns: 1fr; } }
   .today-letter-body { display: grid; grid-template-columns: 1fr 2fr; gap: var(--grid-gutter); align-items: start; margin-top: var(--space-3); }
   .today-glyph-col { text-align: center; }
   .today-glyph-col .transit-icon { margin: 0 auto 0.5rem; }
