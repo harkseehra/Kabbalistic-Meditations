@@ -982,7 +982,6 @@ function mobileTreeSvg() {
     sefirot: SEFIROT,
     routes: ROUTE_SEGMENTS_MOBILE,
     uid: 'M',
-    prayerCurrent: 'Keter',
   });
 }
 ---
@@ -992,7 +991,7 @@ function mobileTreeSvg() {
     <div class="page-head grid12">
       <h1 class="span-12">The Tree of Life</h1>
 
-      <p class="page-intro intro-col">The map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. Da’at is drawn dashed and faded: it is not counted among the ten, and carries no number. The red square on each letter and each sefirah is its place in the Prayer Order — how creation unveiled, step by step; the circled seal on a letter card is its gematria.</p>
+      <p class="page-intro intro-col">The map of the 32 paths — ten sefirot joined by twenty-two paths, one for each Hebrew letter. Da’at is drawn dashed and faded: it is not counted among the ten, and carries no number. Choose the Prayer Order view below to walk the thirty-two steps as the Prayer unveils them.</p>
     </div>
 
 
@@ -1001,38 +1000,6 @@ function mobileTreeSvg() {
       <h2 class="tree-print-title">The Tree of Life</h2>
       <p class="tree-print-subtitle" id="tree-print-subtitle">All</p>
     </div>
-
-    {/* The Prayer Order — all 32 steps open above the diagram,
-        nothing behind a toggle (General, 23 Dec 2026). The
-        Prayer provides the alphabets and the sefirot; the
-        numbering is the direction. Walk it with Previous and
-        Next, or tap a step: that sefirah or path lights on
-        the Tree below. */}
-    <section class="tree-prayer" aria-label="The Prayer Order — 32 steps">
-      <div class="tree-prayer-head">
-        <h2>The Prayer Order</h2>
-        <p>Thirty-two steps, as the Prayer unveils them — 1 Keter, 2 He, 3 Chokhmah, 4 Beth, and so through to 32 Tau. The red square is the direction; the circled seal on a letter card is the gematria. Da’at stands faded and unnumbered: not an official part of the chart.</p>
-      </div>
-      <div class="tree-prayer-walk" role="group" aria-label="Walk the order">
-        <button type="button" class="tree-prayer-btn" id="tree-prayer-prev" disabled>← Previous</button>
-        <p class="tree-prayer-counter" id="tree-prayer-counter" aria-live="polite">Step 1 of 32 — Keter <span class="tree-prayer-heb" lang="he">כֶּתֶר</span> · In the beginning God created</p>
-        <button type="button" class="tree-prayer-btn" id="tree-prayer-next">Next →</button>
-        <button type="button" class="tree-prayer-btn tree-prayer-all" id="tree-prayer-all">Show all</button>
-      </div>
-      <ol class="tree-prayer-steps">
-        {PRAYER_ORDER.map((step) => (
-          <li>
-            <button type="button" class:list={['tree-prayer-step', { 'is-current': step.n === 1 }]} data-step={step.n} aria-pressed={step.n === 1 ? 'true' : 'false'}>
-              <span class="tree-prayer-step-square" aria-hidden="true">{step.n}</span>
-              <span class="tree-prayer-step-text">
-                <span class="tree-prayer-step-name">{step.name} <span class="tree-prayer-heb" lang="he">{step.pointed}</span></span>
-                <span class="tree-prayer-step-act">{step.act}</span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ol>
-    </section>
 
     <div class="tree-layout" id="diagram">
       <figure class="tree-frame">
@@ -1132,7 +1099,7 @@ function mobileTreeSvg() {
           {SEFIROT.map((s) => {
             const n = NODES[s.name];
             return (
-              <g class={'tree-sefirah' + (s.name === 'Keter' ? ' tree-prayer-current' : '')} data-dirs={sefirahDirs(s.name).join(' ')} data-name={s.name}>
+              <g class="tree-sefirah" data-dirs={sefirahDirs(s.name).join(' ')} data-name={s.name}>
                 <circle cx={n.x} cy={n.y} r={RADIUS} class="tree-circle" />
                 {s.colour && <circle cx={n.x} cy={n.y} r={RADIUS - 2.625} class={'tree-tint tree-tint-' + s.colour} />}
                 <circle cx={n.x} cy={n.y} r={RADIUS - 18} class="tree-circle-ring" />
@@ -1179,13 +1146,47 @@ function mobileTreeSvg() {
       <button type="button" class="tree-focus-btn" data-focus="chains" aria-pressed="false">Chains</button>
       <button type="button" class="tree-focus-btn" data-focus="prophets" aria-pressed="false">Gates of the Prophets</button>
       <button type="button" class="tree-focus-btn" data-focus="birthchart" aria-pressed="false">Birth Chart</button>
-      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the week, day by day · Today's Gates — the day's gates · All Gates — one or two letters' chains · Gates Extended — one letter's gate family · Chains — one letter's continuation · Gates of the Prophets — a name's gates · Birth Chart — your chart's letters</span>
+      <button type="button" class="tree-focus-btn" data-focus="prayer" aria-pressed="false">Prayer Order</button>
+      <span class="tree-focus-note">Horizontal — the 3 mothers · Vertical — the 7 doubles · Diagonal — the 12 simples · Today — the week, day by day · Today's Gates — the day's gates · All Gates — one or two letters' chains · Gates Extended — one letter's gate family · Chains — one letter's continuation · Gates of the Prophets — a name's gates · Birth Chart — your chart's letters · Prayer Order — the thirty-two steps as the Prayer unveils them</span>
     </div>
 
     <div class="tree-print-toolbar">
       <button type="button" class="tree-print-toggle" id="tree-print-toggle" aria-pressed="false">Print view</button>
       <button type="button" class="tree-print-btn" id="tree-print-btn" hidden>Print / Save PDF</button>
     </div>
+    {/* Prayer Order view — shown only when that view is chosen
+        in the selector above (General, 23 Dec 2026): it must
+        not stand on top of the page hiding the Tree as the
+        first impression. All 32 steps open, walk with
+        Previous/Next or tap a step; that sefirah or path
+        lights on the Tree below. */}
+    <section class="tree-prayer" id="tree-prayer-panel" hidden aria-label="The Prayer Order — 32 steps">
+      <div class="tree-prayer-head">
+        <h2>The Prayer Order</h2>
+        <p>Thirty-two steps, as the Prayer unveils them — 1 Keter, 2 He, 3 Chokhmah, 4 Beth, and so through to 32 Tau. The red square is the direction; the circled seal on a letter card is the gematria. Da’at stands faded and unnumbered: not an official part of the chart.</p>
+      </div>
+      <div class="tree-prayer-walk" role="group" aria-label="Walk the order">
+        <button type="button" class="tree-prayer-btn" id="tree-prayer-prev" disabled>← Previous</button>
+        <p class="tree-prayer-counter" id="tree-prayer-counter" aria-live="polite">Step 1 of 32 — Keter <span class="tree-prayer-heb" lang="he">כֶּתֶר</span> · In the beginning God created</p>
+        <button type="button" class="tree-prayer-btn" id="tree-prayer-next">Next →</button>
+        <button type="button" class="tree-prayer-btn tree-prayer-all" id="tree-prayer-all">Show all</button>
+      </div>
+      <ol class="tree-prayer-steps">
+        {PRAYER_ORDER.map((step) => (
+          <li>
+            <button type="button" class:list={['tree-prayer-step', { 'is-current': step.n === 1 }]} data-step={step.n} aria-pressed={step.n === 1 ? 'true' : 'false'}>
+              <span class="tree-prayer-step-square" aria-hidden="true">{step.n}</span>
+              <span class="tree-prayer-step-text">
+                <span class="tree-prayer-step-name">{step.name} <span class="tree-prayer-heb" lang="he">{step.pointed}</span></span>
+                <span class="tree-prayer-step-act">{step.act}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+
     {/* Today Extended — the week selector, Sunday to Shabbat,
         shown only when the Today view is chosen. Today itself is
         pre-selected; each day carries its planet, its double and
@@ -1445,6 +1446,7 @@ function mobileTreeSvg() {
         const prayerAll = document.getElementById('tree-prayer-all');
         const prayerCounter = document.getElementById('tree-prayer-counter');
         const prayerStepBtns = document.querySelectorAll('.tree-prayer-step');
+        const prayerPanel = document.getElementById('tree-prayer-panel');
         if (!svgs.length || !buttons.length || document.documentElement.dataset.treeBound) return;
         document.documentElement.dataset.treeBound = '1';
         const data = JSON.parse(document.getElementById('tree-today-data').textContent);
@@ -2307,25 +2309,26 @@ function mobileTreeSvg() {
         // Walk the Prayer Order: the current step's sefirah or
         // path stands lit and ringed, the rest dims — the same
         // 0.15 as every other view, on both diagrams.
-        function applyPrayerWalk() {
+        function applyPrayerWalk(showAllSteps) {
           const step = data.prayerOrder[prayerStep - 1];
           prayerWalking = true;
           clearOrderBadges();
           svgs.forEach((svg) => {
-            svg.removeAttribute('data-focus');
+            svg.setAttribute('data-focus', 'prayer');
             svg.querySelectorAll('.tree-today-dim, .tree-gates-dim, .tree-allgates-dim, .tree-allgates-fade, .tree-allgates-line, .tree-chains-dim, .tree-chains-line, .tree-prophets-dim, .tree-prophets-line, .tree-birth-dim').forEach((el) => el.classList.remove('tree-today-dim', 'tree-gates-dim', 'tree-allgates-dim', 'tree-allgates-fade', 'tree-allgates-line', 'tree-chains-dim', 'tree-chains-line', 'tree-prophets-dim', 'tree-prophets-line', 'tree-birth-dim'));
             svg.querySelectorAll('.tree-card, .tree-letter, .tree-line').forEach((el) => {
               const on = step.kind === 'letter' && el.dataset.letter === step.key;
               el.classList.toggle('tree-prayer-current', on);
-              el.classList.toggle('tree-prayer-dim', !on);
+              el.classList.toggle('tree-prayer-dim', !on && !showAllSteps);
             });
             svg.querySelectorAll('.tree-sefirah').forEach((el) => {
               const on = step.kind === 'sefirah' && el.dataset.name === step.key;
               el.classList.toggle('tree-prayer-current', on);
-              el.classList.toggle('tree-prayer-dim', !on);
+              el.classList.toggle('tree-prayer-dim', !on && !showAllSteps);
             });
           });
-          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.focus === 'all')));
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.focus === 'prayer')));
+          if (prayerPanel) prayerPanel.hidden = false;
           if (todayNote) todayNote.hidden = true;
           if (todayPicker) todayPicker.hidden = true;
           if (gatesNote) gatesNote.hidden = true;
@@ -2361,6 +2364,7 @@ function mobileTreeSvg() {
           else if (dir === 'chains') applyChains();
           else if (dir === 'prophets') applyProphets();
           else if (dir === 'birthchart') applyBirth();
+          else if (dir === 'prayer') applyPrayerWalk();
           if (todayNote) todayNote.hidden = dir !== 'today';
           if (todayPicker) todayPicker.hidden = dir !== 'today';
           if (gatesNote) gatesNote.hidden = dir !== 'gates';
@@ -2373,6 +2377,7 @@ function mobileTreeSvg() {
           if (prophetsNote) prophetsNote.hidden = dir !== 'prophets' || !prophetPick;
           if (prophetsPicker) prophetsPicker.hidden = dir !== 'prophets';
           if (birthPanel) birthPanel.hidden = dir !== 'birthchart';
+          if (prayerPanel) prayerPanel.hidden = dir !== 'prayer';
           buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.focus === dir)));
         }
         // The notes name the day's letters for the visitor's own
@@ -2470,7 +2475,7 @@ function mobileTreeSvg() {
         if (prayerNext) prayerNext.addEventListener('click', () => {
           if (prayerStep < 32) { prayerStep += 1; applyPrayerWalk(); }
         });
-        if (prayerAll) prayerAll.addEventListener('click', () => setFocus('all'));
+        if (prayerAll) prayerAll.addEventListener('click', () => applyPrayerWalk(true));
         prayerStepBtns.forEach((b) => b.addEventListener('click', () => {
           prayerStep = Number(b.dataset.step);
           applyPrayerWalk();
@@ -2495,7 +2500,7 @@ function mobileTreeSvg() {
           const active = page.querySelector('.tree-focus-btn[aria-pressed="true"]');
           const sub = document.getElementById('tree-print-subtitle');
           if (sub) sub.textContent = active ? active.textContent.trim() : 'All';
-          const noteIds = { today: 'tree-today-note', gates: 'tree-gates-note', allgates: 'tree-allgates-note', gateext: 'tree-gateext-note', chains: 'tree-chains-note', prophets: 'tree-prophets-note', birthchart: 'tree-birth-note' };
+          const noteIds = { today: 'tree-today-note', gates: 'tree-gates-note', allgates: 'tree-allgates-note', gateext: 'tree-gateext-note', chains: 'tree-chains-note', prophets: 'tree-prophets-note', birthchart: 'tree-birth-note', prayer: 'tree-prayer-counter' };
           const src = active && noteIds[active.dataset.focus] ? document.getElementById(noteIds[active.dataset.focus]) : null;
           const notes = src && !src.hidden && src.textContent.trim() ? [src] : [];
           const note = document.getElementById('tree-print-note');
@@ -2531,7 +2536,6 @@ function mobileTreeSvg() {
      sit in the common page container; the diagram stands wide
      and centred below the controls (older view, restored). */
   .tree-page > .page-head,
-  .tree-page > .tree-prayer,
   .tree-page > .tree-print-head,
   .tree-page > .tree-body {
     max-width: var(--page-max);
@@ -2749,9 +2753,13 @@ function mobileTreeSvg() {
     .tree-body-note { max-width: none; }
   }
 
-  /* The Prayer Order — one connected card above the diagram:
-     heading, walk controls and all 32 steps open together,
-     nothing behind a toggle. Square = direction. */
+  /* The Prayer Order view — one connected card in the rail,
+     shown only when that view is chosen: heading, walk
+     controls and all 32 steps open together. Square =
+     direction. The red direction squares belong to this
+     view; every other view is the clean Tree as before. */
+  .tree-prayer[hidden] { display: none; }
+  .tree-svg:not([data-focus="prayer"]) .tree-prayer-square { display: none; }
   .tree-prayer {
     margin-top: var(--space-4);
     background: var(--paper);
@@ -3142,7 +3150,7 @@ function mobileTreeSvg() {
     background: #fff; color: #111; padding: var(--space-4);
     border: 1px solid #ddd; border-radius: var(--radius-card);
   }
-  .tree-print-mode > .page-head, .tree-print-mode > .tree-prayer,
+  .tree-print-mode > .page-head, .tree-print-mode .tree-prayer,
   .tree-print-mode > h1, .tree-print-mode > p, .tree-print-mode .tree-focus,
   .tree-print-mode .tree-caption, .tree-print-mode .tree-rail-note,
   .tree-print-mode .tree-today-note,
