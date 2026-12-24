@@ -6,43 +6,59 @@ const sandboxData = [...PROPHET_GATES, ...DIVINE_NAME_GATES].map(
   ({ id, name, hebrewName, pointed, gates }) => ({ id, name, hebrewName, pointed, gates })
 );
 
-// 231 Gates Wheel — foundation page (General, 23 December 2026).
-// Ported faithfully from the wheel as built and judged in the
-// artifact: the chart is static and never turns. The twelve
-// commons start at the right, He Aries, and rise counter-clockwise;
-// the seven doubles start at the right, Beth Sunday, and descend
-// clockwise; Alef stands at the right, Aries/air. Blue is the day
-// letter's full-spelling chain, green the sign letter's. Below,
-// the Native Chart: fathers to their children in wedges, every
-// day selectable. Shin/Mem placement stands as built, provisional.
-// The General will design the new wheel and define new features
-// on this foundation; nothing added beyond what was built.
+// 231 Gates Wheel — Clock Wheel (General, 24 December 2026).
+// Approved from the clock-wheel prototype: the whole chart dialled
+// clockwise, twelve to twelve, like a traditional clock. Tau,
+// Shabbat, at twelve; Beth first after the top; He Aries first
+// among the children, Qoph Pisces last at twelve. Bare alphabet
+// face — letters and gate chains only; blue spells the day letter
+// in full, green the sign letter, numbered in spelling order,
+// gate jumping letter to letter. English month ring outside,
+// offset half a segment (Hebrew months run mid-date to mid-date);
+// Alef, Mem and Shin markers outside beyond it. Information at
+// the side. Below, unchanged: Native Chart and Sandbox.
 ---
 
-<BaseLayout title="231 Gates Wheel" description="The 231 Gates Wheel: the twenty-two letters standing in their directions — the twelve rising counter-clockwise from He Aries, the seven descending clockwise from Beth, with the blue and green full-spelling chains and the Native Chart of fathers and children.">
+<BaseLayout title="231 Gates Wheel" description="The 231 Gates Clock Wheel: the whole chart dialled clockwise twelve to twelve — Tau Shabbat at twelve, Beth first after the top, He Aries first to Qoph Pisces last — bare letters with blue and green full-spelling gate chains, English month ring offset half a segment, Alef Mem Shin markers outside.">
   <div class="wheel-page">
     <h1>231 Gates Wheel</h1>
-    <p class="page-intro">The twenty-two letters standing where they stand. The twelve rise counter-clockwise from <span class="heb" lang="he">הֵא</span> He, Aries, at the right; the seven descend clockwise from <span class="heb" lang="he">בֵּית</span> Beth, Sunday, at the right; <span class="heb" lang="he">אֵלֶף</span> Alef stands at the right, in the air. The chart does not turn — tap a day and its letters light where they stand, the blue chain spelling the day letter in full, the green chain spelling the sign letter in full.</p>
+    <p class="page-intro">The whole chart dialled <strong>clockwise, twelve to twelve</strong>, like a traditional clock — bare letters and their gates. <span class="heb" lang="he">תָּו</span> Tau, Shabbat, stands at twelve; <span class="heb" lang="he">בֵּית</span> Beth, Sunday, Saturn, is first after the top. Among the children <span class="heb" lang="he">הֵא</span> He of Aries is first and <span class="heb" lang="he">קוֹף</span> Qoph of Pisces last, back at twelve. Tap a day: the blue chain spells the day letter in full, gate jumping letter to letter, and the green chains spell its children. The English month ring sits outside, offset half a segment because the Hebrew months run mid-date to mid-date; Alef, Mem and Shin markers stand outside beyond it. Every other name stands in the side panel.</p>
 
-    <section class="connected-unit" aria-label="The wheel">
-      <div class="section-head"><div class="section-rule"><span class="section-label">The Wheel</span><h2>21–27 December, where they stand</h2></div></div>
-      <div class="card wheel-tray">
-        <div class="wheel-layout wheel-layout-main">
-          <div class="wheel-stage">
-            <svg id="wheel-svg" viewBox="-16 -16 432 432" tabindex="0" role="button" aria-label="Static letter wheel. Press Enter for the next day"></svg>
-            <div class="wheel-key" aria-label="How to read the wheel">
-              <span><i class="key-ring key-m"></i>Mothers</span>
-              <span><i class="key-ring key-d"></i>Seven doubles</span>
-              <span><i class="key-ring key-c"></i>Twelve commons</span>
+    <section class="connected-unit" aria-label="The clock wheel">
+      <div class="section-head"><div class="section-rule"><span class="section-label">The Clock Wheel</span><h2>Twelve to twelve, clockwise</h2></div></div>
+      <div class="card wheel-tray clock-tray">
+        <div class="wheel-layout wheel-layout-main clock-layout">
+          <div class="wheel-stage clock-stage">
+            <svg id="wheel-svg" class="clock-wheel" viewBox="0 0 940 940" role="img" aria-label="Bare alphabet chart running clockwise, twelve to twelve. Inner ring, day letters: Tau at twelve, then Beth, Gimel, Daleth, Kaph, Pe, Resh. Sign ring: He first after the top, then Vau, Zayin, Cheth, Teth, Yod, Lamed, Nun, Samekh, Ayin, Tzaddi, Qoph last at twelve. English month ring outside, offset half a segment because the Hebrew months run mid-date to mid-date: Nisan mid-March to mid-April through Adar mid-February to mid-March. Alef, Mem and Shin markers outside beyond the ring. Blue chain spells the selected day letter in full; green chains spell the sign letters; numbers follow spelling order."></svg>
+            <div class="wheel-key clock-key" aria-label="How to read the wheel">
               <span><i class="key-line key-blue"></i>Blue — day spelling</span>
               <span><i class="key-line key-green"></i>Green — sign spelling</span>
+              <span><i class="key-badge">1</i>Numbered in spelling order</span>
+            </div>
+            <div class="clock-legend" aria-label="English month ring, mothers and seasons">
+              <div><b>English month ring — offset half a segment</b><span>Hebrew months run mid-date to mid-date, so each straddles two English months: Nisan mid-Mar–mid-Apr, Iyar mid-Apr–mid-May, Sivan mid-May–mid-Jun, Tammuz mid-Jun–mid-Jul, Av mid-Jul–mid-Aug, Elul mid-Aug–mid-Sep, Tishri mid-Sep–mid-Oct, Cheshvan mid-Oct–mid-Nov, Kislev mid-Nov–mid-Dec, Tevet mid-Dec–mid-Jan, Shevat mid-Jan–mid-Feb, Adar mid-Feb–mid-Mar. Approximate — the Hebrew months move year to year. Tap an English month for both Hebrew months it straddles.</span></div>
+              <div><span class="sw" style="background:var(--clock-mem)"></span><b><span class="heb" lang="he">מֵם</span> Mem — cold</b><span>Outside beyond the ring, over Kislev to Shevat ending mid-February. Beth's two children sit inside it.</span></div>
+              <div><span class="sw" style="background:var(--clock-shin)"></span><b><span class="heb" lang="he">שִׁין</span> Shin — hot</b><span>Outside beyond the ring, over the summer: Cheth, Teth, Yod, mid-June to mid-September.</span></div>
+              <div><span class="sw" style="background:var(--clock-alef)"></span><b><span class="heb" lang="he">אָלֶף</span> Alef — breath</b><span>Spring and autumn markers outside beyond the ring; Alef's gate stands at its spring marker, the autumn marker the band returning.</span></div>
             </div>
           </div>
-          <div class="wheel-rail">
-            <p class="control-label" id="wheel-days-label">Select a day</p>
-            <div id="wheel-days" class="wheel-days" role="group" aria-labelledby="wheel-days-label"></div>
-            <button type="button" id="wheel-more" aria-pressed="false">Show all connections</button>
-            <section id="wheel-card" aria-live="polite"></section>
+          <div class="wheel-rail clock-rail">
+            <p class="control-label">Dial the day · 12 → 12 clockwise</p>
+            <button type="button" id="showAllBtn" class="show-all-btn" aria-pressed="false">
+              <span class="sa-swatches"><span class="key-line key-blue"></span><span class="key-line key-green"></span></span>
+              <span><b>Show all gates</b><small>7 blue day spellings · 12 green sign spellings, mothers outside included</small></span>
+              <span class="state" id="showAllState">Off</span>
+            </button>
+            <div id="dayButtons" class="clock-days" role="group" aria-label="Select a day"></div>
+            <section id="clock-card" class="clock-card" aria-live="polite">
+              <div class="detail-top">
+                <div class="detail-glyph" id="dGlyph" lang="he">ב</div>
+                <div><h3 id="dTitle">Beth <span class="heb" lang="he">בֵּית</span></h3><p id="dSub">SUNDAY · SATURN</p></div>
+              </div>
+              <div id="dBlue"></div>
+              <div id="dChildren"></div>
+              <p class="clock-note" id="dNote"></p>
+            </section>
           </div>
         </div>
       </div>
@@ -243,6 +259,113 @@ const sandboxData = [...PROPHET_GATES, ...DIVINE_NAME_GATES].map(
     font: bold 11px var(--font-mono); fill: var(--paper);
   }
 
+
+  /* Clock Wheel (General, 24 Dec): bare face, side information,
+     generous spacing and padding on every element. */
+  .wheel-page{--clock-mem:#31556e;--clock-shin:#b4232a;--clock-alef:#9a6b2f;
+    --blue-soft:rgba(37,99,235,.16);--green-soft:rgba(21,128,61,.16)}
+  :global([data-theme="night"]) .wheel-page{--clock-mem:#7fa8c4;--clock-shin:#ff8a80;--clock-alef:#c99a54;
+    --blue-soft:rgba(96,165,250,.2);--green-soft:rgba(74,222,128,.18)}
+  .clock-tray{padding:56px}
+  .clock-layout{gap:64px;grid-template-columns:minmax(0,1.45fr) minmax(320px,.85fr)}
+  .clock-stage{gap:32px;padding:16px}
+  #wheel-svg.clock-wheel{width:min(100%,780px)}
+  .clock-key{gap:14px 34px;padding:6px 12px}
+  .key-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;
+    background:var(--ink);color:var(--paper);font-family:var(--font-mono);font-size:.8rem;font-weight:700}
+  .clock-legend{display:grid;gap:22px;width:100%;padding:8px 12px 4px}
+  .clock-legend div{border-top:1px solid var(--rule);padding:20px 6px 2px;line-height:1.6}
+  .clock-legend b{font-family:var(--font-heading);letter-spacing:.03em}
+  .clock-legend span{display:block;color:var(--ink-dim);margin-top:8px}
+  .clock-legend .sw{display:inline-block;width:24px;height:8px;border-radius:3px;margin-right:10px;vertical-align:middle}
+  .clock-rail{display:grid;gap:26px;align-content:start;padding:8px 4px}
+  .clock-rail .control-label{margin:0}
+  .clock-days{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .wheel-page :global(.clock-days button){min-height:68px;padding:16px 14px;flex-direction:row;align-items:center;gap:11px;overflow:hidden}
+  .wheel-page :global(.day-btn.wide){grid-column:1/-1}
+  .wheel-page :global(.day-btn .g){font-family:var(--font-hebrew);font-size:1.9rem;font-weight:700;line-height:1}
+  .wheel-page :global(.day-btn b){font-family:var(--font-heading);display:block;letter-spacing:.03em}
+  .wheel-page :global(.day-btn small){display:block;font-family:var(--font-mono);font-size:.66rem;letter-spacing:.02em;opacity:.8;white-space:nowrap;margin-top:4px}
+  .wheel-page :global(button.show-all-btn){width:100%;flex-direction:row;align-items:center;gap:16px;min-height:76px;padding:18px 20px;margin:0}
+  .show-all-btn .sa-swatches{display:grid;gap:6px;flex:none}
+  .show-all-btn .sa-swatches .key-line{display:block}
+  .show-all-btn b{font-family:var(--font-heading);display:block;font-size:1.1rem;letter-spacing:.03em}
+  .show-all-btn small{display:block;opacity:.82;line-height:1.45;margin-top:4px}
+  .show-all-btn .state{margin-left:auto;font-family:var(--font-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);flex:none}
+  .wheel-page :global(button.show-all-btn[aria-pressed="true"] .state){color:var(--paper)}
+  .clock-card{border-top:2px solid var(--ink);padding:30px 6px 6px}
+  .clock-card :global(.detail-top){display:flex;align-items:center;gap:22px;border-bottom:1px solid var(--rule);padding-bottom:24px;margin-bottom:24px}
+  .clock-card :global(.detail-glyph){font-family:var(--font-hebrew);font-size:4.2rem;font-weight:700;line-height:1;color:var(--accent)}
+  .clock-card :global(.detail-top h3){font-family:var(--font-heading);font-size:1.8rem;margin:0;line-height:1.15}
+  .clock-card :global(.detail-top p){margin:6px 0 0;font-family:var(--font-mono);font-size:.82rem;color:var(--ink-dim)}
+  .clock-card :global(.chain-title){font-family:var(--font-mono);font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;margin:26px 0 14px}
+  .clock-card :global(.chain-title.blue){color:var(--chain-blue)}
+  .clock-card :global(.chain-title.green){color:var(--chain-green)}
+  .clock-card :global(.steps){display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0;padding:0;list-style:none}
+  .clock-card :global(.steps li){display:inline-flex;align-items:center;gap:8px;padding:4px 2px}
+  .clock-card :global(.steps li:not(:last-child)::after){content:"→";opacity:.6;margin-left:4px}
+  .clock-card :global(.step-num){display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;
+    font-family:var(--font-mono);font-size:.82rem;font-weight:700;color:var(--paper);flex:none}
+  .clock-card :global(.step-num.blue){background:var(--chain-blue)}
+  .clock-card :global(.step-num.green){background:var(--chain-green)}
+  .clock-card :global(.steps .g){font-family:var(--font-hebrew);font-size:1.55rem;font-weight:700;line-height:1}
+  .clock-card :global(.steps b){font-family:var(--font-heading);letter-spacing:.02em}
+  .clock-card :global(.steps .pt){color:var(--ink-dim)}
+  .clock-card :global(.child-block){margin-top:24px}
+  .wheel-page :global(button.child-head){width:100%;flex-direction:row;align-items:center;gap:18px;min-height:76px;padding:18px 20px}
+  .wheel-page :global(.child-head .g){font-family:var(--font-hebrew);font-size:2.3rem;font-weight:700;line-height:1}
+  .wheel-page :global(.child-head b){font-family:var(--font-heading);letter-spacing:.02em}
+  .wheel-page :global(.child-head span span){display:block;opacity:.85;margin-top:4px;line-height:1.45}
+  .wheel-page :global(.child-head .tap){margin-left:auto;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--chain-green);text-align:right;flex:none}
+  .clock-note{margin:26px 0 0;line-height:1.65;padding:4px 2px}
+  .clock-card :global(.all-list){display:grid}
+  .clock-card :global(.all-row){border-top:1px solid var(--rule);padding:18px 2px 20px}
+  .clock-card :global(.all-owner){display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .clock-card :global(.all-owner .g){font-family:var(--font-hebrew);font-size:1.8rem;font-weight:700;line-height:1}
+  .clock-card :global(.all-extra){font-family:var(--font-mono);font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-dim)}
+  /* clock face */
+  .clock-wheel :global(.wedge){stroke:var(--rule);stroke-width:1.2;cursor:pointer}
+  .clock-wheel :global(.wedge.alt){fill:rgba(127,127,127,.09)}
+  .clock-wheel :global(.wedge.plain){fill:rgba(127,127,127,.03)}
+  .clock-wheel :global(.wedge:focus){outline:none;stroke:var(--accent);stroke-width:2.5}
+  .clock-wheel :global(.wedge.sel-day){fill:var(--blue-soft);stroke:var(--chain-blue);stroke-width:2.6}
+  .clock-wheel :global(.wedge.sel-sign){fill:var(--green-soft);stroke:var(--chain-green);stroke-width:2.6}
+  .clock-wheel :global(.ring-line){fill:none;stroke:var(--ink);stroke-width:1.6;opacity:.75}
+  .clock-wheel :global(.chain-casing){fill:none;stroke:var(--paper);stroke-width:8;opacity:.6;stroke-linecap:round}
+  .clock-wheel :global(.chain-line){fill:none;stroke-width:4.2;opacity:.95;stroke-linecap:round}
+  .clock-wheel :global(.chain-line.blue){stroke:var(--chain-blue)}
+  .clock-wheel :global(.chain-line.green){stroke:var(--chain-green)}
+  .clock-wheel :global(.chain-arrow){stroke:var(--paper);stroke-width:1.2;stroke-linejoin:round}
+  .clock-wheel :global(.chain-arrow.blue){fill:var(--chain-blue)}
+  .clock-wheel :global(.chain-arrow.green){fill:var(--chain-green)}
+  .clock-wheel :global(.vertex-ring){fill:none;stroke-width:3}
+  .clock-wheel :global(.vertex-ring.blue){stroke:var(--chain-blue)}
+  .clock-wheel :global(.vertex-ring.green){stroke:var(--chain-green)}
+  .clock-wheel :global(.gate-badge){stroke:var(--paper);stroke-width:2}
+  .clock-wheel :global(.gate-badge.blue){fill:var(--chain-blue)}
+  .clock-wheel :global(.gate-badge.green){fill:var(--chain-green)}
+  .clock-wheel :global(.badge-num){font-family:var(--font-mono);font-size:12.5px;font-weight:700;fill:var(--paper)}
+  .clock-wheel :global(.node-disc){fill:var(--paper);stroke:var(--rule);stroke-width:1.4}
+  .clock-wheel :global(.node-glyph){font-family:var(--font-hebrew);font-size:39px;font-weight:700;fill:var(--ink)}
+  .clock-wheel :global(.node-glyph.sel-day){fill:var(--chain-blue)}
+  .clock-wheel :global(.node-glyph.sel-sign){fill:var(--chain-green)}
+  .clock-wheel :global(.mother-arc){fill:none;stroke-width:13;stroke-linecap:butt;opacity:.9}
+  .clock-wheel :global(.mother-badge){stroke:var(--paper);stroke-width:2}
+  .clock-wheel :global(.badge-glyph){font-family:var(--font-hebrew);font-size:25px;font-weight:700;fill:#f8f3e4}
+  .clock-wheel :global(.month-half){fill:transparent}
+  .clock-wheel :global(.month-half.on){fill:var(--green-soft)}
+  .clock-wheel :global(.month-label){font-family:var(--font-heading);font-weight:600;font-size:23px;letter-spacing:.18em;fill:var(--ink)}
+  .clock-wheel :global(.month-label.sel-sign){fill:var(--chain-green)}
+  .clock-wheel :global(.chain-casing),.clock-wheel :global(.chain-line),.clock-wheel :global(.chain-arrow),
+  .clock-wheel :global(.vertex-ring),.clock-wheel :global(.gate-badge),.clock-wheel :global(.mother-badge),
+  .clock-wheel :global(.mother-arc),.clock-wheel :global(.node-disc),.clock-wheel :global(.node-glyph),
+  .clock-wheel :global(.month-half),.clock-wheel :global(.month-label),.clock-wheel :global(.badge-glyph){pointer-events:none}
+  svg.clock-wheel.show-all :global(.chain-line){stroke-width:2.6;opacity:.85}
+  svg.clock-wheel.show-all :global(.chain-casing){stroke-width:5;opacity:.42}
+  svg.clock-wheel.show-all :global(.vertex-ring){stroke-width:2.2}
+  svg.clock-wheel.show-all :global(.gate-badge){stroke-width:1.4}
+  svg.clock-wheel.show-all :global(.badge-num){font-size:10px}
+
   @media (max-width: 1023px) {
     .wheel-layout { grid-template-columns: 1fr; gap: 36px; }
     .native-days { grid-template-columns: repeat(2, 1fr); }
@@ -250,6 +373,12 @@ const sandboxData = [...PROPHET_GATES, ...DIVINE_NAME_GATES].map(
   }
   @media (max-width: 640px) {
     .wheel-tray { padding: 24px 16px; }
+    .clock-tray { padding: 32px 18px; }
+    .clock-layout { gap: 40px; }
+    .clock-stage { padding: 6px 2px; gap: 26px; }
+    .clock-days { gap: 10px; }
+    .wheel-page :global(.clock-days button) { padding: 14px; min-height: 64px; }
+    .clock-card { padding: 26px 2px 4px; }
     .wheel-days { grid-template-columns: 1fr 1fr; gap: 8px; }
     .wheel-page :global(button) { padding: 10px 12px; min-height: 54px; }
     .wheel-key { gap: 8px 16px; font-size: 0.78rem; }
@@ -262,137 +391,587 @@ const root=document.querySelector('.wheel-page');
 if(!root||root.dataset.bound)return;
 root.dataset.bound='1';
 
-const svg=document.querySelector('#wheel-svg'),NS='http://www.w3.org/2000/svg';
-function add(tag,a,p=svg){const n=document.createElementNS(NS,tag);for(const k in a)n.setAttribute(k,a[k]);p.appendChild(n);return n}
-// Static directions, never turned: Alef at the right (Aries/air); the seven
-// start at Beth on the right and descend clockwise (s:1); the twelve start
-// at He Aries on the right and rise counter-clockwise (s:-1).
+// Shared static directions for Native Chart + Sandbox below
+// (unchanged): Alef at right; seven descend clockwise from Beth;
+// twelve rise counter-clockwise from He.
 const wheels=[
  {l:'אמש',r:62,c:'var(--m)',s:1},
  {l:'בגדכפרת',r:122,c:'var(--d)',s:1},
  {l:'הוזחטילנסעצק',r:180,c:'var(--c)',s:-1}
 ];
-const days=[['Monday 21','ג','ט'],['Tuesday 22','ד','י'],['Wednesday 23','כ','ע'],['Thursday 24','פ','נ'],['Friday 25','ר','ס'],['Saturday 26','ת','ט'],['Sunday 27','ב','ה']];
-// Actual wheel, in the Native Chart's language (General, 23 Dec): true
-// wedge sectors, each letter standing in its own sector — mothers 120°,
-// seven sectors of 360/7, twelve of 30° — a bit larger than the Native
-// bands. Wedges tint in their ring colour where the letter is lit.
-const wheelBands=[[38,86],[98,146],[158,202]]; // centres 62/122/180 = letter radii, 12-unit gaps
-const wedgeG=add('g',{}),wedges=[];
-const ptW=(r,deg)=>{const t=deg*Math.PI/180;return[200+r*Math.cos(t),200+r*Math.sin(t)]};
-wheels.forEach((w,k)=>[...w.l].forEach((ch,i)=>{
-  const cen=w.s*i*360/w.l.length,half=180/w.l.length,[r1,r2]=wheelBands[k];
-  const[x1,y1]=ptW(r2,cen-half),[x2,y2]=ptW(r2,cen+half),[x3,y3]=ptW(r1,cen+half),[x4,y4]=ptW(r1,cen-half);
-  const p=add('path',{d:`M${x1} ${y1} A${r2} ${r2} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${r1} ${r1} 0 0 0 ${x4} ${y4} Z`,'stroke-width':1},wedgeG);
-  p.style.stroke='var(--rule)';
-  wedges.push({p,w,k,ch});
-}));
-const links=add('g',{}),nodes=[];
-let allOn=false;
-const off=new Set();
-function pick(p){
-  const x=200+p.r*Math.cos(p.a*Math.PI/180),y=200+p.r*Math.sin(p.a*Math.PI/180);
-  const n=nodes.find(n=>n.w!==wheels[0]&&(()=>{const m=n.g.transform.baseVal.consolidate().matrix;return Math.hypot(m.e-x,m.f-y)<20})());
-  if(!n)return;
-  const hit=days.map((d,i)=>d[1]===n.ch||d[2]===n.ch?i:-1).filter(i=>i>=0);
-  if(!hit.length)return;
-  const hide=hit.some(i=>!off.has(i));
-  hit.forEach(i=>hide?off.add(i):off.delete(i));
-  fill();draw();
-}
-const paths=days.map(()=>{const l=add('polyline',{fill:'none','stroke-width':1.8},links);l.style.stroke='var(--ink)';return l});
+const bands=[[38,86],[98,146],[158,202]];
 const pos=(k,ch)=>{const w=wheels[k],t=w.s*w.l.indexOf(ch)*360/w.l.length*Math.PI/180;return (200+w.r*Math.cos(t))+','+(200+w.r*Math.sin(t))};
 const posAny=ch=>pos(wheels.findIndex(w=>w.l.includes(ch)),ch);
-// Connections follow FULL SPELLINGS, drawn in spelling order across the
-// rings on the static chart: blue = the day letter's spelling chain,
-// green = the sign letter's spelling chain. Final forms (ף ן ך) stand
-// on their letter's node (פ נ כ).
-const spell={'ב':'בית','ג':'גימל','ד':'דלת','כ':'כפ','פ':'פא','ר':'ריש','ת':'תו','ה':'הא','ו':'וו','ז':'זינ','ח':'חית','ט':'טית','י':'יוד','ל':'למד','נ':'נונ','ס':'סמכ','ע':'עינ','צ':'צדי','ק':'קופ'};
-const lname={'א':'Alef','ב':'Beth','ג':'Gimel','ד':'Daleth','ה':'He','ו':'Vau','ז':'Zayin','ח':'Cheth','ט':'Teth','י':'Yod','כ':'Kaph','ל':'Lamed','מ':'Mem','נ':'Nun','ס':'Samekh','ע':'Ayin','פ':'Pe','צ':'Tzaddi','ק':'Qoph','ר':'Resh','ש':'Shin','ת':'Tau'};
-const chainG=add('g',{});
-const chainLines=['var(--chain-blue)','var(--chain-green)'].map(c=>{
-  const l=add('polyline',{fill:'none','stroke-width':3.4,'stroke-linejoin':'round','stroke-linecap':'round'},chainG);
-  l.style.stroke=c;l.style.opacity=.9;return l;
-});
-const haloG=add('g',{});
-wheels.forEach(w=>[...w.l].forEach((ch,i)=>{
-  const g=add('g',{}),o=add('circle',{r:17.5,'stroke-width':1.3},g),t=add('text',{},g);
-  t.textContent=ch;nodes.push({g,o,t,w,i,ch});
-}));
-const card=document.querySelector('#wheel-card');
-const info=[
- ['גִּימֶל','Gimel','Jupiter · left eye · peace and war · אֱלֹהִים','טֵית','Teth','Jupiter in Leo, 26° · right kidney · eating'],
- ['דָּלֶת','Daleth','Mars · right ear · wisdom and folly · יְהוָה','יוּד','Yod','Mars in Virgo, 8° · left kidney · sex'],
- ['כַּף','Kaph','Sun · left ear · wealth and poverty · יְהוָה צְבָאוֹת','עַיִן','Ayin','Sun in Capricorn, 1° · first stomach · play'],
- ['פֵּא','Pe','Venus · right nostril · beauty and ugliness · אֱלֹהִים צְבָאוֹת','נוּן','Nun','Venus in Scorpio, 16° · spleen · movement'],
- ['רֵישׁ','Resh','Mercury · left nostril · fertility and desolation · שַׁדַּי','סָמֶךְ','Samekh','Mercury in Sagittarius, 29° (about to cross into Capricorn) · bile · excitement'],
- ['תָּו','Tau','Moon · mouth · dominion and slavery · אֲדֹנָי','טֵית','Teth','Moon in Leo, 12° · right kidney · eating'],
- ['בֵּית','Beth','Saturn · right eye · life and death · אֵל','הֵא','He','Saturn in Aries, 7° · right hand · seeing']
-];
-function row(heb,name,text,c){return `<div><b style="color:${c}"><bdi lang="he">${heb}</bdi> ${name}</b><br>${text}</div>`}
-const chainNames=ch=>[...spell[ch]].map(c=>lname[c]).join(' – ');
-function fill(){if(allOn){card.innerHTML='<h2>Seven days</h2>'+days.map((d,i)=>`<div style="opacity:${off.has(i)?.35:1}">${d[0]} · <bdi lang="he">${d[1]} – ${d[2]}</bdi> · ${info[i][5].split(',')[0].split(' ·')[0].split(' (')[0]}</div>`).join('');return}const i=info[day];card.innerHTML=`<h2>${days[day][0]} December</h2>`
- +row('מֵם','Mem','Mother · water · gut · cold','var(--m)')
- +row(i[0],i[1],i[2],'var(--d)')+row(i[3],i[4],i[5],'var(--c)')
- +`<div><b>Full spellings</b><br><span aria-hidden="true" style="color:var(--chain-blue);font-weight:700">——</span> Blue, day letter: <bdi lang="he">${i[0]}</bdi> ${chainNames(days[day][1])}<br><span aria-hidden="true" style="color:var(--chain-green);font-weight:700">——</span> Green, sign letter: <bdi lang="he">${i[3]}</bdi> ${chainNames(days[day][2])}</div>`}
-let day=Math.max(0,days.findIndex((_,i)=>new Date(2026,11,21+i).toDateString()===new Date().toDateString()));
-const dayBtns=days.map((d,i)=>{
-  const b=document.createElement('button');
-  b.innerHTML=`<span class="day-btn-main">${d[0]} December</span><span class="day-btn-letter"><bdi lang="he">${d[1]}</bdi> ${lname[d[1]]}</span>`;b.setAttribute('aria-label',d[0]+' December, '+lname[d[1]]);b.setAttribute('aria-pressed','false');
-  b.onclick=()=>{day=i;allOn?setAll(false):show()};
-  document.querySelector('#wheel-days').appendChild(b);return b;
-});
-function draw(){
-  const seen=days.filter((_,i)=>!off.has(i));
-  const lit=allOn?['',seen.map(d=>d[1]).join(''),seen.map(d=>d[2]).join('')]:['מ',days[day][1],days[day][2]];
-  wedges.forEach(({p,w,k,ch})=>{
-    const on=lit[k].includes(ch);
-    p.style.cssText=`fill:${on?w.c:'var(--card)'};fill-opacity:${on?.2:1};stroke:var(--rule)`;
+const SVGNS='http://www.w3.org/2000/svg';
+function add(tag,a,p){const n=document.createElementNS(SVGNS,tag);for(const k in a)n.setAttribute(k,a[k]);p.appendChild(n);return n}
+
+// ---- Clock Wheel (first wheel, General 24 Dec 2026) ----
+// Ported from approved prototype. Gating system intact: blue day
+// full spelling, green sign full spelling, numbered, gate jumping.
+  var CX=470, CY=470;
+  function polar(r,deg){ var a=deg*Math.PI/180; return [CX+r*Math.sin(a), CY-r*Math.cos(a)]; }
+  function f(n){ return Math.round(n*10)/10; }
+  function sector(r1,r2,a1,a2){
+    var p1=polar(r2,a1),p2=polar(r2,a2),p3=polar(r1,a2),p4=polar(r1,a1);
+    var large=(a2-a1)>180?1:0;
+    return "M"+f(p1[0])+" "+f(p1[1])+" A"+r2+" "+r2+" 0 "+large+" 1 "+f(p2[0])+" "+f(p2[1])+
+           " L"+f(p3[0])+" "+f(p3[1])+" A"+r1+" "+r1+" 0 "+large+" 0 "+f(p4[0])+" "+f(p4[1])+" Z";
+  }
+  function arc(r,a1,a2){
+    var p1=polar(r,a1),p2=polar(r,a2),large=(a2-a1)>180?1:0;
+    return "M"+f(p1[0])+" "+f(p1[1])+" A"+r+" "+r+" 0 "+large+" 1 "+f(p2[0])+" "+f(p2[1]);
+  }
+  var NS="http://www.w3.org/2000/svg";
+  function el(tag,attrs,parent,text){
+    var e=document.createElementNS(NS,tag);
+    for(var k in attrs) e.setAttribute(k,attrs[k]);
+    if(text!=null) e.textContent=text;
+    if(parent) parent.appendChild(e);
+    return e;
+  }
+
+  /* Twelve simples, clockwise from He. Each carries its Hebrew
+     month and the English range it straddles: Hebrew months run
+     mid-date to mid-date, so no English month translates
+     directly — Nisan is mid-Mar to mid-Apr, Adar mid-Feb to
+     mid-Mar at twelve. Ranges are approximate; the Hebrew
+     months shift against the English year to year. */
+  var children=[
+    {name:"He",    heb:"הֵא",   glyph:"ה", sign:"Aries",       month:"Nisan",    range:"mid-Mar – mid-Apr", engPair:["Mar","Apr"],     angle:30},
+    {name:"Vau",   heb:"וָו",   glyph:"ו", sign:"Taurus",      month:"Iyar",     range:"mid-Apr – mid-May", engPair:["Apr","May"],       angle:60},
+    {name:"Zayin", heb:"זַיִן", glyph:"ז", sign:"Gemini",      month:"Sivan",    range:"mid-May – mid-Jun", engPair:["May","Jun"],      angle:90},
+    {name:"Cheth", heb:"חֵית",  glyph:"ח", sign:"Cancer",      month:"Tammuz",   range:"mid-Jun – mid-Jul", engPair:["Jun","Jul"],      angle:120},
+    {name:"Teth",  heb:"טֵית",  glyph:"ט", sign:"Leo",         month:"Av",       range:"mid-Jul – mid-Aug", engPair:["Jul","Aug"],    angle:150},
+    {name:"Yod",   heb:"יוּד",  glyph:"י", sign:"Virgo",       month:"Elul",     range:"mid-Aug – mid-Sep", engPair:["Aug","Sep"], angle:180},
+    {name:"Lamed", heb:"לָמֶד", glyph:"ל", sign:"Libra",       month:"Tishri",   range:"mid-Sep – mid-Oct", engPair:["Sep","Oct"],   angle:210},
+    {name:"Nun",   heb:"נוּן",  glyph:"נ", sign:"Scorpio",     month:"Cheshvan", range:"mid-Oct – mid-Nov", engPair:["Oct","Nov"],  angle:240},
+    {name:"Samekh",heb:"סָמֶךְ",glyph:"ס", sign:"Sagittarius", month:"Kislev",   range:"mid-Nov – mid-Dec", engPair:["Nov","Dec"],  angle:270},
+    {name:"Ayin",  heb:"עַיִן", glyph:"ע", sign:"Capricorn",   month:"Tevet",    range:"mid-Dec – mid-Jan", engPair:["Dec","Jan"],   angle:300},
+    {name:"Tzaddi",heb:"צַדִּי",glyph:"צ", sign:"Aquarius",    month:"Shevat",   range:"mid-Jan – mid-Feb", engPair:["Jan","Feb"],  angle:330},
+    {name:"Qoph",  heb:"קוֹף",  glyph:"ק", sign:"Pisces",      month:"Adar",     range:"mid-Feb – mid-Mar", engPair:["Feb","Mar"],     angle:0}
+  ];
+  var byName={}; children.forEach(function(c){byName[c.name]=c;});
+
+  /* The English ring, offset half a segment (15 degrees) against
+     the sign ring: each English segment boundary falls at the
+     centre of a Hebrew wedge, each label sits centred between
+     two wedges, and each English month straddles the second half
+     of one Hebrew month and the first half of the next — April
+     between He of Nisan and Vau of Iyar, March between Qoph of
+     Adar at twelve and He of Nisan. Clockwise from March. */
+  var englishMonths=[
+    {eng:"Mar", engFull:"March",     angle:15,  pair:["Qoph","He"]},
+    {eng:"Apr", engFull:"April",     angle:45,  pair:["He","Vau"]},
+    {eng:"May", engFull:"May",       angle:75,  pair:["Vau","Zayin"]},
+    {eng:"Jun", engFull:"June",      angle:105, pair:["Zayin","Cheth"]},
+    {eng:"Jul", engFull:"July",      angle:135, pair:["Cheth","Teth"]},
+    {eng:"Aug", engFull:"August",    angle:165, pair:["Teth","Yod"]},
+    {eng:"Sep", engFull:"September", angle:195, pair:["Yod","Lamed"]},
+    {eng:"Oct", engFull:"October",   angle:225, pair:["Lamed","Nun"]},
+    {eng:"Nov", engFull:"November",  angle:255, pair:["Nun","Samekh"]},
+    {eng:"Dec", engFull:"December",  angle:285, pair:["Samekh","Ayin"]},
+    {eng:"Jan", engFull:"January",   angle:315, pair:["Ayin","Tzaddi"]},
+    {eng:"Feb", engFull:"February",  angle:345, pair:["Tzaddi","Qoph"]}
+  ];
+  var engByName={}; englishMonths.forEach(function(m){engByName[m.eng]=m;});
+
+  var parents=[
+    {name:"Tau",   heb:"תָּו",   glyph:"ת", day:"Shabbat",   planet:"Moon",    kids:["Cheth"],
+     note:"Tau stands at <strong>twelve</strong> — Shabbat, the Moon, ruling Cheth of Cancer in Tammuz."},
+    {name:"Beth",  heb:"בֵּית",  glyph:"ב", day:"Sunday",    planet:"Saturn",  kids:["Ayin","Tzaddi"],
+     note:"First after the top. Beth's children are <strong>both cold months, both Mem</strong> — Ayin of Capricorn in Tevet, mid-December to mid-January, and Tzaddi of Aquarius in Shevat, mid-January to mid-February."},
+    {name:"Gimel", heb:"גִּימֶל",glyph:"ג", day:"Monday",    planet:"Jupiter", kids:["Samekh","Qoph"],
+     note:"Gimel of Jupiter rules Samekh of Sagittarius, where Kislev opens the cold in mid-November, and Qoph of Pisces, Adar mid-February to mid-March, at twelve."},
+    {name:"Daleth",heb:"דָּלֶת", glyph:"ד", day:"Tuesday",   planet:"Mars",    kids:["He","Nun"],
+     note:"Daleth of Mars rules He of Aries — first of the children, Nisan mid-March to mid-April — and Nun of Scorpio in Cheshvan."},
+    {name:"Kaph",  heb:"כַּף",   glyph:"כ", day:"Wednesday", planet:"Sun",     kids:["Teth"],
+     note:"Kaph of the Sun rules Teth of Leo alone, at the heart of Shin's hot summer."},
+    {name:"Pe",    heb:"פֵּא",   glyph:"פ", day:"Thursday",  planet:"Venus",   kids:["Vau","Lamed"],
+     note:"Pe of Venus rules Vau of Taurus in Iyar, mid-April to mid-May, and Lamed of Libra in Tishri, mid-September to mid-October — spring and autumn, Alef's breath both."},
+    {name:"Resh",  heb:"רֵישׁ",  glyph:"ר", day:"Friday",    planet:"Mercury", kids:["Zayin","Yod"],
+     note:"Resh of Mercury rules Zayin of Gemini in Sivan and Yod of Virgo in Elul, last before Shabbat returns to twelve."}
+  ];
+  parents.forEach(function(p,i){ p.angle=i*360/7; });
+  var parentOf={};
+  parents.forEach(function(p){ p.kids.forEach(function(k){ parentOf[k]=p; }); });
+
+  /* Mothers stand OUTSIDE the wheel only, beyond the English
+     month ring: seasonal bands with glyph markers. Alef's gate
+     stands at its spring marker; the autumn marker is the band
+     returning. */
+  var mothers=[
+    {name:"Mem",   heb:"מֵם",   glyph:"מ", color:"var(--clock-mem)",  a1:255, a2:345, badge:315, gate:true},  /* cold: Kislev -> mid-Feb */
+    {name:"Shin",  heb:"שִׁין", glyph:"ש", color:"var(--clock-shin)", a1:105, a2:195, badge:150, gate:true},  /* hot: summer */
+    {name:"Alef",  heb:"אָלֶף", glyph:"א", color:"var(--clock-alef)", a1:15,  a2:105, badge:60,  gate:true},  /* breath: spring, the gate */
+    {name:"Alef",  heb:"אָלֶף", glyph:"א", color:"var(--clock-alef)", a1:195, a2:255, badge:225, gate:false}  /* breath: autumn, band returning */
+  ];
+
+  /* The gating system, restored from the 231 wheel: connections
+     follow FULL SPELLINGS, gate jumping letter to letter in
+     spelling order. Blue = the day letter's spelling chain,
+     green = the sign letter's. Final forms stand on their
+     letter's node. No father-to-children wires are drawn;
+     alignment remains as labels and bands only. */
+  var spell={"ב":"בית","ג":"גימל","ד":"דלת","כ":"כפ","פ":"פא","ר":"ריש","ת":"תו",
+             "ה":"הא","ו":"וו","ז":"זינ","ח":"חית","ט":"טית","י":"יוד","ל":"למד",
+             "נ":"נונ","ס":"סמכ","ע":"עינ","צ":"צדי","ק":"קופ"};
+  var lname={"א":"Alef","ב":"Beth","ג":"Gimel","ד":"Daleth","ה":"He","ו":"Vau","ז":"Zayin",
+             "ח":"Cheth","ט":"Teth","י":"Yod","כ":"Kaph","ל":"Lamed","מ":"Mem","נ":"Nun",
+             "ס":"Samekh","ע":"Ayin","פ":"Pe","צ":"Tzaddi","ק":"Qoph","ר":"Resh","ש":"Shin","ת":"Tau"};
+  var pointed={};
+  parents.forEach(function(p){ pointed[p.glyph]=p.heb; });
+  children.forEach(function(c){ pointed[c.glyph]=c.heb; });
+  mothers.forEach(function(m){ pointed[m.glyph]=m.heb; });
+  function chainGlyphs(glyph){ return spell[glyph].split(""); }
+  function chainNames(glyph){ return chainGlyphs(glyph).map(function(g){return lname[g];}).join(" → "); }
+
+  var svg=document.getElementById("wheel-svg");
+  /* Inside out: day ring, sign ring, English month ring on top of
+     the wheel sharing the sign ring's outer edge but offset half
+     a segment against it, then the mothers' markers beyond it. */
+  var R_MOTHER=438,
+      R_MONTH_OUT=414, R_MONTH_IN=364, R_MONTH_LABEL=389,
+      R_SIGN_OUT=364, R_SIGN_IN=268, R_SIGN_NODE=316,
+      R_DAY_OUT=214, R_DAY_IN=128, R_DAY_NODE=171;
+
+  /* Bare face layers: bands, wedges (months, signs, days), letter
+     discs, gate chains, glyphs and month labels, then number
+     badges. Nothing else on the face. */
+  var gBand=el("g",{},svg), gWedges=el("g",{},svg), gDiscs=el("g",{},svg),
+      gChains=el("g",{},svg), gGlyphs=el("g",{},svg), gMarks=el("g",{},svg);
+
+  mothers.forEach(function(m){
+    var arcEl=el("path",{d:arc(R_MOTHER,m.a1,m.a2),"class":"mother-arc"},gBand);
+    arcEl.style.stroke=m.color;
+    var bp=polar(R_MOTHER,m.badge);
+    var badgeEl=el("circle",{cx:f(bp[0]),cy:f(bp[1]),r:22,"class":"mother-badge"},gDiscs);
+    badgeEl.style.fill=m.color;
+    el("text",{x:f(bp[0]),y:f(bp[1]),"class":"badge-glyph","font-size":"25",lang:"he"},gGlyphs,m.glyph);
   });
-  nodes.forEach(n=>{
-    const t=n.w.s*n.i*360/n.w.l.length*Math.PI/180,on=lit[wheels.indexOf(n.w)].includes(n.ch);
-    n.g.setAttribute('transform',`translate(${200+n.w.r*Math.cos(t)} ${200+n.w.r*Math.sin(t)})`);
-    // Lit letter stands on a filled disc; unlit, the glyph stands in its
-    // wedge with no button around it.
-    n.o.style.cssText=`fill:${on?n.w.c:'transparent'};stroke:${on?n.w.c:'transparent'}`;
-    n.t.style.fill=on?'var(--bg)':n.w.c;
+
+  /* English month ring on top of the wheel, offset half a
+     segment: boundaries at the centres of the Hebrew wedges,
+     labels centred between wedges, clockwise with the chart —
+     Mar between Qoph of Adar and He of Nisan, Apr between He
+     and Vau, round to Feb between Tzaddi and Qoph. Labels ride
+     the arc; on the lower half the arc is drawn back the other
+     way so the month reads upright, never upside down. Tap an
+     English month for both Hebrew months it straddles. */
+  var monthWedges={}, monthLabels={}, monthHalves={};
+  var gDefs=el("defs",{},svg);
+  englishMonths.forEach(function(m,i){
+    var a=byName[m.pair[0]], b=byName[m.pair[1]];
+    var w=el("path",{d:sector(R_MONTH_IN,R_MONTH_OUT,m.angle-15,m.angle+15),
+      "class":"wedge "+(i%2?"alt":"plain"),tabindex:"0",role:"button",
+      "aria-label":m.engFull+", straddling the second half of "+a.month+" ("+a.name+" of "+a.sign+
+        ", "+a.range+" approx.) and the first half of "+b.month+" ("+b.name+" of "+b.sign+
+        ", "+b.range+" approx.). Tap for both green chains."},gWedges);
+    monthWedges[m.eng]=w;
+    (function(m,w){
+      w.addEventListener("click",function(){selectEnglish(m.eng);});
+      w.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();selectEnglish(m.eng);}});
+    })(m,w);
+    var flip=m.angle>90&&m.angle<270;
+    var a1=flip?m.angle+13:m.angle-13, a2=flip?m.angle-13:m.angle+13;
+    var p1=polar(R_MONTH_LABEL,a1), p2=polar(R_MONTH_LABEL,a2);
+    el("path",{id:"month-arc-"+i,
+      d:"M"+f(p1[0])+" "+f(p1[1])+" A"+R_MONTH_LABEL+" "+R_MONTH_LABEL+" 0 0 "+(flip?0:1)+" "+f(p2[0])+" "+f(p2[1])},gDefs);
+    var t=el("text",{"class":"month-label","dominant-baseline":"central"},gGlyphs);
+    var tp=el("textPath",{href:"#month-arc-"+i,startOffset:"50%","text-anchor":"middle"},t,m.eng.toUpperCase());
+    tp.setAttributeNS("http://www.w3.org/1999/xlink","xlink:href","#month-arc-"+i);
+    monthLabels[m.eng]=t;
   });
-  // Blue day-spelling chain and green sign-spelling chain for this day,
-  // vertices ringed in their line's colour (both rings where a letter
-  // stands in both spellings).
-  const chains=[spell[days[day][1]],spell[days[day][2]]];
-  chains.forEach((ch,k)=>chainLines[k].setAttribute('points',[...ch].map(posAny).join(' ')));
-  while(haloG.firstChild)haloG.removeChild(haloG.firstChild);
-  chains.forEach((ch,k)=>{
-    [...new Set(ch)].forEach(c=>{
-      const [x,y]=posAny(c).split(','),both=chains[0].includes(c)&&chains[1].includes(c);
-      const h=add('circle',{cx:x,cy:y,r:both?(k?21.8:19):19.8,fill:'none','stroke-width':2.6},haloG);
-      h.style.stroke=k?'var(--chain-green)':'var(--chain-blue)';
+  /* The two half-segments each Hebrew month occupies on the
+     English ring, lit when that sign is shown — the straddle
+     made visible, half in one English month, half in the next. */
+  children.forEach(function(c){
+    monthHalves[c.name]=[
+      el("path",{d:sector(R_MONTH_IN,R_MONTH_OUT,c.angle-15,c.angle),"class":"month-half"},gWedges),
+      el("path",{d:sector(R_MONTH_IN,R_MONTH_OUT,c.angle,c.angle+15),"class":"month-half"},gWedges)
+    ];
+  });
+
+  /* sign wedges: glyph discs only, tap for that sign's green chain */
+  var signWedges={}, signGlyphs={};
+  children.forEach(function(c,i){
+    var w=el("path",{d:sector(R_SIGN_IN,R_SIGN_OUT,c.angle-15,c.angle+15),
+      "class":"wedge "+(i%2?"alt":"plain"),tabindex:"0",role:"button",
+      "aria-label":c.name+" "+c.sign+", "+c.month+", "+c.range+" approx. on the outer ring, ruled by "+parentOf[c.name].name+
+        ". Spelling "+chainNames(c.glyph)+". Tap for its green chain."},gWedges);
+    signWedges[c.name]=w;
+    (function(c,w){
+      w.addEventListener("click",function(){selectSign(c.name);});
+      w.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();selectSign(c.name);}});
+    })(c,w);
+    var np=polar(R_SIGN_NODE,c.angle);
+    el("circle",{cx:f(np[0]),cy:f(np[1]),r:32,"class":"node-disc"},gDiscs);
+    signGlyphs[c.name]=el("text",{x:f(np[0]),y:f(np[1]),"class":"node-glyph","font-size":"39",lang:"he"},gGlyphs,c.glyph);
+  });
+
+  /* day wedges: glyph discs only, tap for the day and both children */
+  var dayWedges={}, dayGlyphs={};
+  parents.forEach(function(p,i){
+    var half=180/7;
+    var w=el("path",{d:sector(R_DAY_IN,R_DAY_OUT,p.angle-half,p.angle+half),
+      "class":"wedge "+(i%2?"alt":"plain"),tabindex:"0",role:"button",
+      "aria-label":p.name+" "+p.day+" "+p.planet+". Spelling "+chainNames(p.glyph)+
+        ". Tap for its blue chain and the green chains of its children."},gWedges);
+    dayWedges[p.name]=w;
+    (function(p,w){
+      w.addEventListener("click",function(){selectDay(p.name);});
+      w.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();selectDay(p.name);}});
+    })(p,w);
+    var np=polar(R_DAY_NODE,p.angle);
+    el("circle",{cx:f(np[0]),cy:f(np[1]),r:32,"class":"node-disc"},gDiscs);
+    dayGlyphs[p.name]=el("text",{x:f(np[0]),y:f(np[1]),"class":"node-glyph","font-size":"39",lang:"he"},gGlyphs,p.glyph);
+  });
+
+  [R_MONTH_OUT,R_SIGN_OUT,R_SIGN_IN,R_DAY_OUT,R_DAY_IN].forEach(function(r){
+    el("circle",{cx:CX,cy:CY,r:r,"class":"ring-line"},gWedges);
+  });
+
+  /* every letter's gate position on the bare chart */
+  var vertex={};
+  mothers.forEach(function(m){
+    if(!m.gate) return;
+    var bp=polar(R_MOTHER,m.badge);
+    vertex[m.glyph]={x:bp[0],y:bp[1],angle:m.badge,type:"mother"};
+  });
+  parents.forEach(function(p){
+    var np=polar(R_DAY_NODE,p.angle);
+    vertex[p.glyph]={x:np[0],y:np[1],angle:p.angle,type:"day"};
+  });
+  children.forEach(function(c){
+    var np=polar(R_SIGN_NODE,c.angle);
+    vertex[c.glyph]={x:np[0],y:np[1],angle:c.angle,type:"sign"};
+  });
+
+  /* day buttons + alignment rows: information lives here, not on the face */
+  var btnWrap=document.getElementById("dayButtons");
+  var rowWrap=document.getElementById("rows");
+  var buttons={}, rows={};
+  parents.forEach(function(p){
+    var b=document.createElement("button");
+    b.type="button"; b.className="day-btn"+(p.name==="Tau"?" wide":"");
+    b.setAttribute("aria-pressed","false");
+    b.innerHTML='<span class="g" lang="he">'+p.glyph+'</span><span><b>'+p.name+'</b><small>'+p.day.toUpperCase()+' · '+p.planet.toUpperCase()+(p.name==="Tau"?" · 12:00":"")+'</small></span>';
+    b.addEventListener("click",function(){selectDay(p.name);});
+    btnWrap.appendChild(b); buttons[p.name]=b;
+
+    if(!rowWrap){ rows[p.name]={setAttribute:function(){}}; return; }
+    var r=document.createElement("button");
+    r.type="button"; r.className="row"; r.setAttribute("aria-pressed","false");
+    var kidHtml=p.kids.map(function(k){var c=byName[k];
+      return '<span><span class="heb" lang="he">'+c.glyph+'</span> '+c.name+' · '+c.sign+' · '+c.month+' · '+c.range+'</span>';}).join("");
+    r.innerHTML='<span class="p"><span class="g" lang="he">'+p.glyph+'</span><b>'+p.name+'</b> <span class="heb" lang="he" dir="rtl">'+p.heb+'</span></span>'+
+      '<span class="d">'+p.day.toUpperCase()+'<br>'+p.planet.toUpperCase()+'</span>'+
+      '<span class="c">'+kidHtml+'</span>';
+    r.addEventListener("click",function(){selectDay(p.name);});
+    rowWrap.appendChild(r); rows[p.name]=r;
+  });
+
+  function clearGroup(g){ while(g.firstChild) g.removeChild(g.firstChild); }
+
+  function drawSegment(kind,a,b,dense){
+    var s=dense?0.72:1; /* chevrons shrink when every gate is drawn */
+    if(a.x===b.x&&a.y===b.y){
+      /* a spelling that stands on its own letter twice — Vau = Vau–Vau —
+         draws as a loop on its own gate */
+      el("circle",{cx:f(a.x),cy:f(a.y),r:38,"class":"chain-casing"},gChains);
+      el("circle",{cx:f(a.x),cy:f(a.y),r:38,"class":"chain-line "+kind},gChains);
+      el("polygon",{points:f(a.x+9*s)+","+f(a.y-38)+" "+f(a.x-6*s)+","+f(a.y-38-6*s)+" "+f(a.x-6*s)+","+f(a.y-38+6*s),
+        "class":"chain-arrow "+kind},gChains);
+      return;
+    }
+    var dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy);
+    var bow=Math.min(20,len*0.1);
+    var cxp=(a.x+b.x)/2+(dy/len)*bow, cyp=(a.y+b.y)/2-(dx/len)*bow;
+    var d="M"+f(a.x)+" "+f(a.y)+" Q"+f(cxp)+" "+f(cyp)+" "+f(b.x)+" "+f(b.y);
+    el("path",{d:d,"class":"chain-casing"},gChains);
+    el("path",{d:d,"class":"chain-line "+kind},gChains);
+    /* small chevron along the jump, so the gate's direction reads */
+    var t=0.62, mt=1-t;
+    var px=mt*mt*a.x+2*mt*t*cxp+t*t*b.x, py=mt*mt*a.y+2*mt*t*cyp+t*t*b.y;
+    var tx=2*mt*(cxp-a.x)+2*t*(b.x-cxp), ty=2*mt*(cyp-a.y)+2*t*(b.y-cyp);
+    var tl=Math.hypot(tx,ty); tx/=tl; ty/=tl;
+    el("polygon",{points:
+      f(px+tx*9*s)+","+f(py+ty*9*s)+" "+
+      f(px-tx*6*s-ty*6*s)+","+f(py-ty*6*s+tx*6*s)+" "+
+      f(px-tx*6*s+ty*6*s)+","+f(py-ty*6*s-tx*6*s),
+      "class":"chain-arrow "+kind},gChains);
+  }
+
+  function drawChains(chains,dense){
+    clearGroup(gChains); clearGroup(gMarks);
+    /* green first, blue over it: the day spelling leads */
+    chains.slice().reverse().forEach(function(ch){
+      for(var i=0;i<ch.glyphs.length-1;i++){
+        drawSegment(ch.kind,vertex[ch.glyphs[i]],vertex[ch.glyphs[i+1]],dense);
+      }
     });
+    /* rings on every visited gate, both colours where a letter
+       stands in both spellings */
+    var ringCols={}, badges={};
+    chains.forEach(function(ch){
+      ch.glyphs.forEach(function(g,i){
+        ringCols[g]=ringCols[g]||[];
+        if(ringCols[g].indexOf(ch.kind)<0) ringCols[g].push(ch.kind);
+        badges[g]=badges[g]||[];
+        badges[g].push({kind:ch.kind,num:i+1});
+      });
+    });
+    Object.keys(ringCols).forEach(function(g){
+      var v=vertex[g], base=(v.type==="mother"?(dense?26:28):(dense?34:37));
+      var cols=ringCols[g].slice().sort(function(x){return x==="blue"?-1:1;});
+      cols.forEach(function(kind,i){
+        el("circle",{cx:f(v.x),cy:f(v.y),r:base+i*(dense?5:6),"class":"vertex-ring "+kind},gMarks);
+      });
+    });
+    /* numbers in spelling order, set just inside each gate —
+       beside a mother's outside marker, along her band. In Show
+       all a busy gate (Yod above all) fans its smaller numbers
+       wider, on two arcs, so every number stays readable. */
+    Object.keys(badges).forEach(function(g){
+      var v=vertex[g], list=badges[g], a=v.angle*Math.PI/180;
+      var dir=(v.type==="mother")?[Math.cos(a),Math.sin(a)]:[-Math.sin(a),Math.cos(a)];
+      var dist=(v.type==="mother"?(dense?40:42):(dense?50:54));
+      var step=list.length>1?(dense?Math.min(0.5,1.9/(list.length-1)):0.55):0;
+      list.forEach(function(bd,i){
+        var rot=(i-(list.length-1)/2)*step;
+        var d=dist+((dense&&list.length>4&&i%2)?19:0);
+        var rx=dir[0]*Math.cos(rot)-dir[1]*Math.sin(rot);
+        var ry=dir[0]*Math.sin(rot)+dir[1]*Math.cos(rot);
+        var bx=v.x+rx*d, by=v.y+ry*d;
+        el("circle",{cx:f(bx),cy:f(by),r:(dense?9:12),"class":"gate-badge "+bd.kind},gMarks);
+        el("text",{x:f(bx),y:f(by),"class":"badge-num"},gMarks,String(bd.num));
+      });
+    });
+  }
+
+  function stepsHtml(kind,glyph){
+    var items=chainGlyphs(glyph).map(function(g,i){
+      return '<li><span class="step-num '+kind+'">'+(i+1)+'</span>'+
+        '<span class="g" lang="he">'+g+'</span><b>'+lname[g]+'</b>'+
+        '<span class="pt heb" lang="he" dir="rtl">'+pointed[g]+'</span></li>';
+    }).join("");
+    return '<ol class="steps">'+items+'</ol>';
+  }
+
+  /* one spelling as a side-panel row, for the Show all listing */
+  function allRowHtml(kind,name,heb,glyph,extra){
+    return '<div class="all-row"><div class="all-owner">'+
+      '<span class="g" lang="he">'+glyph+'</span>'+
+      '<b>'+name+' <span class="heb" lang="he" dir="rtl">'+heb+'</span></b>'+
+      '<span class="all-extra">'+extra+'</span></div>'+
+      stepsHtml(kind,glyph)+'</div>';
+  }
+
+  var selFather="Beth", selChild=null, selEnglish=null, showAll=false;
+  function selectDay(name){ selFather=name; selChild=null; selEnglish=null; showAll=false; render(); }
+  function selectSign(name){
+    if(!showAll&&!selEnglish&&selChild===name){ selectDay(selFather); return; }
+    selFather=parentOf[name].name; selChild=name; selEnglish=null; showAll=false; render();
+  }
+  /* An English month belongs to no one Hebrew month: tapping it
+     shows the second half of one and the first half of the next,
+     both green chains together. Tap it again to return. */
+  function selectEnglish(eng){
+    if(!showAll&&selEnglish===eng){ selectDay(selFather); return; }
+    selEnglish=eng; selChild=null; showAll=false; render();
+  }
+  document.getElementById("showAllBtn").addEventListener("click",function(){
+    showAll=!showAll; render();
   });
-  dayBtns.forEach((b,i)=>b.setAttribute('aria-pressed',!allOn&&i===day));
-  links.style.display=allOn?'':'none';
-  chainG.style.display=haloG.style.display=allOn?'none':'';
-  days.forEach((d,i)=>{paths[i].setAttribute('points',pos(1,d[1])+' '+pos(2,d[2]));paths[i].style.display=off.has(i)?'none':''});
-}
-// The chart never turns: a day change only re-highlights the letters where
-// they stand and updates the card, so planet/day alignment is seen as-is.
-function show(){fill();draw()}
-function next(){if(allOn){setAll(false);return}day=(day+1)%days.length;show()}
-function polar(e){
-  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-  return{r:Math.hypot(p.x-200,p.y-200),a:Math.atan2(p.y-200,p.x-200)*180/Math.PI};
-}
-svg.addEventListener('click',e=>{allOn?pick(polar(e)):next()});
-svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}});
-const more=document.querySelector('#wheel-more');
-function setAll(v){
-  allOn=v;more.setAttribute('aria-pressed',allOn);
-  more.textContent=allOn?'Back to one day':'Show all connections';show();
-}
-more.onclick=()=>setAll(!allOn);
-show();
-// Native Chart: the same static directions, each letter centred in its own
+
+  function clearMonthMarks(){
+    englishMonths.forEach(function(m){
+      monthWedges[m.eng].classList.remove("sel-sign");
+      monthLabels[m.eng].classList.remove("sel-sign");
+    });
+    children.forEach(function(c){
+      monthHalves[c.name].forEach(function(h){h.classList.remove("on");});
+    });
+  }
+  /* Light the two half-segments a shown Hebrew month occupies on
+     the English ring, and the labels of both English months it
+     straddles. */
+  function markStraddle(c){
+    monthHalves[c.name].forEach(function(h){h.classList.add("on");});
+    c.engPair.forEach(function(e){ monthLabels[e].classList.add("sel-sign"); });
+  }
+
+  /* Show all: every blue day spelling and every green sign
+     spelling on the one bare face, mothers outside included.
+     The side panel lists all nineteen spellings so the numbers
+     on the face can be read against them. */
+  function renderAll(p){
+    parents.forEach(function(x){
+      dayWedges[x.name].classList.remove("sel-day");
+      dayGlyphs[x.name].classList.add("sel-day");
+      buttons[x.name].setAttribute("aria-pressed","false");
+      rows[x.name].setAttribute("aria-pressed","false");
+    });
+    children.forEach(function(c){
+      signWedges[c.name].classList.remove("sel-sign");
+      signGlyphs[c.name].classList.add("sel-sign");
+    });
+    clearMonthMarks();
+
+    var chains=[];
+    parents.forEach(function(x){ chains.push({kind:"blue",glyphs:chainGlyphs(x.glyph)}); });
+    children.forEach(function(c){ chains.push({kind:"green",glyphs:chainGlyphs(c.glyph)}); });
+    drawChains(chains,true);
+
+    svg.setAttribute("aria-label",
+      "Bare alphabet chart running clockwise, twelve to twelve, showing all gates at once: "+
+      "the seven blue day spellings and the twelve green sign spellings, numbered in spelling order, "+
+      "jumping out over the English month ring, offset half a segment so Nisan runs mid-March to mid-April and Adar mid-February to mid-March — "+
+      "to the Alef, Mem and Shin markers beyond it where a spelling calls a mother.");
+
+    document.getElementById("dGlyph").textContent="א";
+    document.getElementById("dTitle").innerHTML='All gates <span class="heb" lang="he" dir="rtl">א–ת</span>';
+    document.getElementById("dSub").textContent="7 BLUE DAY SPELLINGS · 12 GREEN SIGN SPELLINGS";
+    document.getElementById("dBlue").innerHTML=
+      '<div class="chain-title blue">Blue — every day spelling, in clock order from twelve</div>'+
+      '<div class="all-list">'+parents.map(function(x){
+        return allRowHtml("blue",x.name,x.heb,x.glyph,x.day+" · "+x.planet);
+      }).join("")+'</div>';
+    document.getElementById("dChildren").innerHTML=
+      '<div class="chain-title green">Green — every sign spelling, He of Aries first to Qoph of Pisces last</div>'+
+      '<div class="all-list">'+children.map(function(c){
+        return allRowHtml("green",c.name,c.heb,c.glyph,c.sign+" · "+c.month+" · "+c.range+" approx. · ruled by "+parentOf[c.name].name);
+      }).join("")+'</div>';
+    document.getElementById("dNote").innerHTML=
+      "The whole gating system on one face — blue inside, green outside, both jumping out over the English month ring to <strong>Alef, Mem and Shin</strong> where a spelling calls a mother. "+
+      "Switch <strong>Show all</strong> off to return, or tap any day or sign to read one spelling alone, or an English month for the two Hebrew months it straddles.";
+  }
+
+  /* One English month, both Hebrew months it straddles: the
+     second half of the first, the first half of the next, both
+     green chains on the face and both ranges in the panel. */
+  function renderEnglish(m){
+    var pair=m.pair.map(function(k){return byName[k];});
+    parents.forEach(function(x){
+      dayWedges[x.name].classList.remove("sel-day");
+      dayGlyphs[x.name].classList.remove("sel-day");
+      buttons[x.name].setAttribute("aria-pressed","false");
+      rows[x.name].setAttribute("aria-pressed","false");
+    });
+    clearMonthMarks();
+    monthWedges[m.eng].classList.add("sel-sign");
+    monthLabels[m.eng].classList.add("sel-sign");
+    children.forEach(function(c){
+      var on=m.pair.indexOf(c.name)>-1;
+      signWedges[c.name].classList.toggle("sel-sign",on);
+      signGlyphs[c.name].classList.toggle("sel-sign",on);
+      if(on) markStraddle(c);
+    });
+    drawChains(pair.map(function(c){return {kind:"green",glyphs:chainGlyphs(c.glyph)};}));
+
+    svg.setAttribute("aria-label",
+      "Bare alphabet chart running clockwise, twelve to twelve. "+m.engFull+" selected on the English ring, "+
+      "straddling the second half of "+pair[0].month+" ("+pair[0].name+" of "+pair[0].sign+", "+pair[0].range+" approx.) "+
+      "and the first half of "+pair[1].month+" ("+pair[1].name+" of "+pair[1].sign+", "+pair[1].range+" approx.). "+
+      pair.map(function(c){return "Green sign spelling, "+c.name+", "+chainNames(c.glyph)+".";}).join(" "));
+
+    document.getElementById("dGlyph").textContent=pair[0].glyph+pair[1].glyph;
+    document.getElementById("dTitle").textContent=m.engFull;
+    document.getElementById("dSub").textContent=
+      ("SECOND HALF OF "+pair[0].month+" · FIRST HALF OF "+pair[1].month).toUpperCase();
+    document.getElementById("dBlue").innerHTML=
+      '<div class="chain-title green">Green — both Hebrew months '+m.engFull+' straddles</div>'+
+      '<p class="note" style="margin-top:0">'+pair[0].month+' runs <strong>'+pair[0].range+'</strong> and '+
+      pair[1].month+' <strong>'+pair[1].range+'</strong> (approx.), so '+m.engFull+
+      ' holds the end of one and the beginning of the next. No English month translates directly.</p>';
+    var kidsWrap=document.getElementById("dChildren");
+    kidsWrap.innerHTML=pair.map(function(c){
+      return '<div class="child-block">'+
+        '<button type="button" class="child-head" data-sign="'+c.name+'" aria-pressed="false">'+
+        '<span class="g" lang="he">'+c.glyph+'</span>'+
+        '<span><b>'+c.name+' <span class="heb" lang="he" dir="rtl">'+c.heb+'</span> · '+c.sign+'</b>'+
+        '<span>'+c.month+' · '+c.range+' approx. · ruled by '+parentOf[c.name].name+'</span></span>'+
+        '<span class="tap">tap · alone</span></button>'+
+        '<div class="chain-title green">Green — sign spelling · <span class="heb" lang="he" dir="rtl">'+c.heb+'</span> '+c.name+'</div>'+
+        stepsHtml("green",c.glyph)+'</div>';
+    }).join("");
+    kidsWrap.querySelectorAll("[data-sign]").forEach(function(btn){
+      btn.addEventListener("click",function(){selectSign(btn.getAttribute("data-sign"));});
+    });
+    document.getElementById("dNote").innerHTML=
+      "The English boundaries fall at the <strong>centres of the Hebrew wedges</strong> — that is the half-segment offset. "+
+      "Ranges are approximate; the Hebrew months move against the English year to year. Tap "+m.engFull+" again to return to "+selFather+".";
+  }
+
+  function render(){
+    var p=null;
+    parents.forEach(function(x){ if(x.name===selFather) p=x; });
+    if(!p) return;
+    svg.classList.toggle("show-all",showAll);
+    document.getElementById("showAllBtn").setAttribute("aria-pressed",showAll?"true":"false");
+    document.getElementById("showAllState").textContent=showAll?"On":"Off";
+    if(showAll){ renderAll(p); return; }
+    if(selEnglish){ renderEnglish(engByName[selEnglish]); return; }
+    var shownKids=selChild?[selChild]:p.kids;
+
+    parents.forEach(function(x){
+      var on=x.name===selFather;
+      dayWedges[x.name].classList.toggle("sel-day",on);
+      dayGlyphs[x.name].classList.toggle("sel-day",on);
+      buttons[x.name].setAttribute("aria-pressed",on?"true":"false");
+      rows[x.name].setAttribute("aria-pressed",on?"true":"false");
+    });
+    clearMonthMarks();
+    children.forEach(function(c){
+      var on=shownKids.indexOf(c.name)>-1;
+      signWedges[c.name].classList.toggle("sel-sign",on);
+      signGlyphs[c.name].classList.toggle("sel-sign",on);
+      if(on) markStraddle(c);
+    });
+
+    var chains=[{kind:"blue",glyphs:chainGlyphs(p.glyph)}];
+    shownKids.forEach(function(k){
+      chains.push({kind:"green",glyphs:chainGlyphs(byName[k].glyph)});
+    });
+    drawChains(chains);
+
+    svg.setAttribute("aria-label",
+      "Bare alphabet chart running clockwise, twelve to twelve. "+
+      p.name+", "+p.day+", "+p.planet+" selected. Blue day spelling "+chainNames(p.glyph)+". "+
+      shownKids.map(function(k){var c=byName[k];
+        return "Green sign spelling, "+c.name+" of "+c.sign+", "+c.month+", "+c.range+" approx. on the outer ring, "+chainNames(c.glyph)+".";}).join(" "));
+
+    document.getElementById("dGlyph").textContent=p.glyph;
+    document.getElementById("dTitle").innerHTML=p.name+' <span class="heb" lang="he" dir="rtl">'+p.heb+'</span>';
+    document.getElementById("dSub").textContent=(p.day+" · "+p.planet+(p.name==="Tau"?" · 12:00":"")).toUpperCase();
+    document.getElementById("dBlue").innerHTML=
+      '<div class="chain-title blue">Blue — day spelling · <span class="heb" lang="he" dir="rtl">'+p.heb+'</span> '+p.name+'</div>'+
+      stepsHtml("blue",p.glyph);
+
+    var kidsHtml=p.kids.map(function(k){
+      var c=byName[k], shown=shownKids.indexOf(k)>-1, focused=selChild===k;
+      var tag=focused?"shown alone · tap for both":(selChild?"tap to draw":"tap · alone");
+      var html='<div class="child-block">'+
+        '<button type="button" class="child-head" data-sign="'+k+'" aria-pressed="'+(focused?"true":"false")+'">'+
+        '<span class="g" lang="he">'+c.glyph+'</span>'+
+        '<span><b>'+c.name+' <span class="heb" lang="he" dir="rtl">'+c.heb+'</span> · '+c.sign+'</b>'+
+        '<span>'+c.month+' · '+c.range+' approx. · ruled by '+p.name+'</span></span>'+
+        '<span class="tap">'+tag+'</span></button>';
+      if(shown){
+        html+='<div class="chain-title green">Green — sign spelling · <span class="heb" lang="he" dir="rtl">'+c.heb+'</span> '+c.name+'</div>'+
+          stepsHtml("green",c.glyph);
+      }
+      return html+'</div>';
+    }).join("");
+    var kidsWrap=document.getElementById("dChildren");
+    kidsWrap.innerHTML=kidsHtml;
+    kidsWrap.querySelectorAll("[data-sign]").forEach(function(btn){
+      btn.addEventListener("click",function(){selectSign(btn.getAttribute("data-sign"));});
+    });
+    document.getElementById("dNote").innerHTML=p.note;
+  }
+  selectDay("Beth");
+
+// Native Chart: its static directions, each letter centred in its own
 // wedge — mothers 120°, seven sectors of 360/7, twelve sectors of 30°.
 // All seven days, each individually selectable for studying, all shown by
 // default. A selected day draws: its father -> children lines in the day's
@@ -400,7 +979,6 @@ show();
 // full-spelling chain of each child sign letter — every chain in spelling
 // order across the rings (Kaph = Kaph-Pe, Lamed = Lamed-Mem-Daleth, ...).
 const nsvg=document.querySelector('#native-svg');
-const bands=[[38,86],[98,146],[158,202]]; // same bands as first wheel: centres 62/122/180
 const pname={'ב':'בֵּית','ג':'גִּימֶל','ד':'דָּלֶת','כ':'כַּף','פ':'פֵּא','ר':'רֵישׁ','ת':'תָּו','ה':'הֵא','ו':'וָו','ז':'זַיִן','ח':'חֵית','ט':'טֵית','י':'יוּד','ל':'לָמֶד','נ':'נוּן','ס':'סָמֶךְ','ע':'עַיִן','צ':'צַדִּי','ק':'קוֹף'};
 const nativeDays=[
  {day:'Sunday',f:'ב',planet:'Saturn',col:'#4a5a9e',children:[['ע','Capricorn'],['צ','Aquarius']]},
