@@ -46,6 +46,16 @@ const GEMATRIA = {
   Samekh: 60, Ayin: 70, Peh: 80, Tzadi: 90, Kuf: 100, Resh: 200,
   Shin: 300, Tav: 400,
 };
+// Alphabet of Throne (24 December 2026): the five final forms,
+// values beyond Tau 400. Beyond 400 two ways — combine hundreds
+// (500 = Tau + Qoph) or the finals stand 500–900.
+const FINALS = [
+  { glyph: 'ך', value: 500, name: 'Final Kaph', pointed: 'כַּף סוֹפִית', base: 'Kaph', baseGlyph: 'כ', combined: 'Tau + Qoph' },
+  { glyph: 'ם', value: 600, name: 'Final Mem', pointed: 'מֵם סוֹפִית', base: 'Mem', baseGlyph: 'מ', combined: 'Tau + Resh' },
+  { glyph: 'ן', value: 700, name: 'Final Nun', pointed: 'נוּן סוֹפִית', base: 'Nun', baseGlyph: 'נ', combined: 'Tau + Shin' },
+  { glyph: 'ף', value: 800, name: 'Final Pe', pointed: 'פֵּא סוֹפִית', base: 'Pe', baseGlyph: 'פ', combined: 'Tau + Tau' },
+  { glyph: 'ץ', value: 900, name: 'Final Tzaddi', pointed: 'צַדִּי סוֹפִית', base: 'Tzaddi', baseGlyph: 'צ', combined: 'Tau + Tau + Qoph' },
+];
 const letters = ORDER.map((name) => ({
   gematria: GEMATRIA[name],
   name,
@@ -105,6 +115,22 @@ const letters = ORDER.map((name) => ({
               <li>{g.display} <span class="heb" lang="he">{g.pointed}</span> — {g.sign ? (<>{ORGAN_ICONS[g.organ] && (<span class={`organ-icon ${ORGAN_ICONS[g.organ]}`} aria-hidden="true"></span>)}{g.organ} · <span class={`sign-icon ${SIGN_ICONS[g.sign]}`} aria-hidden="true"></span>{g.month}</>) : g.titles}</li>
             ))}
           </ul>
+        </section>
+      ))}
+    </div>
+
+    <div class="throne-head" id="alphabet-of-throne">
+      <h3>Alphabet of Throne — the five finals</h3>
+      <p>Beyond Tau <span class="heb" lang="he">תָּו</span> 400, two ways: combine the hundreds, or the five final forms stand for 500–900. A final is written when its letter closes a word.</p>
+    </div>
+    <div class="alphabet-grid throne-grid" dir="rtl">
+      {FINALS.map((f) => (
+        <section class="card alphabet-letter throne-letter">
+          <div class="alphabet-glyph" lang="he">{f.glyph}</div>
+          <p class="alphabet-gematria"><span class="sign-badge" aria-label={`Gematria ${f.value}`}>{f.value}</span></p>
+          <h2>{f.name} <span class="heb" lang="he">{f.pointed}</span></h2>
+          <p class="alphabet-spelling">Final form of {f.base} <span class="heb" lang="he">{f.baseGlyph}</span></p>
+          <p class="alphabet-spelling">Or combined: {f.combined}</p>
         </section>
       ))}
     </div>
@@ -260,6 +286,11 @@ const letters = ORDER.map((name) => ({
     height: 1.25rem;
     margin-right: 0.3rem;
   }
+  .throne-head { margin: 56px 0 20px; }
+  .throne-head h3 { font-size: var(--t-xl); margin: 0 0 8px; }
+  .throne-head p { color: var(--ink-dim); max-width: 62ch; margin: 0; overflow-wrap: break-word; }
+  .alphabet-grid .throne-letter, .alphabet-grid .throne-letter p, .alphabet-grid .throne-letter h2 { text-align: center; }
+  .throne-letter .alphabet-glyph { margin-top: 0; text-align: center; }
   @media (max-width: 640px) {
     /* Phone: 16px container margins (global), card padding 20,
        gap 20, two cards across, strip scrolls sideways with
