@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PRAYER_ROWS } from '../lib/prayer.js';
 import { LETTERS } from '../lib/transits.js';
+import { hebrewNow } from '../lib/hebrew-day.js';
 import { letterRecord, letterFromGlyph, gatesOf, GATES, MONTHS } from '../lib/letters.js';
 import { DISPLAY as DISPLAY_BASE, canonicalName } from '../lib/mothers.js';
 import { PRAYER_ORDER, PRAYER_DIRECTION, britishName } from '../lib/prayer-order.js';
@@ -332,12 +333,14 @@ function todayNoteText(pair, date) {
 // visitor's own date and corrects the note on load, so a build near
 // midnight can never leave yesterday's letters standing.
 const _buildNow = new Date();
-const _toronto = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Toronto', weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(_buildNow);
+// Hebrew day, sunset to sunset (Toronto approx.): a build after
+// sunset already stands in tomorrow. The planet position is
+// worked out at the build instant; the note date is the
+// effective Hebrew date in Toronto.
+const _heb = hebrewNow(_buildNow);
+const _toronto = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Toronto', weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(_heb.date);
 const _tp = Object.fromEntries(_toronto.map((p) => [p.type, p.value]));
-const TODAY_BUILD = todayPair(
-  ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].indexOf(_tp.weekday),
-  _buildNow,
-);
+const TODAY_BUILD = todayPair(_heb.weekday, _buildNow);
 
 // ---- Today's gates ----
 // Each of today's two letters opens into its gates — the letters
@@ -1351,6 +1354,7 @@ function mobileTreeSvg() {
 
     <script id="tree-today-data" type="application/json" set:html={JSON.stringify(TODAY_DATA)}></script>
     <script>
+      import { hebrewNow, hebrewWeekday } from '../lib/hebrew-day.js';
       // Focus: one button sets the diagram's view, and the stylesheet
       // dims everything that does not belong to it — the chosen
       // direction's cards, lines and joined sefirot stay at full
@@ -1407,7 +1411,8 @@ function mobileTreeSvg() {
         const todayNote = document.getElementById('tree-today-note');
         const todayPicker = document.getElementById('tree-today-picker');
         const todayPickButtons = document.querySelectorAll('.tree-today-pick');
-        let todayPick = new Date().getDay();
+        // Hebrew day, sunset to sunset (Toronto approx.).
+        let todayPick = hebrewWeekday();
         const gatesNote = document.getElementById('tree-gates-note');
         const allGatesNote = document.getElementById('tree-allgates-note');
         const picker = document.getElementById('tree-allgates-picker');
@@ -1524,21 +1529,25 @@ function mobileTreeSvg() {
         // Today itself is the pre-selected day.
         const WEEK_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
         const WEEK_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        function weekDate(idx) {
-          const now = new Date();
-          return new Date(now.getFullYear(), now.getMonth(), now.getDate() + (idx - now.getDay()), now.getHours(), now.getMinutes());
-        }
         function computeWeekDay(idx) {
-          const date = weekDate(idx);
+          // Hebrew day, sunset to sunset: the week is anchored on
+          // the Hebrew today. The note shows the effective date;
+          // the planet position is worked out at the matching
+          // actual instant, so tonight's sky is read under the
+          // letter of the day that began at sunset.
+          const heb = hebrewNow();
+          const offset = idx - heb.weekday;
+          const date = new Date(heb.date.getTime() + offset * 86400000);
+          const at = new Date(Date.now() + offset * 86400000);
           const d = data.days[idx];
-          const s = data.signs[Math.floor(todayPlanetLon(d.planet, date) / 30) % 12];
+          const s = data.signs[Math.floor(todayPlanetLon(d.planet, at) / 30) % 12];
           return {
             date,
             day: { letter: d.letter, planet: d.planet, weekday: d.weekday },
             planet: { letter: s.letter, name: s.name, month: s.month, monthPointed: s.monthPointed, englishMonths: s.englishMonths, englishRange: s.englishRange },
           };
         }
-        function computeToday() { return computeWeekDay(new Date().getDay()); }
+        function computeToday() { return computeWeekDay(hebrewWeekday()); }
         function todayNoteText(pair) {
           const dd = data.paths[canon(pair.day.letter)].dir;
           const md = data.paths[canon(pair.planet.letter)].dir;

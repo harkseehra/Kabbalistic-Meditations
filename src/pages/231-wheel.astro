@@ -408,6 +408,7 @@ const sandboxData = [...PROPHET_GATES, ...DIVINE_NAME_GATES].map(
 
 <script>
 import { daySignLetter, sunLetter } from '../lib/transits.js';
+import { hebrewNow } from '../lib/hebrew-day.js';
 function initWheel(){
 const root=document.querySelector('.wheel-page');
 if(!root||root.dataset.bound)return;
@@ -1005,15 +1006,21 @@ const swatchNative=c=>`<span aria-hidden="true" style="color:${c};font-weight:70
 // mothers outside; English ring offset. Plain text, letters only.
 const tsvg=document.querySelector('#transit-svg');
 const transitNow=new Date();
-const transitSunday=new Date(transitNow.getFullYear(),transitNow.getMonth(),transitNow.getDate()-transitNow.getDay(),12);
+// Hebrew day, sunset to sunset (Toronto approx.): after sunset
+// today is already tomorrow, and the week shown is the week the
+// Hebrew day stands in. Day dates are taken at noon, before
+// sunset, so each day's sign stands as its civil weekday.
+const transitHeb=hebrewNow(transitNow);
+const transitEff=transitHeb.date;
+const transitSunday=new Date(transitEff.getFullYear(),transitEff.getMonth(),transitEff.getDate()-transitHeb.weekday,12);
 const transitWeek=nativeDays.map((d,i)=>{
   const date=new Date(transitSunday.getFullYear(),transitSunday.getMonth(),transitSunday.getDate()+i,12);
   const signGlyph=daySignLetter(date).letter.glyph;
   const sign=children.find(c=>c.glyph===signGlyph);
-  return {...d,date,signGlyph,sign,today:i===transitNow.getDay()};
+  return {...d,date,signGlyph,sign,today:i===transitHeb.weekday};
 });
 const transitMonth=children.find(c=>c.glyph===sunLetter(transitNow).glyph);
-let transitSel=transitNow.getDay(); // index, or 'all'
+let transitSel=transitHeb.weekday; // index, or 'all'
 const tBar=document.querySelector('#transit-days');
 const tAllBtn=document.createElement('button');
 tAllBtn.innerHTML='<span class="day-btn-main">Show all</span><span class="day-btn-letter">Seven days</span>';

@@ -625,6 +625,7 @@ th,td{padding:16px 20px}
     <script id="mothers-data" type="application/json" set:html={JSON.stringify(MOTHER_DATA)}></script>
     <script id="icons-data" type="application/json" set:html={JSON.stringify(ICON_DATA)}></script>
     <script>
+      import { hebrewNow } from '../lib/hebrew-day.js';
       (function () {
         /* ---- Data: Sefer Yetzirah on Sefaria, Warsaw 1884 ---- */
         var SIGNS = [
@@ -778,16 +779,21 @@ th,td{padding:16px 20px}
         function set(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; }
         function setHtml(id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; }
         var now = new Date();
+        // Hebrew day, sunset to sunset (Toronto approx.): after
+        // sunset the day letter and holy name are already
+        // tomorrow's. Sun, Moon and planet positions stay
+        // tonight's actual sky.
+        var heb = hebrewNow(now);
         var d = dayNumber(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate(), now.getUTCHours() + now.getUTCMinutes() / 60);
         var T = d / 36525;
         var earth = helio(ORBIT.Earth, T);
         var sunLon = norm360(earth.lon + 180);
         var moonLonVal = moonLon(now);
-        var day = DAYS[now.getDay()];
+        var day = DAYS[heb.weekday];
         var sun = SIGNS[sunSignIndex(now)];
         var moon = SIGNS[Math.floor(moonLonVal / 30) % 12];
 
-        set('today-date', now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + ' — the day letter, the sun letter, the moon letter, and the holy name of the day.');
+        set('today-date', heb.date.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Toronto' }) + (heb.afterSunset ? ' · from sunset' : '') + ' — the day letter, the sun letter, the moon letter, and the holy name of the day.');
         set('today-day-heb', day.heb);
         setHtml('today-day-name', DISPLAY[day.letter] + ' <span class="heb">' + POINTED[day.letter] + '</span>');
         setHtml('today-day-sub', day.weekday + ' — ' + day.planet + ' · ' + MOTHER_NAME[day.letter]);
@@ -869,7 +875,9 @@ th,td{padding:16px 20px}
         }
         var weekHtml = '<div class="week-rows">';
         for (var wi = 0; wi < 7; wi++) {
-          var wdate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + wi);
+          // Seven days from the Hebrew today, so the first row
+          // is the day that began at sunset.
+          var wdate = new Date(heb.date.getFullYear(), heb.date.getMonth(), heb.date.getDate() + wi);
           var wday = DAYS[wdate.getDay()];
           var wlon = weekPlanetLon(wday.planet, wdate);
           var wsign = SIGNS[Math.floor(wlon / 30) % 12];

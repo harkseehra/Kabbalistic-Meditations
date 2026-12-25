@@ -137,6 +137,7 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
 
   <script>
     import { sunLetter, moonLetter, holyNameOfDay, sunRange, nextMoonIngress, daySignLetter, DOUBLES, HOLY_NAMES } from '../lib/transits.js';
+    import { hebrewNow } from '../lib/hebrew-day.js';
     import { DISPLAY, motherNames } from '../lib/mothers.js';
     // British spellings on this page (General's standing rule).
     const BRITISH = { ...DISPLAY, Vav: 'Vau', Zayin: 'Zayin', Tav: 'Tau', Bet: 'Beth', Dalet: 'Daleth', Chet: 'Cheth', Tet: 'Teth', Yud: 'Yod', Kaf: 'Kaph', Peh: 'Pe', Tzadi: 'Tzaddi', Kuf: 'Qoph' };
@@ -147,13 +148,18 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
     // "Loading…" placeholder behind.
     function renderToday() {
       const now = new Date();
+      // Hebrew day, sunset to sunset (Toronto approx.): after
+      // sunset the day letter, holy name, day sign and week strip
+      // already belong to tomorrow. Sun and Moon positions stay
+      // tonight's actual sky.
+      const heb = hebrewNow(now);
       const dayLetter = sunLetter(now);
       const night = moonLetter(now);
       const holy = holyNameOfDay(now);
 
-      const dateLine = now.toLocaleDateString(undefined, {
-        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-      });
+      const dateLine = heb.date.toLocaleDateString(undefined, {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Toronto',
+      }) + (heb.afterSunset ? ' · from sunset' : '');
       document.getElementById('today-line').textContent = dateLine;
 
       const set = (prefix, letter, meta) => {
@@ -177,7 +183,7 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
       // Wednesday Kaph is the Sun's own double and Shabbat Tau the
       // Moon's: that luminary is already counted in the day letter,
       // so its card stands down and three cards show, not four.
-      const double = DOUBLES[now.getDay()];
+      const double = DOUBLES[heb.weekday];
       document.getElementById('dayletter-glyph').textContent = double.glyph;
       document.getElementById('dayletter-name').textContent = display(double.name);
       document.getElementById('dayletter-pointed').textContent = double.pointed;
@@ -227,7 +233,7 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
       // Week strip (Diagram A): seven compact day cells, Sunday first,
       // today marked — the week's doubles and holy names at a glance.
       document.getElementById('week-strip').innerHTML = DOUBLES.map((d, i) => `
-        <div class="week-cell${i === now.getDay() ? ' is-today' : ''}">
+        <div class="week-cell${i === heb.weekday ? ' is-today' : ''}">
           <span class="week-cell-day">${d.day.slice(0, 3)}</span>
           <span class="week-cell-glyph">${d.glyph}</span>
           <span class="week-cell-name">${display(d.name)} <span class="pointed">${d.pointed}</span></span>

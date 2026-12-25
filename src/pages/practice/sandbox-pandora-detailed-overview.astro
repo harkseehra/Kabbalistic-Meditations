@@ -858,6 +858,7 @@ th,td{padding:16px 20px}
     </script>
 
     <script>
+      import { hebrewNow } from '../../lib/hebrew-day.js';
       (function () {
         var DATA = JSON.parse(document.getElementById('gematria-data').textContent);
         var MOTHER_HTML = DATA.mothers.html, MOTHER_NAME = DATA.mothers.name, MOTHER_NAME_SM = DATA.mothers.nameSm, DISPLAY = DATA.mothers.display;
@@ -918,10 +919,12 @@ th,td{padding:16px 20px}
         function set(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; }
         function setHtml(id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; }
         var now = new Date();
-        var day = DAYS[now.getDay()];
+        // Hebrew day, sunset to sunset (Toronto approx.).
+        var heb = hebrewNow(now);
+        var day = DAYS[heb.weekday];
         var sun = SIGNS[sunSignIndex(now)];
         var moon = SIGNS[moonSignIndex(now)];
-        set('today-date', now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + ' — the day letter, the sun letter, the moon letter, and the holy name of the day.');
+        set('today-date', heb.date.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Toronto' }) + (heb.afterSunset ? ' · from sunset' : '') + ' — the day letter, the sun letter, the moon letter, and the holy name of the day.');
         set('today-day-heb', day.heb);
         set('today-day-name', DISPLAY[day.letter]);
         setHtml('today-day-sub', day.weekday + ' — ' + day.planet + ' · ' + MOTHER_NAME[day.letter]);
