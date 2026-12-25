@@ -145,3 +145,17 @@ export function nextMoonIngress(date) {
   }
   return null;
 }
+
+// Day sign: sign the day's planet stands in (same low-precision
+// ephemeris as current-horoscope). Sun/Moon use site reckoning.
+const ORBIT={Mercury:{a:[0.38709927,0.00000037],e:[0.20563593,0.00001906],i:[-7.00497902,-0.00594749],L:[252.25032350,149472.67411175],lp:[77.45779628,0.16047689],om:[48.33076593,-0.12534081]},Venus:{a:[0.72333566,0.00000390],e:[0.00677672,-0.00004107],i:[3.39467605,-0.00078890],L:[181.97909950,58517.81538729],lp:[131.60246718,0.00268329],om:[76.67984255,-0.27769418]},Earth:{a:[1.00000261,0.00000562],e:[0.01671123,-0.00004392],i:[-0.00001531,-0.01294668],L:[100.46457166,35999.37244981],lp:[102.93768193,0.32327364],om:[0,0]},Mars:{a:[1.52371034,0.00001847],e:[0.09339410,0.00007882],i:[1.84969142,-0.00813131],L:[-4.55343205,19140.30268499],lp:[-23.94362959,0.44441088],om:[49.55953891,-0.29257343]},Jupiter:{a:[5.20288700,-0.00011607],e:[0.04838624,-0.00013253],i:[1.30439695,-0.00183714],L:[34.39644051,3034.74612775],lp:[14.72847983,0.21252668],om:[100.47390909,0.20469106]},Saturn:{a:[9.53667594,-0.00125060],e:[0.05386179,-0.00050991],i:[2.48599187,0.00193609],L:[49.95424423,1222.49362201],lp:[92.59887831,-0.41897216],om:[113.66242448,-0.28867794]}};
+function helio(el,T){const RAD=Math.PI/180,DEG=180/Math.PI;const a=el.a[0]+el.a[1]*T,e=el.e[0]+el.e[1]*T,i=(el.i[0]+el.i[1]*T)*RAD,L=norm360(el.L[0]+el.L[1]*T),lp=norm360(el.lp[0]+el.lp[1]*T),om=norm360(el.om[0]+el.om[1]*T),w=(lp-om)*RAD,M=norm360(L-lp),Mr=M*RAD;let E=M+DEG*e*Math.sin(Mr)*(1+e*Math.cos(Mr));for(let k=0;k<10;k++){const Er=E*RAD;E=E-(E-DEG*e*Math.sin(Er)-M)/(1-e*Math.cos(Er));}const Er=E*RAD,xv=a*(Math.cos(Er)-e),yv=a*Math.sqrt(1-e*e)*Math.sin(Er),cw=Math.cos(w),sw=Math.sin(w),co=Math.cos(om*RAD),so=Math.sin(om*RAD),ci=Math.cos(i),si=Math.sin(i);return{x:(cw*co-sw*so*ci)*xv+(-sw*co-cw*so*ci)*yv,y:(cw*so+sw*co*ci)*xv+(-sw*so+cw*co*ci)*yv,lon:norm360(Math.atan2((cw*so+sw*co*ci)*xv+(-sw*so+cw*co*ci)*yv,(cw*co-sw*so*ci)*xv+(-sw*co-cw*so*ci)*yv)*DEG)};}
+export function daySignLetter(date){
+  const planet=DOUBLES[date.getDay()].planet;
+  if(planet==='Sun') return {letter:sunLetter(date),planet};
+  if(planet==='Moon') return {letter:moonLetter(date).letter,planet};
+  const d=367*date.getUTCFullYear()-Math.floor(7*(date.getUTCFullYear()+Math.floor((date.getUTCMonth()+9)/12))/4)+Math.floor(275*(date.getUTCMonth()+1)/9)+date.getUTCDate()-730531.5+(date.getUTCHours()+date.getUTCMinutes()/60)/24;
+  const T=d/36525,earth=helio(ORBIT.Earth,T),h=helio(ORBIT[planet],T);
+  const lon=norm360(Math.atan2(h.y-earth.y,h.x-earth.x)*180/Math.PI);
+  return {letter:LETTERS[Math.floor(lon/30)%12],planet,longitude:lon};
+}

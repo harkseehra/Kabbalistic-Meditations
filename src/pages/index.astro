@@ -8,9 +8,22 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
     <p class="pull-line epigraph">Every letter is a living entity — a version of you.</p>
   </div>
 
-  <h1>Today's letters</h1>
-  <p class="dim" id="today-line">Loading today's transits…</p>
-  <noscript><p>Today's letters need JavaScript — the sun and moon positions are computed in your browser, live.</p></noscript>
+  <section class="today-section connected-unit" aria-label="Today">
+   <div class="card today-tray">
+    <header class="today-head">
+      <h1>Today</h1>
+      <p class="dim today-info" id="today-line">Loading today…</p>
+      <noscript><p>Today needs JavaScript — the sun and moon positions are computed in your browser, live.</p></noscript>
+    </header>
+    <div class="today-clock-unit" aria-label="Today on the clock wheel">
+      <div class="today-clock-layout">
+        <div class="today-clock-stage">
+          <svg id="today-clock" viewBox="0 0 940 940" role="img" aria-label="Clock wheel clockwise twelve to twelve showing today's day letter, day sign, Sun letter and Moon letter with their spelling gates"></svg>
+          <div class="today-clock-key"><span><i class="k blue"></i>Day</span><span><i class="k green"></i>Sign</span><span><i class="k gold"></i>Month lit</span><span><i class="k violet"></i>Moon</span></div>
+        </div>
+      </div>
+      <p class="dim small today-clock-note">Bare alphabet face, clockwise twelve to twelve. The running Hebrew month is lit yellow-orange; day, sign and Moon gates are drawn. English months outside, offset half a segment — Hebrew months run mid-date to mid-date. Alef, Mem and Shin outside beyond the ring.</p>
+    </div>
 
   <div class="transit-grid" id="today-grid">
     <section class="letter-card today-letter" id="dayletter-card">
@@ -78,6 +91,8 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
       </div>
     </section>
   </div>
+   </div>
+  </section>
 
   <section class="holy-name">
     <p class="label dim small">Name</p>
@@ -121,10 +136,10 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
   </div>
 
   <script>
-    import { sunLetter, moonLetter, holyNameOfDay, sunRange, nextMoonIngress, DOUBLES, HOLY_NAMES } from '../lib/transits.js';
+    import { sunLetter, moonLetter, holyNameOfDay, sunRange, nextMoonIngress, daySignLetter, DOUBLES, HOLY_NAMES } from '../lib/transits.js';
     import { DISPLAY, motherNames } from '../lib/mothers.js';
     // British spellings on this page (General's standing rule).
-    const BRITISH = { ...DISPLAY, Vav: 'Vau', Zayin: 'Zayin', Tav: 'Tau' };
+    const BRITISH = { ...DISPLAY, Vav: 'Vau', Zayin: 'Zayin', Tav: 'Tau', Bet: 'Beth', Dalet: 'Daleth', Chet: 'Cheth', Tet: 'Teth', Yud: 'Yod', Kaf: 'Kaph', Peh: 'Pe', Tzadi: 'Tzaddi', Kuf: 'Qoph' };
     const display = (n) => BRITISH[n] || n;
 
     // Runs on first load and again on every animated page switch, so
@@ -139,8 +154,7 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
       const dateLine = now.toLocaleDateString(undefined, {
         weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
       });
-      document.getElementById('today-line').textContent =
-        `${dateLine} · Sun in ${dayLetter.sign} · Moon in ${night.letter.sign}`;
+      document.getElementById('today-line').textContent = dateLine;
 
       const set = (prefix, letter, meta) => {
         document.getElementById(`${prefix}-glyph`).textContent = letter.glyph;
@@ -173,14 +187,28 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
       dlMother.hidden = !dlMother.innerHTML;
       document.getElementById('dayletter-note').textContent = `${double.gate}.`;
 
-      set('daysign', dayLetter, `${dayLetter.sign} · ${dayLetter.translit}`);
-      document.getElementById('daysign-range').textContent = sunRange(dayLetter);
+      // Day sign = letter of the sign the day's planet stands in
+      // today (Thu: Venus in Scorpio = Nun), NOT the Sun's sign —
+      // that was the Ayin-twice bug.
+      const ds = daySignLetter(now);
+      document.getElementById('today-line').textContent =
+        `${dateLine} · ${double.planet} in ${ds.letter.sign} · Sun in ${dayLetter.sign} · Moon in ${night.letter.sign}`;
+      set('daysign', ds.letter, `${ds.planet} in ${ds.letter.sign} · ${ds.letter.translit}`);
+      document.getElementById('daysign-range').textContent = '';
 
-      const sunCounted = double.planet === 'Sun';
-      const moonCounted = double.planet === 'Moon';
-      document.getElementById('day-card').hidden = sunCounted;
-      document.getElementById('night-card').hidden = moonCounted;
-      document.getElementById('today-grid').classList.toggle('is-three', sunCounted || moonCounted);
+      // Dedupe generally: same glyph never shows twice; Kaph (Sun)
+      // and Tau (Moon) also stand their luminary card down.
+      const seen = new Set([double.glyph, ds.letter.glyph]);
+      const sunHide = double.planet === 'Sun' || seen.has(dayLetter.glyph);
+      if (!sunHide) seen.add(dayLetter.glyph);
+      const moonHide = double.planet === 'Moon' || seen.has(night.letter.glyph);
+      document.getElementById('day-card').hidden = sunHide;
+      document.getElementById('night-card').hidden = moonHide;
+      const shown = 4 - (sunHide?1:0) - (moonHide?1:0);
+      const grid = document.getElementById('today-grid');
+      grid.classList.toggle('is-three', shown === 3);
+      grid.classList.toggle('is-two', shown === 2);
+      drawTodayClock(double, ds, dayLetter, night.letter);
 
       const next = nextMoonIngress(now);
       if (next) {
@@ -206,6 +234,65 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
           <span class="week-cell-holy">${HOLY_NAMES[i].name} <span class="pointed">${HOLY_NAMES[i].pointed}</span></span>
         </div>`).join('');
     }
+    // One clock chart for today (adopted design): bare face,
+    // clockwise 12-12, mothers outside, English ring offset half
+    // segment. Chains = full spellings, numbered.
+    
+    function drawTodayClock(double, ds, sun, moon) {
+      
+      const svg = document.getElementById('today-clock'); if (!svg) return;
+      const NS='http://www.w3.org/2000/svg', CX=470, CY=470;
+      const polar=(r,deg)=>{const a=deg*Math.PI/180;return[CX+r*Math.sin(a),CY-r*Math.cos(a)];};
+      const f=n=>Math.round(n*10)/10;
+      const sector=(r1,r2,a1,a2)=>{const p1=polar(r2,a1),p2=polar(r2,a2),p3=polar(r1,a2),p4=polar(r1,a1);return `M${f(p1[0])} ${f(p1[1])} A${r2} ${r2} 0 0 1 ${f(p2[0])} ${f(p2[1])} L${f(p3[0])} ${f(p3[1])} A${r1} ${r1} 0 0 0 ${f(p4[0])} ${f(p4[1])} Z`;};
+      const el=(t,a,par,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;par.appendChild(e);return e;};
+      svg.innerHTML='';
+      const parents=[['ת','Tau'],['ב','Beth'],['ג','Gimel'],['ד','Daleth'],['כ','Kaph'],['פ','Pe'],['ר','Resh']];
+      const children=[['ה','He'],['ו','Vau'],['ז','Zayin'],['ח','Cheth'],['ט','Teth'],['י','Yod'],['ל','Lamed'],['נ','Nun'],['ס','Samekh'],['ע','Ayin'],['צ','Tzaddi'],['ק','Qoph']];
+      const spell={'ב':'בית','ג':'גימל','ד':'דלת','כ':'כפ','פ':'פא','ר':'ריש','ת':'תו','ה':'הא','ו':'וו','ז':'זינ','ח':'חית','ט':'טית','י':'יוד','ל':'למד','נ':'נונ','ס':'סמכ','ע':'עינ','צ':'צדי','ק':'קופ'};
+      const lname={'א':'Alef','ב':'Beth','ג':'Gimel','ד':'Daleth','ה':'He','ו':'Vau','ז':'Zayin','ח':'Cheth','ט':'Teth','י':'Yod','כ':'Kaph','ל':'Lamed','מ':'Mem','נ':'Nun','ס':'Samekh','ע':'Ayin','פ':'Pe','צ':'Tzaddi','ק':'Qoph','ר':'Resh','ש':'Shin','ת':'Tau'};
+      const vertex={};
+      // mothers outside
+      [['מ',315,'#31556e',255,345],['ש',150,'#b4232a',105,195],['א',60,'#9a6b2f',15,105],['א',225,'#9a6b2f',195,255]].forEach(([g,ang,col,a1,a2],i)=>{
+        const p1=polar(438,a1),p2=polar(438,a2);
+        const arc=el('path',{d:`M${f(p1[0])} ${f(p1[1])} A438 438 0 0 1 ${f(p2[0])} ${f(p2[1])}`,class:'tc-mother-arc'},svg); arc.style.stroke=col;
+        const bp=polar(438,ang); const b=el('circle',{cx:f(bp[0]),cy:f(bp[1]),r:22,class:'tc-mother-badge'},svg); b.style.fill=col;
+        el('text',{x:f(bp[0]),y:f(bp[1]),class:'tc-badge-glyph'},svg,g);
+        if(i<3) vertex[g]={x:bp[0],y:bp[1],angle:ang,mother:true}; if(g==='א'&&ang===225) vertex['א-left']={x:bp[0],y:bp[1],angle:ang,mother:true};
+      });
+      const eng=[['MAR',15],['APR',45],['MAY',75],['JUN',105],['JUL',135],['AUG',165],['SEP',195],['OCT',225],['NOV',255],['DEC',285],['JAN',315],['FEB',345]];
+      eng.forEach(([m,ang],i)=>{ el('path',{d:sector(364,414,ang-15,ang+15),class:'tc-wedge '+(i%2?'alt':'plain')},svg);
+        const lp=polar(389,ang); const t=el('text',{x:f(lp[0]),y:f(lp[1]),class:'tc-month'},svg,m); t.setAttribute('transform',`rotate(${ang>90&&ang<270?ang+180:ang} ${f(lp[0])} ${f(lp[1])})`); });
+      children.forEach(([g],i)=>{const ang=(i+1)*30%360; el('path',{d:sector(268,364,ang-15,ang+15),class:'tc-wedge '+(g===sun.glyph?'tc-month-lit':(i%2?'alt':'plain'))},svg);
+        const np=polar(316,ang); vertex[g]={x:np[0],y:np[1],angle:ang};
+        el('circle',{cx:f(np[0]),cy:f(np[1]),r:32,class:'tc-node'+(g===sun.glyph?' tc-node-lit':'')},svg); el('text',{x:f(np[0]),y:f(np[1]),class:'tc-glyph'},svg,g);});
+      parents.forEach(([g],i)=>{const ang=i*360/7,half=180/7; el('path',{d:sector(128,214,ang-half,ang+half),class:'tc-wedge '+(i%2?'alt':'plain')},svg);
+        const np=polar(171,ang); vertex[g]={x:np[0],y:np[1],angle:ang};
+        el('circle',{cx:f(np[0]),cy:f(np[1]),r:32,class:'tc-node'},svg); el('text',{x:f(np[0]),y:f(np[1]),class:'tc-glyph'},svg,g);});
+      [414,364,268,214,128].forEach(r=>el('circle',{cx:CX,cy:CY,r,class:'tc-ring'},svg));
+      // Three connections always: day, sign, Moon. Running Hebrew
+      // month (Sun sign) is lit only — its connection joins on
+      // Wednesday, when Kaph is the Sun's own double.
+      const chains=[{kind:'blue',glyph:double.glyph},
+                    {kind:'green',glyph:ds.letter.glyph},
+                    {kind:'violet',glyph:moon.glyph}];
+      if(double.planet==='Sun') chains.push({kind:'gold',glyph:sun.glyph});
+      const badges={};
+      [...chains].reverse().forEach(ch=>{const gs=spell[ch.glyph].split('');
+        const resolve=(g)=> (ch.glyph==='פ'&&g==='א') ? vertex['א-left'] : vertex[g];
+        for(let i=0;i<gs.length-1;i++){const a=resolve(gs[i]),b=resolve(gs[i+1]);
+          if(a.x===b.x&&a.y===b.y){el('circle',{cx:f(a.x),cy:f(a.y),r:38,class:'tc-chain '+ch.kind},svg);}
+          else{const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),bow=Math.min(20,len*.1);
+            el('path',{d:`M${f(a.x)} ${f(a.y)} Q${f((a.x+b.x)/2+dy/len*bow)} ${f((a.y+b.y)/2-dx/len*bow)} ${f(b.x)} ${f(b.y)}`,class:'tc-chain '+ch.kind},svg);}}
+        gs.forEach((g,i)=>{const key=(ch.glyph==='פ'&&g==='א')?'א-left':g;(badges[key]=badges[key]||[]).push({kind:ch.kind,num:i+1});});});
+      Object.entries(badges).forEach(([g,list])=>{const v=vertex[g];
+        [...new Set(list.map(b=>b.kind))].forEach((k,i)=>el('circle',{cx:f(v.x),cy:f(v.y),r:37+i*6,class:'tc-vring '+k},svg));
+        const a=v.angle*Math.PI/180, dir=v.mother?[Math.cos(a),Math.sin(a)]:[-Math.sin(a),Math.cos(a)];
+        list.forEach((bd,i)=>{const rot=(i-(list.length-1)/2)*.55,rx=dir[0]*Math.cos(rot)-dir[1]*Math.sin(rot),ry=dir[0]*Math.sin(rot)+dir[1]*Math.cos(rot);
+          const bx=v.x+rx*54,by=v.y+ry*54; el('circle',{cx:f(bx),cy:f(by),r:12,class:'tc-badge '+bd.kind},svg);
+          el('text',{x:f(bx),y:f(by),class:'tc-badge-num'},svg,String(bd.num));});});
+    }
+
     renderToday();
     document.addEventListener('astro:page-load', renderToday);
   </script>
@@ -234,6 +321,38 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
   .week-cell-name, .week-cell-holy { font-size: var(--t-sm); overflow-wrap: break-word; }
   .week-cell-holy { color: var(--ink-dim); }
   .week-cell .pointed { font-family: var(--font-hebrew); color: var(--hebrew-color); }
+  #today-grid.is-two { grid-template-columns: repeat(2, 1fr); }
+  .today-section{margin:0 0 var(--card-gap)}
+  .today-tray{padding:48px;overflow:hidden}
+  .today-head{text-align:center;max-width:820px;margin:0 auto 32px}
+  .today-head h1{margin:0 0 12px}
+  .today-info{margin:0;line-height:1.7;overflow-wrap:break-word;text-wrap:balance}
+  .today-clock-unit{margin:0 0 40px;min-width:0}
+  .today-clock-layout { display:grid; justify-items:center; }
+  .today-clock-note { text-align:center; max-width:720px; margin:24px auto 0; line-height:1.6; }
+  .today-clock-stage { display:grid; gap:24px; justify-items:center; padding:12px; width:min(100%,608px); }
+  #today-clock { width:100%; height:auto; }
+  .today-clock-key { display:flex; gap:12px 28px; flex-wrap:wrap; justify-content:center; font-family:var(--font-mono); font-size:.82rem; }
+  .today-clock-key .k { display:inline-block; width:26px; height:5px; border-radius:3px; margin-right:8px; vertical-align:middle; }
+  .k.blue{background:#2563eb}.k.green{background:#15803d}.k.gold{background:#c47b12}.k.violet{background:#7c3aed}
+  :global(.tc-row b.blue){color:#2563eb}:global(.tc-row b.green){color:#15803d}:global(.tc-row b.gold){color:#c47b12}:global(.tc-row b.violet){color:#7c3aed}
+  :global(.tc-wedge){stroke:var(--rule);stroke-width:1.2} :global(.tc-wedge.alt){fill:rgba(127,127,127,.09)} :global(.tc-wedge.plain){fill:rgba(127,127,127,.03)}
+  :global(.tc-month-lit){fill:#f6b73c;stroke:#e07b00;stroke-width:2.5;filter:drop-shadow(0 0 14px rgba(245,158,11,.95))}
+  :global(.tc-node-lit){fill:#ffd166;stroke:#e07b00;stroke-width:3;filter:drop-shadow(0 0 16px rgba(245,158,11,1))}
+  :global(.tc-ring){fill:none;stroke:var(--ink);stroke-width:1.6;opacity:.75}
+  :global(.tc-node){fill:var(--paper-raised);stroke:var(--rule);stroke-width:1.4}
+  :global(.tc-glyph){font-family:var(--font-hebrew);font-size:39px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+  :global(.tc-month){font-family:var(--font-mono);font-size:19px;letter-spacing:.12em;text-anchor:middle;dominant-baseline:central;fill:var(--ink-dim)}
+  :global(.tc-mother-arc){fill:none;stroke-width:9;stroke-linecap:round;opacity:.85}
+  :global(.tc-badge-glyph){font-family:var(--font-hebrew);font-size:25px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:#fff}
+  :global(.tc-chain){fill:none;stroke-width:4.2;opacity:.95;stroke-linecap:round}
+  :global(.tc-chain.blue),:global(.tc-vring.blue){stroke:#2563eb}:global(.tc-chain.green),:global(.tc-vring.green){stroke:#15803d}
+  :global(.tc-chain.gold),:global(.tc-vring.gold){stroke:#c47b12}:global(.tc-chain.violet),:global(.tc-vring.violet){stroke:#7c3aed}
+  :global(.tc-vring){fill:none;stroke-width:2.6}
+  :global(.tc-badge.blue){fill:#2563eb}:global(.tc-badge.green){fill:#15803d}:global(.tc-badge.gold){fill:#c47b12}:global(.tc-badge.violet){fill:#7c3aed}
+  :global(.tc-badge-num){font-family:var(--font-mono);font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:#fff}
+  @media (max-width:1023px){.today-tray{padding:28px 18px}.today-clock-stage{padding:0}.today-head{margin-bottom:24px}}
+
   .today-closing { border-top: 1px solid var(--rule); padding-top: var(--space-5); }
   @media (max-width: 1023px) {
     .week-strip { grid-template-columns: repeat(7, minmax(86px, 1fr)); overflow-x: auto; padding-bottom: 8px; }
@@ -242,5 +361,10 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
     .today-letter-body { grid-template-columns: 88px 1fr; gap: 16px; }
     .today-letter .glyph { font-size: 3rem; }
   }
+  #today-grid{min-width:0}
+  #today-grid .letter-card{min-width:0;overflow-wrap:break-word}
+  .today-facts{min-width:0;overflow-wrap:break-word}
+  .today-facts .name,.today-facts .meta{overflow-wrap:break-word;text-wrap:pretty}
+  .today-clock-note{overflow-wrap:break-word;text-wrap:pretty}
 </style>
 </BaseLayout>

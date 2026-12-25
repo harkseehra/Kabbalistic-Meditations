@@ -16,7 +16,7 @@ const sandboxData = [...PROPHET_GATES, ...DIVINE_NAME_GATES].map(
 // gate jumping letter to letter. English month ring outside,
 // offset half a segment (Hebrew months run mid-date to mid-date);
 // Alef, Mem and Shin markers outside beyond it. Information at
-// the side. Below, unchanged: Native Chart and Sandbox.
+// the side. Below: Sandbox prophet gates on same clock face; Native retired.
 ---
 
 <BaseLayout title="231 Gates Wheel" description="The 231 Gates Clock Wheel: the whole chart dialled clockwise twelve to twelve — Tau Shabbat at twelve, Beth first after the top, He Aries first to Qoph Pisces last — bare letters with blue and green full-spelling gate chains, English month ring offset half a segment, Alef Mem Shin markers outside.">
@@ -64,30 +64,10 @@ const sandboxData = [...PROPHET_GATES, ...DIVINE_NAME_GATES].map(
       </div>
     </section>
 
-    <section class="connected-unit" aria-labelledby="native-h">
-      <div class="section-head"><div class="section-rule"><span class="section-label">Native Chart</span><h2 id="native-h">Fathers and their children</h2></div></div>
-      <div class="card wheel-tray">
-        <p class="native-intro">Fathers and their children in their native places, all seven days. Select or deselect each day to study its pattern. Blue marks each selected day letter’s full spelling; green marks each child sign letter’s.</p>
-        <p class="control-label" id="native-days-label">Days in the chart</p>
-        <div id="native-days" class="native-days" role="group" aria-labelledby="native-days-label"></div>
-        <div class="wheel-layout native-layout">
-          <div class="wheel-stage">
-            <svg id="native-svg" viewBox="-10 -10 420 420" role="img" aria-label="Native chart on the same static directions, each letter in its own wedge, all seven days shown."></svg>
-            <div class="wheel-key" aria-label="How to read the native chart">
-              <span><i class="key-line key-blue"></i>Blue — day spelling</span>
-              <span><i class="key-line key-green"></i>Green — sign spelling</span>
-              <span>Coloured line — father to children</span>
-            </div>
-          </div>
-          <div class="wheel-legend" id="native-legend" aria-live="polite"></div>
-        </div>
-      </div>
-    </section>
-
     <section class="connected-unit" aria-labelledby="sandbox-h">
       <div class="section-head"><div class="section-rule"><span class="section-label">Sandbox</span><h2 id="sandbox-h">Gates of the Prophets</h2></div></div>
-      <div class="card wheel-tray">
-        <p class="native-intro">Experiment with the names on the wheel. Select a prophet — or a holy name — and the spelling of the name draws itself letter to letter, the simple gate, numbered in spelling order. Adam <span class="heb" lang="he">אָדָם</span>: Alef → Daleth → Mem.</p>
+      <div class="card wheel-tray clock-tray">
+        <p class="native-intro">Experiment with the names on the same adopted clock wheel — the horoscope wheel, restored under the clock design, not retired. Select a prophet — or a holy name — and the spelling of the name draws itself letter to letter, the simple gate, numbered in spelling order. Adam <span class="heb" lang="he">אָדָם</span>: Alef → Daleth → Mem.</p>
         <p class="control-label" id="sandbox-prophets-label">Prophets</p>
         <div id="sandbox-prophets" class="sandbox-names" role="group" aria-labelledby="sandbox-prophets-label"></div>
         <p class="control-label" id="sandbox-holy-label">Holy names</p>
@@ -95,7 +75,7 @@ const sandboxData = [...PROPHET_GATES, ...DIVINE_NAME_GATES].map(
         <button type="button" id="sandbox-clear">Clear</button>
         <div class="wheel-layout sandbox-layout">
           <div class="wheel-stage">
-            <svg id="sandbox-svg" viewBox="-10 -10 420 420" role="img" aria-label="Sandbox wheel on the same static directions. Select a prophet or holy name to draw the spelling of the name."></svg>
+            <svg id="sandbox-svg" class="clock-wheel" viewBox="0 0 940 940" role="img" aria-label="Sandbox wheel on the same static directions. Select a prophet or holy name to draw the spelling of the name."></svg>
             <div class="wheel-key" aria-label="How to read the sandbox">
               <span><i class="key-line key-red"></i>Deep red — name spelling, numbered in order</span>
             </div>
@@ -390,20 +370,6 @@ function initWheel(){
 const root=document.querySelector('.wheel-page');
 if(!root||root.dataset.bound)return;
 root.dataset.bound='1';
-
-// Shared static directions for Native Chart + Sandbox below
-// (unchanged): Alef at right; seven descend clockwise from Beth;
-// twelve rise counter-clockwise from He.
-const wheels=[
- {l:'אמש',r:62,c:'var(--m)',s:1},
- {l:'בגדכפרת',r:122,c:'var(--d)',s:1},
- {l:'הוזחטילנסעצק',r:180,c:'var(--c)',s:-1}
-];
-const bands=[[38,86],[98,146],[158,202]];
-const pos=(k,ch)=>{const w=wheels[k],t=w.s*w.l.indexOf(ch)*360/w.l.length*Math.PI/180;return (200+w.r*Math.cos(t))+','+(200+w.r*Math.sin(t))};
-const posAny=ch=>pos(wheels.findIndex(w=>w.l.includes(ch)),ch);
-const SVGNS='http://www.w3.org/2000/svg';
-function add(tag,a,p){const n=document.createElementNS(SVGNS,tag);for(const k in a)n.setAttribute(k,a[k]);p.appendChild(n);return n}
 
 // ---- Clock Wheel (first wheel, General 24 Dec 2026) ----
 // Ported from approved prototype. Gating system intact: blue day
@@ -971,120 +937,6 @@ function add(tag,a,p){const n=document.createElementNS(SVGNS,tag);for(const k in
   }
   selectDay("Beth");
 
-// Native Chart: its static directions, each letter centred in its own
-// wedge — mothers 120°, seven sectors of 360/7, twelve sectors of 30°.
-// All seven days, each individually selectable for studying, all shown by
-// default. A selected day draws: its father -> children lines in the day's
-// own colour, the BLUE full-spelling chain of the day letter, and the GREEN
-// full-spelling chain of each child sign letter — every chain in spelling
-// order across the rings (Kaph = Kaph-Pe, Lamed = Lamed-Mem-Daleth, ...).
-const nsvg=document.querySelector('#native-svg');
-const pname={'ב':'בֵּית','ג':'גִּימֶל','ד':'דָּלֶת','כ':'כַּף','פ':'פֵּא','ר':'רֵישׁ','ת':'תָּו','ה':'הֵא','ו':'וָו','ז':'זַיִן','ח':'חֵית','ט':'טֵית','י':'יוּד','ל':'לָמֶד','נ':'נוּן','ס':'סָמֶךְ','ע':'עַיִן','צ':'צַדִּי','ק':'קוֹף'};
-const nativeDays=[
- {day:'Sunday',f:'ב',planet:'Saturn',col:'#4a5a9e',children:[['ע','Capricorn'],['צ','Aquarius']]},
- {day:'Monday',f:'ג',planet:'Jupiter',col:'#4a6b8a',children:[['ס','Sagittarius'],['ק','Pisces']]},
- {day:'Tuesday',f:'ד',planet:'Mars',col:'#b4232a',children:[['ה','Aries'],['נ','Scorpio']]},
- {day:'Wednesday',f:'כ',planet:'Sun',col:'#c47b12',children:[['ט','Leo']]},
- {day:'Thursday',f:'פ',planet:'Venus',col:'#b84a6e',children:[['ו','Taurus'],['ל','Libra']]},
- {day:'Friday',f:'ר',planet:'Mercury',col:'#8a6230',children:[['ז','Gemini'],['י','Virgo']]},
- {day:'Saturday',f:'ת',planet:'Moon',col:'#4a6b8a',children:[['ח','Cancer']]}
-];
-const BLUE='var(--chain-blue)',GREEN='var(--chain-green)';
-const nSel=new Set(nativeDays.keys());
-const pt=(r,deg)=>{const t=deg*Math.PI/180;return[200+r*Math.cos(t),200+r*Math.sin(t)]};
-const chainOf=ch=>[...spell[ch]].map(c=>lname[c]).join(' → ');
-const swatch=c=>`<span aria-hidden="true" style="color:${c};font-weight:700">——</span>`;
-const nBtns=[];
-const nBar=document.querySelector('#native-days');
-const showAllBtn=document.createElement('button');
-showAllBtn.innerHTML='<span class="day-btn-main">Show all</span><span class="day-btn-letter">Seven days</span>';
-showAllBtn.setAttribute('aria-pressed','true');
-showAllBtn.onclick=()=>{nativeDays.forEach((_,i)=>nSel.add(i));drawNative()};
-nBar.appendChild(showAllBtn);
-nativeDays.forEach((d,i)=>{
-  const b=document.createElement('button');
-  b.innerHTML=`<span class="day-btn-main">${d.day}</span><span class="day-btn-letter"><bdi lang="he">${d.f}</bdi> ${lname[d.f]} · ${d.planet}</span>`;
-  b.setAttribute('aria-label',d.day+', '+lname[d.f]+', '+d.planet);
-  b.setAttribute('aria-pressed','true');
-  b.onclick=()=>{nSel.has(i)?nSel.delete(i):nSel.add(i);drawNative()};
-  nBar.appendChild(b);nBtns.push(b);
-});
-function drawNative(){
-  const sel=nativeDays.filter((_,i)=>nSel.has(i));
-  while(nsvg.firstChild)nsvg.removeChild(nsvg.firstChild);
-  // Letter -> its day, for fathers and children of selected days.
-  const owner={};
-  sel.forEach(d=>{owner[d.f]=d;d.children.forEach(([ch])=>owner[ch]=d)});
-  // Spelling chains of the selected days, and the ring colour(s) each
-  // letter carries: its day colour, blue, and/or green.
-  const chains=[];
-  sel.forEach(d=>{
-    chains.push({letters:spell[d.f],col:BLUE});
-    d.children.forEach(([ch])=>chains.push({letters:spell[ch],col:GREEN}));
-  });
-  const ringCols={};
-  const ring=(ch,col)=>{(ringCols[ch]??=[]);if(!ringCols[ch].includes(col))ringCols[ch].push(col)};
-  sel.forEach(d=>{ring(d.f,d.col);d.children.forEach(([ch])=>ring(ch,d.col))});
-  chains.forEach(c=>[...new Set(c.letters)].forEach(ch=>ring(ch,c.col)));
-  // Wedges, tinted in the day colour where the letter's day is selected.
-  wheels.forEach((w,k)=>[...w.l].forEach((ch,i)=>{
-    const cen=w.s*i*360/w.l.length,half=180/w.l.length,[r1,r2]=bands[k];
-    const[x1,y1]=pt(r2,cen-half),[x2,y2]=pt(r2,cen+half),[x3,y3]=pt(r1,cen+half),[x4,y4]=pt(r1,cen-half);
-    const p=add('path',{d:`M${x1} ${y1} A${r2} ${r2} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${r1} ${r1} 0 0 0 ${x4} ${y4} Z`,'stroke-width':1},nsvg);
-    const d=owner[ch];
-    p.style.cssText=`fill:${d?d.col:'var(--card)'};fill-opacity:${d?.14:1};stroke:var(--rule)`;
-  }));
-  // Father -> children lines.
-  sel.forEach(d=>d.children.forEach(([ch])=>{
-    const[x1,y1]=posAny(d.f).split(','),[x2,y2]=posAny(ch).split(',');
-    const l=add('line',{x1,y1,x2,y2,'stroke-width':3.2,'stroke-linecap':'round'},nsvg);
-    l.style.cssText=`stroke:${d.col};opacity:.9`;
-  }));
-  // Blue day-spelling and green sign-spelling chains, in spelling order.
-  // A spelling of one letter twice (Vau = Vau-Vau) stands on its own node,
-  // so it shows as its rings alone.
-  chains.forEach(c=>{
-    if(new Set(c.letters).size<2)return;
-    const l=add('polyline',{points:[...c.letters].map(posAny).join(' '),fill:'none','stroke-width':2.8,'stroke-linejoin':'round','stroke-linecap':'round'},nsvg);
-    l.style.cssText=`stroke:${c.col};opacity:.85`;
-  });
-  // Rings around every father, child and spelling vertex.
-  Object.entries(ringCols).forEach(([ch,cols])=>{
-    const[x,y]=posAny(ch).split(',');
-    cols.forEach((col,k)=>{
-      const h=add('circle',{cx:x,cy:y,r:16.4+k*2.1,fill:'none','stroke-width':2},nsvg);
-      h.style.stroke=col;
-    });
-  });
-  // Letter nodes on top; letters taking no part in the selection recede.
-  wheels.forEach(w=>[...w.l].forEach((ch,i)=>{
-    const[x,y]=pt(w.r,w.s*i*360/w.l.length),d=owner[ch];
-    const g=add('g',{transform:`translate(${x} ${y})`},nsvg);
-    const o=add('circle',{r:15,'stroke-width':1.3},g),t=add('text',{},g);
-    t.textContent=ch;
-    o.style.cssText=`fill:${d?w.c:'var(--bg)'};stroke:${w.c}`;
-    t.style.fill=d?'var(--bg)':w.c;
-    if(!ringCols[ch])g.style.opacity=.55;
-  }));
-  // Selector state and legend follow the selection.
-  nBtns.forEach((b,i)=>b.setAttribute('aria-pressed',nSel.has(i)));
-  showAllBtn.setAttribute('aria-pressed',nSel.size===nativeDays.length);
-  nsvg.setAttribute('aria-label','Native chart on the same static directions, each letter in its own wedge. '+
-    (sel.length?sel.map(d=>d.day+': '+lname[d.f]+', '+d.planet+', father of '+
-      d.children.map(([ch,sign])=>lname[ch]+' '+sign).join(' and ')+
-      '; blue day spelling '+chainOf(d.f)+
-      d.children.map(([ch])=>'; green sign spelling '+chainOf(ch)).join('')).join('. ')+'.'
-    :'No day selected.'));
-  document.querySelector('#native-legend').innerHTML=sel.length?sel.map(d=>
-    `<div class="day"><b>${d.day} · <bdi lang="he">${pname[d.f]}</bdi> ${lname[d.f]} · ${d.planet}</b></div>`
-    +`<div>${swatch(d.col)} Father → children: <b><bdi lang="he">${pname[d.f]}</bdi> ${lname[d.f]} · ${d.planet}</b> → `
-    +d.children.map(([ch,sign])=>`<b><bdi lang="he">${pname[ch]}</bdi> ${lname[ch]} · ${sign}</b>`).join(', ')+'</div>'
-    +`<div>${swatch(BLUE)} Blue, day spelling: <b><bdi lang="he">${pname[d.f]}</bdi></b> ${chainOf(d.f)}</div>`
-    +d.children.map(([ch])=>`<div>${swatch(GREEN)} Green, sign spelling: <b><bdi lang="he">${pname[ch]}</bdi></b> ${chainOf(ch)}</div>`).join('')
-  ).join(''):'<div>No day selected — tap a day above, or Show all, to draw its pattern.</div>';
-}
-drawNative();
-
 // Sandbox — Gates of the Prophets (General, 23 Dec 2026). First
 // experimentation: select a prophet or holy name and the spelling of
 // the name draws letter to letter on the same static wheel, the
@@ -1094,6 +946,7 @@ drawNative();
 // letter's node. A letter the spelling visits twice (Miryam's Mem,
 // Yochanan's Nun) carries both numbers, spread around its node.
 const RED='var(--chain-red)';
+const swatch=c=>`<span aria-hidden="true" style="color:${c};font-weight:700">——</span>`;
 const glyphOf={Alef:'א',Bet:'ב',Gimel:'ג',Dalet:'ד',He:'ה',Vav:'ו',Zayin:'ז',Chet:'ח',Tet:'ט',Yud:'י',Kaf:'כ',Lamed:'ל',Mem:'מ',Nun:'נ',Samekh:'ס',Ayin:'ע',Peh:'פ',Tzadi:'צ',Kuf:'ק',Resh:'ר',Shin:'ש',Tav:'ת'};
 const british={Alef:'Alef',Bet:'Beth',Gimel:'Gimel',Dalet:'Daleth',He:'He',Vav:'Vau',Zayin:'Zayin',Chet:'Cheth',Tet:'Teth',Yud:'Yod',Kaf:'Kaph',Lamed:'Lamed',Mem:'Mem',Nun:'Nun',Samekh:'Samekh',Ayin:'Ayin',Peh:'Pe',Tzadi:'Tzaddi',Kuf:'Qoph',Resh:'Resh',Shin:'Shin',Tav:'Tau'};
 const sandboxNames=JSON.parse(document.querySelector('#sandbox-data').textContent);
@@ -1114,55 +967,66 @@ function drawSandbox(){
   const n=sandboxSel;
   const litGlyphs=n?n.gates.map(g=>glyphOf[g]):[];
   while(ssvg.firstChild)ssvg.removeChild(ssvg.firstChild);
-  // Wedges, deep-red tinted where the spelling stands.
-  wheels.forEach((w,k)=>[...w.l].forEach((ch,i)=>{
-    const cen=w.s*i*360/w.l.length,half=180/w.l.length,[r1,r2]=bands[k];
-    const[x1,y1]=pt(r2,cen-half),[x2,y2]=pt(r2,cen+half),[x3,y3]=pt(r1,cen+half),[x4,y4]=pt(r1,cen-half);
-    const p=add('path',{d:`M${x1} ${y1} A${r2} ${r2} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${r1} ${r1} 0 0 0 ${x4} ${y4} Z`,'stroke-width':1},ssvg);
-    const on=litGlyphs.includes(ch);
-    p.style.cssText=`fill:${on?RED:'var(--card)'};fill-opacity:${on?.16:1};stroke:var(--rule)`;
-  }));
-  // The simple gate: letter to letter in spelling order.
-  if(n&&litGlyphs.length>1){
-    const l=add('polyline',{points:litGlyphs.map(posAny).join(' '),fill:'none','stroke-width':3.6,'stroke-linejoin':'round','stroke-linecap':'round'},ssvg);
-    l.style.cssText=`stroke:${RED};opacity:.95`;
-  }
-  // Rings on every letter the spelling visits.
-  [...new Set(litGlyphs)].forEach(ch=>{
-    const[x,y]=posAny(ch).split(',');
-    const h=add('circle',{cx:x,cy:y,r:19.8,fill:'none','stroke-width':2.6},ssvg);
-    h.style.stroke=RED;
+  // Adopted clock face (same geometry as first wheel): mothers
+  // outside, English ring offset, signs, days. Bare glyphs only.
+  mothers.forEach(m=>{
+    const a=el("path",{d:arc(R_MOTHER,m.a1,m.a2),"class":"mother-arc"},ssvg); a.style.stroke=m.color;
+    const bp=polar(R_MOTHER,m.badge);
+    const b=el("circle",{cx:f(bp[0]),cy:f(bp[1]),r:22,"class":"mother-badge"},ssvg); b.style.fill=m.color;
+    el("text",{x:f(bp[0]),y:f(bp[1]),"class":"badge-glyph","font-size":"25",lang:"he"},ssvg,m.glyph);
   });
-  // Letter nodes; unvisited letters recede while a name is drawn.
-  wheels.forEach(w=>[...w.l].forEach((ch,i)=>{
-    const[x,y]=pt(w.r,w.s*i*360/w.l.length),on=litGlyphs.includes(ch);
-    const g=add('g',{transform:`translate(${x} ${y})`},ssvg);
-    const o=add('circle',{r:15,'stroke-width':1.3},g),t=add('text',{},g);
-    t.textContent=ch;
-    o.style.cssText=`fill:${on?w.c:'var(--bg)'};stroke:${w.c}`;
-    t.style.fill=on?'var(--bg)':w.c;
-    if(n&&!on)g.style.opacity=.45;
-  }));
-  // Numbers in spelling order, set just inside each letter's node;
-  // a twice-visited letter spreads its numbers around the node.
+  englishMonths.forEach((m,i)=>{
+    el("path",{d:sector(R_MONTH_IN,R_MONTH_OUT,m.angle-15,m.angle+15),"class":"wedge "+(i%2?"alt":"plain")},ssvg);
+    const lp=polar(R_MONTH_LABEL,m.angle);
+    const t=el("text",{x:f(lp[0]),y:f(lp[1]),"class":"month-label","text-anchor":"middle","dominant-baseline":"central",
+      transform:`rotate(${m.angle>90&&m.angle<270?m.angle+180:m.angle} ${f(lp[0])} ${f(lp[1])})`},ssvg,m.eng.toUpperCase());
+  });
+  children.forEach((c,i)=>{
+    const w=el("path",{d:sector(R_SIGN_IN,R_SIGN_OUT,c.angle-15,c.angle+15),"class":"wedge "+(i%2?"alt":"plain")},ssvg);
+    if(litGlyphs.includes(c.glyph)){w.style.fill=RED;w.style.fillOpacity=.16;}
+    const np=polar(R_SIGN_NODE,c.angle);
+    el("circle",{cx:f(np[0]),cy:f(np[1]),r:32,"class":"node-disc"},ssvg);
+    const t=el("text",{x:f(np[0]),y:f(np[1]),"class":"node-glyph","font-size":"39",lang:"he"},ssvg,c.glyph);
+    if(n&&!litGlyphs.includes(c.glyph))t.style.opacity=.45;
+  });
+  parents.forEach((p,i)=>{
+    const half=180/7;
+    const w=el("path",{d:sector(R_DAY_IN,R_DAY_OUT,p.angle-half,p.angle+half),"class":"wedge "+(i%2?"alt":"plain")},ssvg);
+    if(litGlyphs.includes(p.glyph)){w.style.fill=RED;w.style.fillOpacity=.16;}
+    const np=polar(R_DAY_NODE,p.angle);
+    el("circle",{cx:f(np[0]),cy:f(np[1]),r:32,"class":"node-disc"},ssvg);
+    const t=el("text",{x:f(np[0]),y:f(np[1]),"class":"node-glyph","font-size":"39",lang:"he"},ssvg,p.glyph);
+    if(n&&!litGlyphs.includes(p.glyph))t.style.opacity=.45;
+  });
+  [R_MONTH_OUT,R_SIGN_OUT,R_SIGN_IN,R_DAY_OUT,R_DAY_IN].forEach(r=>el("circle",{cx:CX,cy:CY,r:r,"class":"ring-line"},ssvg));
+  if(n&&litGlyphs.length>1){
+    for(let i=0;i<litGlyphs.length-1;i++){
+      const a=vertex[litGlyphs[i]],b=vertex[litGlyphs[i+1]];
+      if(a.x===b.x&&a.y===b.y){const c=el("circle",{cx:f(a.x),cy:f(a.y),r:38,"class":"chain-line red"},ssvg);c.style.stroke=RED;c.style.fill="none";}
+      else{const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),bow=Math.min(20,len*.1);
+        const l=el("path",{d:`M${f(a.x)} ${f(a.y)} Q${f((a.x+b.x)/2+dy/len*bow)} ${f((a.y+b.y)/2-dx/len*bow)} ${f(b.x)} ${f(b.y)}`,"class":"chain-line red"},ssvg);
+        l.style.stroke=RED;}
+    }
+  }
+  [...new Set(litGlyphs)].forEach(ch=>{
+    const v=vertex[ch]; const h=el("circle",{cx:f(v.x),cy:f(v.y),r:37,"class":"vertex-ring red"},ssvg); h.style.stroke=RED;
+  });
   if(n){
-    const visits={};
+    const visits={},seen={};
     litGlyphs.forEach(ch=>visits[ch]=(visits[ch]||0)+1);
-    const seen={};
     litGlyphs.forEach((ch,i)=>{
-      const[x,y]=posAny(ch).split(',').map(Number);
-      const base=Math.atan2(y-200,x-200);
+      const v=vertex[ch],a=v.angle*Math.PI/180;
+      const dir=v.type==="mother"?[Math.cos(a),Math.sin(a)]:[-Math.sin(a),Math.cos(a)];
       const k=seen[ch]=(seen[ch]||0)+1;
-      const spread=visits[ch]>1?(k-(visits[ch]+1)/2)*0.85:0;
-      const bx=x-27*Math.cos(base-spread),by=y-27*Math.sin(base-spread);
-      const c=add('circle',{cx:bx,cy:by,r:10,'stroke-width':1.4},ssvg);
-      c.style.cssText=`fill:${RED};stroke:var(--bg)`;
-      const t=add('text',{x:bx,y:by,class:'badge-num'},ssvg);
-      t.textContent=i+1;
+      const rot=visits[ch]>1?(k-(visits[ch]+1)/2)*.85:0;
+      const rx=dir[0]*Math.cos(rot)-dir[1]*Math.sin(rot),ry=dir[0]*Math.sin(rot)+dir[1]*Math.cos(rot);
+      const bx=v.x+rx*54,by=v.y+ry*54;
+      const c=el("circle",{cx:f(bx),cy:f(by),r:12,"class":"gate-badge red"},ssvg); c.style.fill=RED;
+      el("text",{x:f(bx),y:f(by),"class":"badge-num"},ssvg,String(i+1));
     });
   }
   sBtns.forEach((b,i)=>b.setAttribute('aria-pressed',!!n&&sandboxNames[i]===n));
-  ssvg.setAttribute('aria-label','Sandbox wheel on the same static directions. '+
+  ssvg.setAttribute('aria-label','Sandbox on the adopted clock face, clockwise twelve to twelve. '+
     (n?n.hebrewName+': '+n.gates.map(g=>british[g]).join(' to ')+', drawn numbered in spelling order.'
       :'Select a prophet or holy name to draw the spelling of the name.'));
   document.querySelector('#sandbox-card').innerHTML=n?
@@ -1171,7 +1035,7 @@ function drawSandbox(){
     +`<div>${swatch(RED)} Spelling: <b>${n.gates.map(g=>british[g]).join(' → ')}</b></div>`
     +n.gates.slice(0,-1).map((g,i)=>
       `<div class="gate-row"><span class="gate-num">${i+1}</span><b>${british[g]} → ${british[n.gates[i+1]]}</b> <bdi lang="he">${glyphOf[g]}–${glyphOf[n.gates[i+1]]}</bdi></div>`).join('')
-    :'<div>Select a prophet or a holy name above, and the spelling of the name draws on the wheel, numbered in order. Clear returns the wheel to plain.</div>';
+    :'<div>Select a prophet or a holy name above, and the spelling of the name draws on the clock wheel, numbered in order. Clear returns the wheel to plain.</div>';
 }
 drawSandbox();
 
