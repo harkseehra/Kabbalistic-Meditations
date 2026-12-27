@@ -18,9 +18,18 @@ const current = Astro.url.pathname;
 ---
 
 <header id="site-header">
-  <a class="site-name" href={base}>
-    <span class="site-wordmark">KABBALISTIC MEDITATIONS<span class="cursor">▌</span></span>
-  </a>
+  <div class="site-switch" id="site-switch">
+    <a class="site-name" href={base}>
+      <span class="site-wordmark">KABBALISTIC MEDITATIONS<span class="cursor">▌</span></span>
+    </a>
+    <button class="site-switch-toggle" id="site-switch-toggle" type="button" aria-label="Switch site" aria-haspopup="true" aria-expanded="false" aria-controls="site-switch-panel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="site-switch-panel" id="site-switch-panel" role="menu" aria-label="Switch site" hidden>
+      <a role="menuitem" href="https://harkseehra.github.io/Kabbalistic-Bible/">Kabbalistic Bible<span aria-hidden="true">↗</span></a>
+      <a role="menuitem" href="https://harkseehra.github.io/Kabballastic-Time/">Kabbalistic Time<span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
   <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
     <span></span>
     <span></span>
@@ -68,4 +77,62 @@ const current = Astro.url.pathname;
     });
   }
   document.addEventListener('astro:page-load', bindNavToggle);
+
+  // Site switch (General, Dec 27): down arrow by the title opens two
+  // options — Kabbalistic Bible, Kabbalistic Time. Main site only.
+  // Re-bound after view transitions; document listeners bind once and
+  // always query the current header, since transitions swap markup.
+  function siteSwitchEls() {
+    return {
+      wrap: document.getElementById('site-switch'),
+      btn: document.getElementById('site-switch-toggle'),
+      panel: document.getElementById('site-switch-panel'),
+    };
+  }
+  function setSiteSwitch(open) {
+    const { wrap, btn, panel } = siteSwitchEls();
+    if (!wrap || !btn || !panel) return;
+    wrap.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+  }
+  function bindSiteSwitch() {
+    const { btn, panel } = siteSwitchEls();
+    if (!btn || !panel || btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => {
+      setSiteSwitch(btn.getAttribute('aria-expanded') !== 'true');
+    });
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSiteSwitch(true);
+        panel.querySelector('a')?.focus();
+      }
+    });
+    panel.addEventListener('keydown', (e) => {
+      const links = [...panel.querySelectorAll('a')];
+      const i = links.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); links[(i + 1) % links.length]?.focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); links[(i - 1 + links.length) % links.length]?.focus(); }
+      if (e.key === 'Home') { e.preventDefault(); links[0]?.focus(); }
+      if (e.key === 'End') { e.preventDefault(); links[links.length - 1]?.focus(); }
+    });
+    if (!document.documentElement.dataset.siteSwitchDoc) {
+      document.documentElement.dataset.siteSwitchDoc = '1';
+      document.addEventListener('click', (e) => {
+        const { wrap } = siteSwitchEls();
+        if (wrap && !wrap.contains(e.target)) setSiteSwitch(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const { btn } = siteSwitchEls();
+        if (btn?.getAttribute('aria-expanded') === 'true') {
+          setSiteSwitch(false);
+          btn.focus();
+        }
+      });
+    }
+  }
+  document.addEventListener('astro:page-load', bindSiteSwitch);
 </script>
