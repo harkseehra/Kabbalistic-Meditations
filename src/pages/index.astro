@@ -38,13 +38,12 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
           <div class="today-clock-key"><span><i class="k blue"></i>Day</span><span><i class="k green"></i>Sign</span><span><i class="k gold"></i>Month lit</span><span><i class="k violet"></i>Moon</span></div>
         </div>
       </div>
-      <p class="wheel-caption">Letter astronomical wheel <button class="info-sign" type="button" data-info="info-wheel" aria-label="About the letter astronomical wheel" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button></p>
-      <div class="info-panel" id="info-wheel" hidden><p class="dim small today-clock-note">Bare alphabet face, clockwise twelve to twelve. The running Hebrew month is lit yellow-orange; day, sign and Moon gates are drawn. English months outside, offset half a segment — Hebrew months run mid-date to mid-date. Alef, Mem and Shin outside beyond the ring.</p><p class="small">Source: <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria — Sefer Yetzirah</a></p></div>
+      <p class="wheel-caption">Letter astronomical wheel</p>
     </div>
 
   <div class="transit-grid" id="today-grid">
     <section class="letter-card today-letter" id="dayletter-card">
-      <p class="label card-label"><span>Day letter</span><button class="info-sign" type="button" data-info="info-dayletter" aria-label="About Day letter" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button></p>
+      <p class="label card-label"><span>Day letter</span></p>
       <div class="today-letter-body">
         <div class="today-glyph-col">
           <p class="glyph" id="dayletter-glyph">–</p>
@@ -55,13 +54,13 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
           <p class="meta" id="dayletter-meta"></p>
           <p class="meta" id="dayletter-mother"></p>
           <p class="meta organ" id="dayletter-organ"></p>
-          <div class="info-panel" id="info-dayletter" hidden><p id="dayletter-note"></p></div>
         </div>
       </div>
+          <div class="card-note" id="info-dayletter"><p id="dayletter-note"></p></div>
     </section>
 
     <section class="letter-card today-letter" id="daysign-card">
-      <p class="label card-label"><span>Day sign</span><button class="info-sign" type="button" data-info="info-daysign" aria-label="About Day sign" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button></p>
+      <p class="label card-label"><span>Day sign</span></p>
       <div class="today-letter-body">
         <div class="today-glyph-col">
           <p class="glyph" id="daysign-glyph">–</p>
@@ -72,13 +71,13 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
           <p class="meta" id="daysign-meta"></p>
           <p class="meta" id="daysign-mother"></p>
           <p class="meta organ" id="daysign-organ"></p>
-          <div class="info-panel" id="info-daysign" hidden><p class="dim small" id="daysign-range"></p><p id="daysign-note"></p></div>
         </div>
       </div>
+          <div class="card-note" id="info-daysign"><p class="dim small" id="daysign-range"></p><p id="daysign-note"></p></div>
     </section>
 
     <section class="letter-card today-letter" id="day-card">
-      <p class="label card-label"><span>Sun</span><button class="info-sign" type="button" data-info="info-day" aria-label="About Sun" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button></p>
+      <p class="label card-label"><span>Sun</span></p>
       <div class="today-letter-body">
         <div class="today-glyph-col">
           <span class={`transit-icon ${SUN_ICON}`} aria-hidden="true"></span>
@@ -90,13 +89,13 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
           <p class="meta" id="day-meta"></p>
           <p class="meta" id="day-mother"></p>
           <p class="meta organ" id="day-organ"></p>
-          <div class="info-panel" id="info-day" hidden><p class="dim small" id="day-range"></p><p id="day-note"></p></div>
         </div>
       </div>
+          <div class="card-note" id="info-day"><p class="dim small" id="day-range"></p><p id="day-note"></p></div>
     </section>
 
     <section class="letter-card today-letter" id="night-card">
-      <p class="label card-label"><span>Moon</span><button class="info-sign" type="button" data-info="info-night" aria-label="About Moon" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button></p>
+      <p class="label card-label"><span>Moon</span></p>
       <div class="today-letter-body">
         <div class="today-glyph-col">
           <span class={`transit-icon ${MOON_ICON}`} aria-hidden="true"></span>
@@ -108,9 +107,9 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
           <p class="meta" id="night-meta"></p>
           <p class="meta" id="night-mother"></p>
           <p class="meta organ" id="night-organ"></p>
-          <div class="info-panel" id="info-night" hidden><p id="night-note"></p><p class="dim small" id="night-next"></p></div>
         </div>
       </div>
+          <div class="card-note" id="info-night"><p id="night-note"></p><p class="dim small" id="night-next"></p></div>
     </section>
   </div>
    </div>
@@ -176,7 +175,7 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
         motherEl.innerHTML = motherNames(letter.name).replace(', ',' · ').replace(' second','');
         motherEl.hidden = !motherEl.innerHTML;
         document.getElementById(`${prefix}-note`).textContent =
-          `${letter.organ}, ${letter.sense}. ${letter.note}`;
+          `${letter.sense.charAt(0).toUpperCase()+letter.sense.slice(1)}. ${letter.note}`;
         const organEl=document.getElementById(`${prefix}-organ`); if(organEl) organEl.textContent=letter.organ;
       };
 
@@ -197,7 +196,7 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
       const dlMother = document.getElementById('dayletter-mother');
       dlMother.innerHTML = motherNames(double.name).replace(', ',' · ').replace(' second','');
       dlMother.hidden = !dlMother.innerHTML;
-      document.getElementById('dayletter-note').textContent = `${double.gate}.`; document.getElementById('dayletter-organ').textContent = double.gate;
+      document.getElementById('dayletter-note').textContent = ''; document.getElementById('dayletter-organ').textContent = double.gate;
 
       // Day sign = letter of the sign the day's planet stands in
       // today (Thu: Venus in Scorpio = Nun), NOT the Sun's sign —
@@ -329,7 +328,7 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
   .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; margin: 0 0 var(--space-6); }
   .week-cell { border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--paper-raised); padding: 12px 8px; text-align: center; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .week-cell.is-today { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-  .week-cell-day { font-family: var(--font-mono); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); }
+  .week-cell-day { min-width:44px;flex:none;font-family: var(--font-mono); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); }
   .week-cell.is-today .week-cell-day { color: var(--accent); font-weight: 700; }
   .week-cell-glyph { font-family: var(--font-hebrew); font-size: 2rem; line-height: 1.15; color: var(--hebrew-color); }
   .week-cell-name, .week-cell-holy { font-size: var(--t-sm); overflow-wrap: break-word; }
@@ -385,6 +384,8 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
   .info-sign{width:44px;height:44px;min-height:44px;padding:10px;border:0;background:transparent;color:var(--ink-dim);cursor:pointer;vertical-align:middle}
   .info-sign svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
   .info-panel{margin-top:16px;padding:20px;border-radius:16px;background:var(--wash);text-align:left}
+  .card-note{margin-top:12px;padding-top:12px;border-top:1px solid var(--rule);font-size:.95rem;line-height:1.55;overflow-wrap:break-word}
+  .card-note p{margin:0 0 8px;overflow-wrap:break-word}.card-note p:last-child{margin-bottom:0}.card-note p:empty{display:none}.card-note:not(:has(p:not(:empty))){display:none}
   .info-panel p{margin:0 0 10px}.info-panel p:last-child{margin-bottom:0}
   .wheel-caption{display:flex;justify-content:center;align-items:center;gap:4px;font-weight:650;margin:20px 0 0}
   .glyph-pointed{font-family:var(--font-hebrew);font-size:1.5rem;margin:6px 0 0;color:var(--hebrew-color)}

@@ -281,11 +281,11 @@ const sandboxData = [...PROPHET_GATES, ...DIVINE_NAME_GATES].map(
   .clock-rail{display:grid;gap:26px;align-content:start;padding:8px 4px}
   .clock-rail .control-label{margin:0}
   .clock-days{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .wheel-page :global(.clock-days button){min-height:68px;padding:16px 14px;flex-direction:row;align-items:center;gap:11px;overflow:hidden}
+  .wheel-page :global(.clock-days button){min-height:68px;padding:16px 14px;flex-direction:row;align-items:center;gap:11px;overflow:visible;min-width:0}
   .wheel-page :global(.day-btn.wide){grid-column:1/-1}
-  .wheel-page :global(.day-btn .g){font-family:var(--font-hebrew);font-size:1.9rem;font-weight:700;line-height:1}
+  .wheel-page :global(.day-btn .g){font-family:var(--font-hebrew);font-size:1.9rem;font-weight:700;line-height:1;flex:none;min-width:1.15em;text-align:center}
   .wheel-page :global(.day-btn b){font-family:var(--font-heading);display:block;letter-spacing:.03em}
-  .wheel-page :global(.day-btn small){display:block;font-family:var(--font-mono);font-size:.66rem;letter-spacing:.02em;opacity:.8;white-space:nowrap;margin-top:4px}
+  .wheel-page :global(.day-btn small){display:block;font-family:var(--font-mono);font-size:.66rem;letter-spacing:.02em;opacity:.8;white-space:normal;overflow-wrap:break-word;margin-top:4px}
   .wheel-page :global(button.show-all-btn){width:100%;flex-direction:row;align-items:center;gap:16px;min-height:76px;padding:18px 20px;margin:0}
   .show-all-btn .sa-swatches{display:grid;gap:6px;flex:none}
   .show-all-btn .sa-swatches .key-line{display:block}
@@ -308,12 +308,12 @@ const sandboxData = [...PROPHET_GATES, ...DIVINE_NAME_GATES].map(
     font-family:var(--font-mono);font-size:.82rem;font-weight:700;color:var(--paper);flex:none}
   .clock-card :global(.step-num.blue){background:var(--chain-blue)}
   .clock-card :global(.step-num.green){background:var(--chain-green)}
-  .clock-card :global(.steps .g){font-family:var(--font-hebrew);font-size:1.55rem;font-weight:700;line-height:1}
+  .clock-card :global(.steps .g){font-family:var(--font-hebrew);font-size:1.55rem;font-weight:700;line-height:1;flex:none;min-width:1.1em;text-align:center}
   .clock-card :global(.steps b){font-family:var(--font-heading);letter-spacing:.02em}
   .clock-card :global(.steps .pt){color:var(--ink-dim)}
   .clock-card :global(.child-block){margin-top:24px}
   .wheel-page :global(button.child-head){width:100%;flex-direction:row;align-items:center;gap:18px;min-height:76px;padding:18px 20px}
-  .wheel-page :global(.child-head .g){font-family:var(--font-hebrew);font-size:2.3rem;font-weight:700;line-height:1}
+  .wheel-page :global(.child-head .g){font-family:var(--font-hebrew);font-size:2.3rem;font-weight:700;line-height:1;flex:none;min-width:1.1em;text-align:center}
   .wheel-page :global(.child-head b){font-family:var(--font-heading);letter-spacing:.02em}
   .wheel-page :global(.child-head span span){display:block;opacity:.85;margin-top:4px;line-height:1.45}
   .wheel-page :global(.child-head .tap){margin-left:auto;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--chain-green);text-align:right;flex:none}
@@ -321,7 +321,7 @@ const sandboxData = [...PROPHET_GATES, ...DIVINE_NAME_GATES].map(
   .clock-card :global(.all-list){display:grid}
   .clock-card :global(.all-row){border-top:1px solid var(--rule);padding:18px 2px 20px}
   .clock-card :global(.all-owner){display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-  .clock-card :global(.all-owner .g){font-family:var(--font-hebrew);font-size:1.8rem;font-weight:700;line-height:1}
+  .clock-card :global(.all-owner .g){font-family:var(--font-hebrew);font-size:1.8rem;font-weight:700;line-height:1;flex:none;min-width:1.1em;text-align:center}
   .clock-card :global(.all-extra){font-family:var(--font-mono);font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-dim)}
   /* clock face */
   .clock-wheel :global(.wedge){stroke:var(--rule);stroke-width:1.2;cursor:pointer}

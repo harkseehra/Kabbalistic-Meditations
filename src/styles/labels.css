@@ -138,9 +138,10 @@ td.hebrew, dd .heb, .fact-value .heb, td .heb {
   font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
   letter-spacing: 0; color: var(--ink); pointer-events: none;
 }
-/* Fact labels are short now; they never wrap or break. */
+/* Fact labels wrap inside their own column — nowrap made
+   ELEMENT bleed into its value (water/fire) on phone. */
 .fact-label, .fact-grid dt, dt, .gate-label, .mg-label, .ref-label,
-.mothers-label, .lv-label, .dname { white-space: nowrap !important; }
+.mothers-label, .lv-label, .dname { white-space: normal !important; overflow-wrap: break-word; min-width: 0; }
 
 /* Sign language: nav icons + fact-label signs. Icon beside word,
    never instead of it; aria-hidden, the word carries the meaning. */
@@ -148,4 +149,9 @@ td.hebrew, dd .heb, .fact-value .heb, td .heb {
 .nav-ico svg { width: 18px; height: 18px; }
 #site-header nav a { display: inline-flex; align-items: center; gap: 7px; }
 .sign-ico { display: inline-flex; align-items: center; justify-content: center; width: 18px; flex: none; color: var(--accent); font-size: 0.95rem; line-height: 1; }
-.fact-label, dt { display: inline-flex; align-items: center; gap: 6px; }
+.fact-label, dt { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 100%; }
+
+/* Wrapping audit (Dec 28): long values and day names wrap inside
+   their column instead of bleeding into the next one. */
+td, th, dd { overflow-wrap: anywhere !important; word-break: break-word !important; min-width: 0; }
+.dname { letter-spacing: 0.03em !important; }
