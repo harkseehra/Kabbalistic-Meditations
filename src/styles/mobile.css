@@ -66,7 +66,10 @@
   .week-strip { grid-template-columns: minmax(0,1fr) !important; overflow-x: visible !important; }
   .week-cell { display: flex !important; align-items: center !important; gap: 16px !important; text-align: left !important; }
   .week-row, .course-row { grid-template-columns: minmax(0,1fr) !important; }
-  .today-letter-body { grid-template-columns: 88px minmax(0,1fr) !important; }
+  /* Glyph column only as wide as the glyph: facts get the room,
+     so “Monday · Jupiter” stands one line and the mothers line
+     wraps inside the padding instead of bleeding through the edge. */
+  .today-letter-body { grid-template-columns: 64px minmax(0,1fr) !important; }
 
   /* Alphabet / Heaven Gates heads keep horizontal room. */
   .alphabet-letter { text-align: left !important; }

@@ -4,6 +4,7 @@ import '../../styles/tokens.css';
 import '../../styles/labels.css';
 import '../../styles/mobile.css';
 import '../../styles/surfaces.css';
+import '../../styles/apple-quiet.css';
 import { GEMATRIA, GLYPHS, POINTED } from '../../lib/letters.js';
 import { DISPLAY, motherHtmlMap, motherTextMap, motherNameMap } from '../../lib/mothers.js';
 import { SIGN_ICONS } from '../../lib/icons-signs.js';
@@ -31,7 +32,7 @@ const MOTHER_DATA = {
     <title>Kabbalistic Pokedox</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Baskervville:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+Hebrew:wght@400;500;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Baskervville:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+Hebrew:wght@400;500;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <!-- Apply saved theme before paint; day is the default, night follows
          the saved choice or the system preference -->
     <script is:inline>
@@ -72,8 +73,8 @@ const MOTHER_DATA = {
         --prose-span: 7; --intro-span: 8; --note-span: 4; --rail-span: 4;
         --t-display: 2.75rem; --t-label: 0.72rem;
         --leading-display: 1.1; --leading-prose: 1.65;
-        --section-gap: 72px; --section-head-gap: 24px; --rail-top: 88px;
-        --card-pad: 32px; --card-gap: 32px; --card-inner-gap: 24px;
+        --section-gap: 64px; --section-head-gap: 24px; --rail-top: 88px;
+        --card-pad: 32px; --card-gap: 24px; --card-inner-gap: 24px;
         
         /* Motion — one clean ease-out everywhere. */
         --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -172,7 +173,7 @@ const MOTHER_DATA = {
         font-family: var(--font-serif);
         font-size: 1rem;
         line-height: 1.55;
-        transition: background 0.5s var(--ease-out), color 0.5s var(--ease-out), border-color 0.5s var(--ease-out);
+        transition: var(--theme-transition);
       }
       /* Site header — the same bar as the rest of the site. Entrance is a
          plain fade only (opacity, no movement) — the menu bar animation
@@ -419,7 +420,7 @@ const MOTHER_DATA = {
       /* Mobile: table becomes stacked blocks */
       @media (max-width: 640px) {
         html { font-size: 1.0625rem; }
-        :root { --card-pad: 20px; --card-gap: 20px; --card-inner-gap: 16px; }
+        :root { --card-pad: 24px; --card-gap: 20px; --card-inner-gap: 16px; }
         .wrap { padding: var(--space-5) 0 var(--space-6); }
         h2 { margin-top: 48px; }
         h3 { margin-top: 32px; }
@@ -485,7 +486,7 @@ main li{margin-bottom:12px;line-height:1.6}
 th,td{padding:16px 20px}
 .fact-label,.fact-grid dt{margin-bottom:8px}
 @media(max-width:640px){
-  :root{--section-gap:64px}
+  :root{--section-gap:48px}
   .card,.letter-card,.holy-name,.prayer-item,.ref-card,.gate-entry,.mg-entry,.planet-card,.week-row,.course-row{padding:24px!important}
   .fact-grid,.facts{gap:20px!important}
   th,td{padding:14px 16px}

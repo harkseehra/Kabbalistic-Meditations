@@ -4,6 +4,7 @@ import '../styles/tokens.css';
 import '../styles/labels.css';
 import '../styles/mobile.css';
 import '../styles/surfaces.css';
+import '../styles/apple-quiet.css';
 import { GEMATRIA, pointedOf } from '../lib/letters.js';
 import { DISPLAY, motherHtmlMap, motherTextMap, motherNameMap, motherTintMap } from '../lib/mothers.js';
 import { SIGN_ICONS } from '../lib/icons-signs.js';
@@ -50,7 +51,7 @@ const MOTHER_DATA = {
     <title>Current Horoscope</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Baskervville:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+Hebrew:wght@400;500;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Baskervville:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+Hebrew:wght@400;500;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <!-- Apply saved theme before paint; day is the default, night follows
          the saved choice or the system preference -->
     <script is:inline>
@@ -126,7 +127,7 @@ const MOTHER_DATA = {
         font-family: var(--font-serif);
         font-size: 1rem;
         line-height: 1.55;
-        transition: background 0.5s var(--ease-out), color 0.5s var(--ease-out), border-color 0.5s var(--ease-out);
+        transition: var(--theme-transition);
       }
       .wrap { width: var(--page-max); margin: 0 auto; padding: 48px 0 64px; }
       h1, h2, h3 { font-family: var(--font-heading); letter-spacing: .02em; word-spacing: normal; text-transform: uppercase; }
@@ -520,7 +521,7 @@ main li{margin-bottom:12px;line-height:1.6}
 th,td{padding:16px 20px}
 .fact-label,.fact-grid dt{margin-bottom:8px}
 @media(max-width:640px){
-  :root{--section-gap:64px}
+  :root{--section-gap:48px}
   .card,.letter-card,.holy-name,.prayer-item,.ref-card,.gate-entry,.mg-entry,.planet-card,.week-row,.course-row{padding:24px!important}
   .fact-grid,.facts{gap:20px!important}
   th,td{padding:14px 16px}
