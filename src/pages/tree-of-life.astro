@@ -256,9 +256,13 @@ function helio(el, T) {
   var zh = (sw * si) * xv + (cw * si) * yv;
   return { x: xh, y: yh, z: zh, lon: norm360(Math.atan2(yh, xh) * DEG) };
 }
+// J2000-frame longitudes carried to tropical equinox of date:
+// general precession in longitude (arcsec formula / 3600).
+// Moon series is already equinox-of-date; never add there.
+function precessionDeg(T) { return (5038.47875 * T - 1.07259 * T * T - 0.001147 * T * T * T) / 3600; }
 function geoLon(planet, T, earth) {
   var h = helio(ORBIT[planet], T);
-  return norm360(Math.atan2(h.y - earth.y, h.x - earth.x) * DEG);
+  return norm360(Math.atan2(h.y - earth.y, h.x - earth.x) * DEG + precessionDeg(T));
 }
 /* Days since J2000.0 (2000 Jan 1.5), the epoch the orbital
    elements below are given for. The textbook form ends in
@@ -294,7 +298,7 @@ function todayPlanetLon(planet, now) {
   const d = dayNumber(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate(), now.getUTCHours() + now.getUTCMinutes() / 60);
   const T = d / 36525;
   const earth = helio(ORBIT.Earth, T);
-  if (planet === 'Sun') return norm360(earth.lon + 180);
+  if (planet === 'Sun') return norm360(earth.lon + 180 + precessionDeg(T));
   if (planet === 'Moon') return moonLon(now);
   return geoLon(planet, T, earth);
 }
@@ -1483,9 +1487,13 @@ function mobileTreeSvg() {
                   var zh = (sw * si) * xv + (cw * si) * yv;
                   return { x: xh, y: yh, z: zh, lon: norm360(Math.atan2(yh, xh) * DEG) };
                 }
+        // J2000-frame longitudes carried to tropical equinox of date:
+        // general precession in longitude (arcsec formula / 3600).
+        // Moon series is already equinox-of-date; never add there.
+        function precessionDeg(T) { return (5038.47875 * T - 1.07259 * T * T - 0.001147 * T * T * T) / 3600; }
         function geoLon(planet, T, earth) {
                   var h = helio(data.orbit[planet], T);
-                  return norm360(Math.atan2(h.y - earth.y, h.x - earth.x) * DEG);
+                  return norm360(Math.atan2(h.y - earth.y, h.x - earth.x) * DEG + precessionDeg(T));
                 }
         /* Days since J2000.0 (2000 Jan 1.5), the epoch the orbital
                    elements below are given for. The textbook form ends in
@@ -1517,7 +1525,7 @@ function mobileTreeSvg() {
           const d = dayNumber(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate(), now.getUTCHours() + now.getUTCMinutes() / 60);
           const T = d / 36525;
           const earth = helio(data.orbit.Earth, T);
-          if (planet === 'Sun') return norm360(earth.lon + 180);
+          if (planet === 'Sun') return norm360(earth.lon + 180 + precessionDeg(T));
           if (planet === 'Moon') return moonLon(now);
           return geoLon(planet, T, earth);
         }

@@ -711,9 +711,13 @@ th,td{padding:16px 20px}
           var zh = (sw * si) * xv + (cw * si) * yv;
           return { x: xh, y: yh, z: zh, lon: norm360(Math.atan2(yh, xh) * DEG) };
         }
+        // J2000-frame longitudes carried to tropical equinox of date:
+        // general precession in longitude (arcsec formula / 3600).
+        // Moon series is already equinox-of-date; never add there.
+        function precessionDeg(T) { return (5038.47875 * T - 1.07259 * T * T - 0.001147 * T * T * T) / 3600; }
         function geoLon(planet, T, earth) {
           var h = helio(ORBIT[planet], T);
-          return norm360(Math.atan2(h.y - earth.y, h.x - earth.x) * DEG);
+          return norm360(Math.atan2(h.y - earth.y, h.x - earth.x) * DEG + precessionDeg(T));
         }
         /* Days since J2000.0 (2000 Jan 1.5), the epoch the orbital
            elements below are given for. The textbook form ends in
@@ -788,7 +792,7 @@ th,td{padding:16px 20px}
         var d = dayNumber(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate(), now.getUTCHours() + now.getUTCMinutes() / 60);
         var T = d / 36525;
         var earth = helio(ORBIT.Earth, T);
-        var sunLon = norm360(earth.lon + 180);
+        var sunLon = norm360(earth.lon + 180 + precessionDeg(T));
         var moonLonVal = moonLon(now);
         var day = DAYS[heb.weekday];
         var sun = SIGNS[sunSignIndex(now)];
@@ -865,7 +869,7 @@ th,td{padding:16px 20px}
           var dd = dayNumber(noon.getUTCFullYear(), noon.getUTCMonth() + 1, noon.getUTCDate(), noon.getUTCHours() + noon.getUTCMinutes() / 60);
           var TT = dd / 36525;
           var e = helio(ORBIT.Earth, TT);
-          if (planet === 'Sun') return norm360(e.lon + 180);
+          if (planet === 'Sun') return norm360(e.lon + 180 + precessionDeg(TT));
           if (planet === 'Moon') return moonLon(noon);
           return geoLon(planet, TT, e);
         }
@@ -938,7 +942,7 @@ th,td{padding:16px 20px}
           var dd = dayNumber(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), date.getUTCHours() + date.getUTCMinutes() / 60);
           var TT = dd / 36525;
           var e = helio(ORBIT.Earth, TT);
-          if (planet === 'Sun') return norm360(e.lon + 180);
+          if (planet === 'Sun') return norm360(e.lon + 180 + precessionDeg(TT));
           if (planet === 'Moon') return moonLon(date);
           return geoLon(planet, TT, e);
         }
