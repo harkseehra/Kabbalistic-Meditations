@@ -17,7 +17,7 @@ import { ORGAN_ICONS } from '../lib/icons-organs.js';
 const ICON_DATA = {
   signs: SIGN_ICONS,
   organs: Object.fromEntries(
-    ['right hand', 'left hand', 'right leg', 'left leg', 'right kidney', 'left kidney', 'liver', 'spleen', 'bile', 'first stomach', 'stomach', 'gizzard']
+    ['right foot', 'right kidney', 'left foot', 'right hand', 'left kidney', 'left hand', 'gall bladder', 'intestines', 'stomach (kivah קֵבָה)', 'liver', 'gizzard (korkeban קָרְקְבָן)', 'spleen']
       .filter((k) => ORGAN_ICONS[k])
       .map((k) => [k, ORGAN_ICONS[k]])
   ),
@@ -559,7 +559,7 @@ th,td{padding:16px 20px}
       </div>
 
       <div class="section-head" id="chart-section"><div class="section-rule"><span class="section-label">Planets</span><h2>The chart — in the order of the week</h2></div></div>
-      <div class="grid12"><p class="prose-col">The seven planets, in the order of the week — Sunday first. Each card shows the planet's double and its day to meditate, its sign as it stood at the birth moment, and the sign's letter with its body part, its sense, and its mother. The chips filter by mother; they are a filter, not the order.</p></div>
+      <div class="grid12"><p class="prose-col">The seven planets, in the order of the week — Sunday first. Each card shows the planet's double and its day to meditate, its sign as it stood at the birth moment, and the sign's letter with its body part, its faculty, and its mother. The chips filter by mother; they are a filter, not the order.</p></div>
       <div class="filters" role="group" aria-label="Filter the chart by mother">
         <span>Mother</span>
         <button class="chip" data-filter="all" aria-pressed="true">All</button>
@@ -578,12 +578,12 @@ th,td{padding:16px 20px}
         <p class="prose-col">Above the doubles and the simples stand the three mothers of chapter 3 — Alef, Mem, and Shin. Each mother is a temperament: Alef is air, Mem is water, Shin is fire, and in chapter 3 the earth was created from water. Which mother holds which letter is the author's own definition, set out on the <a href="../mothers/">Three Mothers</a> page.</p>
         <aside class="margin-note">
           <span class="note-label">Note</span>
-          <p>The body parts are named here in plain words. In the language of the text itself: the first stomach, under Ayin and Capricorn, is the rumen; the stomach, under Tzaddi and Aquarius, is the abomasum, the true stomach; the gizzard, under Qoph and Pisces, is the craw, the grinding chamber; and the bile, under Samekh and Sagittarius, is the gall.</p>
+          <p>The body parts are named here in plain words. In the language of the text itself: the stomach, under Samekh and Sagittarius, is the kivah קֵבָה; the gizzard, under Tzaddi and Aquarius, is the korkeban קָרְקְבָן, the grinding chamber; and the gall bladder stands under Lamed and Libra.</p>
         </aside>
       </div>
 
       <div class="src" id="sources">
-        <p><strong>Sources.</strong> Sefer Yetzirah via <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a>. The mothers of the letters are the author's own definitions.</p>
+        <p><strong>Sources.</strong> Sefer Yetzirah via <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a> — doubles standard (Warsaw), simples Gra (chapter 5). The mothers of the letters are the author's own definitions.</p>
         <p>Positions are worked out live in the browser from the birth date, time, and timezone you enter. The Sun and the Moon follow the site's own reckoning; the five wandering planets — Mercury, Venus, Mars, Jupiter, Saturn — are placed by a low-precision planetary calculation, good to a few minutes of arc. That is enough to place the sign, except within about a degree of a cusp, where either side is possible.</p>
       </div>
     </main>
@@ -592,20 +592,20 @@ th,td{padding:16px 20px}
     <script id="icons-data" type="application/json" set:html={JSON.stringify(ICON_DATA)}></script>
     <script>
       (function () {
-        /* ---- Data: Sefer Yetzirah on Sefaria, Warsaw 1884 ---- */
+        /* ---- Data: Sefer Yetzirah on Sefaria — doubles standard (Warsaw 1884), simples Gra (ch. 5) ---- */
         var SIGNS = [
-          { name: 'Aries',       letter: 'He',     heb: 'ה', dates: 'Mar 21 – Apr 19', organ: 'Right hand',    sense: 'Seeing',        element: 'fire' },
-          { name: 'Taurus',      letter: 'Vav',    heb: 'ו', dates: 'Apr 20 – May 20', organ: 'Left hand',     sense: 'Hearing',       element: 'earth' },
-          { name: 'Gemini',      letter: 'Zayin',  heb: 'ז', dates: 'May 21 – Jun 20', organ: 'Right leg',     sense: 'Smelling',      element: 'air' },
-          { name: 'Cancer',      letter: 'Chet',   heb: 'ח', dates: 'Jun 21 – Jul 22', organ: 'Left leg',      sense: 'Talking',       element: 'water' },
-          { name: 'Leo',         letter: 'Tet',    heb: 'ט', dates: 'Jul 23 – Aug 22', organ: 'Right kidney',  sense: 'Eating',        element: 'fire' },
-          { name: 'Virgo',       letter: 'Yod',    heb: 'י', dates: 'Aug 23 – Sep 22', organ: 'Left kidney',   sense: 'Sex',           element: 'earth' },
-          { name: 'Libra',       letter: 'Lamed',  heb: 'ל', dates: 'Sep 23 – Oct 22', organ: 'Liver',         sense: 'Work',          element: 'air' },
-          { name: 'Scorpio',     letter: 'Nun',    heb: 'נ', dates: 'Oct 23 – Nov 21', organ: 'Spleen',        sense: 'Movement',      element: 'water' },
-          { name: 'Sagittarius', letter: 'Samekh', heb: 'ס', dates: 'Nov 22 – Dec 21', organ: 'Bile',          sense: 'Excitement',    element: 'fire' },
-          { name: 'Capricorn',   letter: 'Ayin',   heb: 'ע', dates: 'Dec 22 – Jan 19', organ: 'First stomach', sense: 'Play',          element: 'earth' },
-          { name: 'Aquarius',    letter: 'Tzadi',  heb: 'צ', dates: 'Jan 20 – Feb 18', organ: 'Stomach',       sense: 'Contemplation', element: 'air' },
-          { name: 'Pisces',      letter: 'Qof',    heb: 'ק', dates: 'Feb 19 – Mar 20', organ: 'Gizzard',       sense: 'Sleep',         element: 'water' }
+          { name: 'Aries',       letter: 'He',     heb: 'ה', dates: 'Mar 21 – Apr 19', organ: 'Right foot',    faculty: 'Speech שִׂיחָה',        element: 'fire' },
+          { name: 'Taurus',      letter: 'Vav',    heb: 'ו', dates: 'Apr 20 – May 20', organ: 'Right kidney',  faculty: 'Thought הִרְהוּר',      element: 'earth' },
+          { name: 'Gemini',      letter: 'Zayin',  heb: 'ז', dates: 'May 21 – Jun 20', organ: 'Left foot',     faculty: 'Walking הִלּוּךְ',      element: 'air' },
+          { name: 'Cancer',      letter: 'Chet',   heb: 'ח', dates: 'Jun 21 – Jul 22', organ: 'Right hand',    faculty: 'Sight רְאִיָּה',         element: 'water' },
+          { name: 'Leo',         letter: 'Tet',    heb: 'ט', dates: 'Jul 23 – Aug 22', organ: 'Left kidney',   faculty: 'Hearing שְׁמִיעָה',      element: 'fire' },
+          { name: 'Virgo',       letter: 'Yod',    heb: 'י', dates: 'Aug 23 – Sep 22', organ: 'Left hand',     faculty: 'Action מַעֲשֶׂה',       element: 'earth' },
+          { name: 'Libra',       letter: 'Lamed',  heb: 'ל', dates: 'Sep 23 – Oct 22', organ: 'Gall bladder',  faculty: 'Union תַּשְׁמִישׁ',      element: 'air' },
+          { name: 'Scorpio',     letter: 'Nun',    heb: 'נ', dates: 'Oct 23 – Nov 21', organ: 'Intestines',    faculty: 'Smell רֵיחַ',            element: 'water' },
+          { name: 'Sagittarius', letter: 'Samekh', heb: 'ס', dates: 'Nov 22 – Dec 21', organ: 'Stomach (kivah קֵבָה)', faculty: 'Sleep שֵׁנָה',    element: 'fire' },
+          { name: 'Capricorn',   letter: 'Ayin',   heb: 'ע', dates: 'Dec 22 – Jan 19', organ: 'Liver',         faculty: 'Anger רֹגֶז',            element: 'earth' },
+          { name: 'Aquarius',    letter: 'Tzadi',  heb: 'צ', dates: 'Jan 20 – Feb 18', organ: 'Gizzard (korkeban קָרְקְבָן)', faculty: 'Swallowing לְעִיטָה', element: 'air' },
+          { name: 'Pisces',      letter: 'Qof',    heb: 'ק', dates: 'Feb 19 – Mar 20', organ: 'Spleen',        faculty: 'Laughter שְׂחוֹק',       element: 'water' }
         ];
         // Index by Date.getDay(): 0 = Sunday ... 6 = Saturday (Sefer Yetzirah, Sunday first)
         var DAYS = [
@@ -811,7 +811,7 @@ th,td{padding:16px 20px}
         function set(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; }
         function fact(label, valueHtml) {
           if (!valueHtml) return '';
-          var sg={'Body':'◎','Sense':'✦','Element':'△','Mother':'א','Gate':'⌖','Name':'ה','Planet':'☉','Day':'☀','Sign':'♈','Month':'☾','Dates':'☾','Class':'◆','Place':'⌂','Year':'↻','Foundation':'▽','Strongest':'★','Ruler':'☉','Weather':'≋','Course':'↻','Next':'→','Stay':'◐','Now':'●'}[label];
+          var sg={'Body':'◎','Faculty':'✦','Element':'△','Mother':'א','Gate':'⌖','Name':'ה','Planet':'☉','Day':'☀','Sign':'♈','Month':'☾','Dates':'☾','Class':'◆','Place':'⌂','Year':'↻','Foundation':'▽','Strongest':'★','Ruler':'☉','Weather':'≋','Course':'↻','Next':'→','Stay':'◐','Now':'●'}[label];
           return '<div class="fact"><span class="fact-label">' + (sg?'<span class="sign-ico" aria-hidden="true">'+sg+'</span>':'') + label + '</span><span class="fact-value">' + valueHtml + '</span></div>';
         }
         function fmtTime(hh, mm) {
@@ -858,7 +858,7 @@ th,td{padding:16px 20px}
               + '<span class="sign-dates">' + p.sign.dates + '</span>' + cusp + '</div>';
             html += '<div class="facts">'
               + fact('Body', '<span>' + organIcon(p.sign.organ) + p.sign.organ + '</span>')
-              + fact('Sense', p.sign.sense)
+              + fact('Faculty', p.sign.faculty)
               + fact('Element', '<span class="elem elem-' + p.sign.element + '">' + p.sign.element[0].toUpperCase() + p.sign.element.slice(1) + '</span>')
               + fact('Mother', MOTHER_NAME_SM[p.sign.letter])
               + fact('Day’s mother', MOTHER_NAME_SM[p.dbl.letter])

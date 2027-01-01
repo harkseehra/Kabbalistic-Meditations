@@ -11,9 +11,10 @@
 // the horoscope and birth-chart pages use. Two points join into a
 // line, 3 to 10 join into their polygon, bigger numbers read as a
 // ring of dots.
-// Correspondences: Sefer Yetzirah, chapters 3–5, Warsaw 1884 on
-// Sefaria. Foundations of the doubles and the Hebrew months come
-// from the codex, which states them the same way.
+// Correspondences: Sefer Yetzirah on Sefaria — doubles standard
+// (Warsaw 1884, chapter 4), simples Gra (chapter 5). Foundations
+// of the doubles and the Hebrew months come from the codex, which
+// states them the same way.
 
 import { LETTERS, DOUBLES, MOTHERS } from './transits.js';
 import { motherLine, motherText, motherNames, signsOfMother } from './mothers.js';
@@ -294,7 +295,7 @@ export function shapeSVG(name, size) {
 
 // The full record of a letter: its gematria, its gates, its shape,
 // and everything Sefer Yetzirah gives it — planet, day and face gate
-// and foundation for a double; sign, Hebrew month, sense and organ
+// and foundation for a double; sign, Hebrew month, faculty and organ
 // for a simple; element and place for a mother.
 export function letterRecord(name) {
   const canon = canonicalName(name);
@@ -345,7 +346,7 @@ export function letterRecord(name) {
     rec.month = MONTHS[simple.sign];
     rec.dates = englishDates(simple.sign);
     rec.weather = weatherText(simple.sign);
-    rec.sense = simple.sense;
+    rec.faculty = simple.faculty;
     rec.organ = simple.organ;
     rec.element = simple.element;
     rec.mother = motherText(canon);

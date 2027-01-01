@@ -23,7 +23,7 @@ export const NAV_ICONS = {
 // Fact-label signs: one small mark per kind of information, the
 // same on every page, so Body / Gate / Mother are known by shape.
 export const LABEL_SIGNS = {
-  Body: '◎', Organ: '◎', Sense: '✦', Element: '△', Mother: 'א',
+  Body: '◎', Organ: '◎', Faculty: '✦', Element: '△', Mother: 'א',
   'Day’s mother': 'א', Gate: '⌖', Name: 'ה', Planet: '☉', Day: '☀',
   Sign: '♈', Month: '☾', Dates: '☾', Class: '◆', Place: '⌂',
   Year: '↻', Gematria: '◯', Foundation: '▽', Strongest: '★',

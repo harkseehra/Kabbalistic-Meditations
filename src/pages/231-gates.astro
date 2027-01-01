@@ -57,7 +57,7 @@ function factsOf(rec) {
     ['Sign', rec.sign],
     ['Month', rec.month],
     ['Organ', rec.organ],
-    ['Sense', rec.sense],
+    ['Faculty', rec.faculty],
     ['Element', rec.element],
     ['Gematria', String(rec.gematria)],
   ];
@@ -145,7 +145,7 @@ const initialWheel = [1, 13];
 
     <section class="connected-unit" aria-label="Sources">
     <div class="section-head" id="sources"><div class="section-rule"><span class="section-label">Sources</span><h2>Sources</h2></div></div>
-    <p>Sefer Yetzirah via <a class="text-link" href="https://www.sefaria.org/Sefer_Yetzirah.2">Sefaria</a> — the wheel and the 231 gates, chapter 2; the letters' standings, chapters 3–5.</p>
+    <p>Sefer Yetzirah via <a class="text-link" href="https://www.sefaria.org/Sefer_Yetzirah.2">Sefaria</a> — the wheel and the 231 gates, chapter 2; the letters' standings, chapters 3–5 — doubles standard (Warsaw), simples Gra.</p>
     </section>
   </div>
 
@@ -170,7 +170,7 @@ const initialWheel = [1, 13];
     }
     function letterColumn(l) {
       const rows = l.facts.map(([k, v]) =>
-        '<div><span class="fact-label">' + ({'Body':'◎','Sense':'✦','Element':'△','Mother':'א','Gate':'⌖','Name':'ה','Planet':'☉','Day':'☀','Sign':'♈','Month':'☾','Class':'◆','Place':'⌂','Year':'↻','Foundation':'▽','Strongest':'★'}[k]?'<span class="sign-ico" aria-hidden="true">'+{'Body':'◎','Sense':'✦','Element':'△','Mother':'א','Gate':'⌖','Name':'ה','Planet':'☉','Day':'☀','Sign':'♈','Month':'☾','Class':'◆','Place':'⌂','Year':'↻','Foundation':'▽','Strongest':'★'}[k]+'</span>':'') + esc(k) + '</span><span class="fact-value">' + esc(v) + '</span></div>').join('');
+        '<div><span class="fact-label">' + ({'Body':'◎','Faculty':'✦','Element':'△','Mother':'א','Gate':'⌖','Name':'ה','Planet':'☉','Day':'☀','Sign':'♈','Month':'☾','Class':'◆','Place':'⌂','Year':'↻','Foundation':'▽','Strongest':'★'}[k]?'<span class="sign-ico" aria-hidden="true">'+{'Body':'◎','Faculty':'✦','Element':'△','Mother':'א','Gate':'⌖','Name':'ה','Planet':'☉','Day':'☀','Sign':'♈','Month':'☾','Class':'◆','Place':'⌂','Year':'↻','Foundation':'▽','Strongest':'★'}[k]+'</span>':'') + esc(k) + '</span><span class="fact-value">' + esc(v) + '</span></div>').join('');
       return '<div class="gate-letter">'
         + '<p class="gate-letter-head"><span class="gate-glyph" lang="he">' + esc(l.glyph) + '</span> '
         + esc(l.display) + ' <span class="heb" lang="he">' + esc(l.pointed) + '</span></p>'

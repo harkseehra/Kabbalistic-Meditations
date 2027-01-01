@@ -798,7 +798,7 @@ function wrapText(text, maxChars) {
 }
 
 // The card's fact lines, as the sketch has them: a simple carries
-// its parent, its organ and sense, its sign with the English dates,
+// its parent, its organ and faculty, its sign with the English dates,
 // and its month — Hebrew month, with the ordinal, the English dates
 // beside it on the sign line. A double carries its planet, its day,
 // its face gate, and its prayer verse. A mother carries its element
@@ -822,11 +822,11 @@ function rectLines(letter) {
   if (rec.group === 'simple') {
     const idx = LETTERS.findIndex((l) => l.name === letter);
     rows.push({ label: 'PARENT', value: rec.planet + '’s child' });
-    // Label shortened from 'ORGAN · SENSE': right-anchored at
+    // Label shortened from 'ORGAN · FACULTY': right-anchored at
     // the label column, the long label started outside the
-    // card's left border (audit, 22 Dec 2026). The sense
+    // card's left border (audit, 22 Dec 2026). The faculty
     // stands in the value, as it always did.
-    rows.push({ label: 'ORGAN', value: rec.organ + ' · ' + rec.sense });
+    rows.push({ label: 'ORGAN', value: rec.organ + ' · ' + rec.faculty });
     // The date range is joined with an unspaced en-dash, so it stays
     // unbroken on one line — Sagittarius's "Nov 22 – Dec 21" runs 29
     // characters with the spaced dash and wraps, leaving "21" alone.
@@ -1354,7 +1354,7 @@ function mobileTreeSvg() {
       <p class="tree-body-note">“Of You, there is no imagining, and there is no likeness” (Patach Eliyahu §21).</p>
     </section>
 
-    <p class="note"><strong>Sources.</strong> Sefer Yetzirah via <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a>. Colours Chesed חֶסֶד white, Gevurah גְּבוּרָה red, Tiferet תִּפְאֶרֶת green, Malkhut מַלְכוּת black — Zohar 1:15a. Gates and chains are the author's own initiation.</p>
+    <p class="note"><strong>Sources.</strong> Sefer Yetzirah via <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a> — doubles standard (Warsaw), simples Gra. Colours Chesed חֶסֶד white, Gevurah גְּבוּרָה red, Tiferet תִּפְאֶרֶת green, Malkhut מַלְכוּת black — Zohar 1:15a. Gates and chains are the author's own initiation.</p>
 
     <script id="tree-today-data" type="application/json" set:html={JSON.stringify(TODAY_DATA)}></script>
     <script>

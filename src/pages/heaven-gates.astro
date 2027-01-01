@@ -63,11 +63,11 @@ const joinTo = (items) => joinAnd(items.map((s) => 'to ' + s));
 
 // Brief gloss of a letter, for naming the next step on a road:
 // a double by planet, day, face gate and foundation; a simple by
-// sign, organ and sense; a mother by element and place.
+// sign, organ and faculty; a mother by element and place.
 function gateGloss(name) {
   const r = letterRecord(name);
   if (r.group === 'double') return disp(name) + ' (' + r.planet + ', ' + r.day + ', ' + r.gate + ', ' + r.foundation + ')';
-  if (r.group === 'simple') return disp(name) + ' (' + r.sign + ', ' + r.organ + ', ' + r.sense + ')';
+  if (r.group === 'simple') return disp(name) + ' (' + r.sign + ', ' + r.organ + ', ' + r.faculty + ')';
   return disp(name) + ' (' + r.element + ', ' + r.place + ')';
 }
 
@@ -99,7 +99,7 @@ function correspondences(name) {
   if (r.group === 'double') return r.planet + ', ' + r.day + ', face gate the ' + r.gate + ', foundation ' + r.foundation + '.';
   if (r.group === 'simple') {
     const organ = r.organ.charAt(0).toUpperCase() + r.organ.slice(1);
-    return r.sign + ', ' + r.month + ', ' + fullDates(name) + '. ' + organ + '. Sense: ' + r.sense + '. Ruled by ' + r.planet + ' — ' + r.rulerDay + '. Element: ' + r.element + '.';
+    return r.sign + ', ' + r.month + ', ' + fullDates(name) + '. ' + organ + '. Faculty: ' + r.faculty + '. Ruled by ' + r.planet + ' — ' + r.rulerDay + '. Element: ' + r.element + '.';
   }
   return 'Element ' + r.element + ', place ' + r.place + '.';
 }
@@ -149,7 +149,7 @@ function throughLines(rec) {
     const dim = gr.group === 'simple' ? 'Elemental' : gr.group === 'double' ? 'Double' : 'Mother';
     let corr;
     if (gr.group === 'double') corr = gr.planet + ' · ' + gr.day + ' · ' + gr.gate + ' · ' + gr.foundation;
-    else if (gr.group === 'simple') corr = gr.sign + ' · ' + gr.month + ' · ' + gr.organ + ' · ' + gr.sense;
+    else if (gr.group === 'simple') corr = gr.sign + ' · ' + gr.month + ' · ' + gr.organ + ' · ' + gr.faculty;
     else corr = gr.element + ' · ' + gr.place;
     const self = g === rec.name ? ' · itself' : '';
     return '<a href="' + base + 'heaven-gates/#gate-' + g + '">' + disp(g) + ' <span class="heb">' + gr.pointed + '</span></a> — ' + gr.translit + ' · ' + dim + ' · ' + gr.gematria + ' · ' + corr + (motherField(g) ? ' · ' + motherField(g).replace(/\.$/, '') : '') + self;
@@ -293,7 +293,7 @@ function mgOpenedBy(name) {
       if (rec.group === 'double') {
         facts.push(['Planet', rec.planet], ['Day', rec.day], ['Gate', rec.gate], ['Foundation', rec.foundation], ['Mother', rec.motherNameSm], ['Strongest', rec.strongest.text]);
       } else if (rec.group === 'simple') {
-        facts.push(['Sign', iconBeside('sign-icon', SIGN_ICONS[rec.sign], rec.sign)], ['Month', rec.month], ['Dates', rec.dates], ['Weather', rec.weather], ['Sense', rec.sense], ['Organ', iconBeside('organ-icon', ORGAN_ICONS[rec.organ], rec.organ)], ['Ruler', rec.planet + ' — ' + rec.rulerDay], ['Mother', rec.motherNameSm]);
+        facts.push(['Sign', iconBeside('sign-icon', SIGN_ICONS[rec.sign], rec.sign)], ['Month', rec.month], ['Dates', rec.dates], ['Weather', rec.weather], ['Faculty', rec.faculty], ['Organ', iconBeside('organ-icon', ORGAN_ICONS[rec.organ], rec.organ)], ['Ruler', rec.planet + ' — ' + rec.rulerDay], ['Mother', rec.motherNameSm]);
       } else {
         facts.push(['Element', rec.element], ['Place', rec.place], ['Year', rec.year]);
       }
@@ -384,7 +384,7 @@ function mgOpenedBy(name) {
   </section>
 
   <div class="note">
-    <p>Sources: Sefer Yetzirah via <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a>.</p>
+    <p>Sources: Sefer Yetzirah via <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a> — doubles standard (Warsaw), simples Gra (chapter 5).</p>
     <p>Weather: Environment and Climate Change Canada climate normals.</p>
     <p>Mothers: author's own definitions.</p>
   </div>

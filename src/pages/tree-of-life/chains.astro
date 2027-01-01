@@ -100,7 +100,7 @@ function motherHtml(name) {
     </div>
     <aside class="margin-note">
     <span class="note-label">Author's</span>
-    <p>These chains, and the readings of them, are the author's own initiation — his synthesis, worked out over Shabbat, 12 December 2026 — not the text of Sefer Yetzirah. The correspondences they rest on — planets, days, gates and foundations of the doubles; signs, months, organs and senses of the simples — are Sefer Yetzirah's, chapters 4 and 5, on Sefaria. On the <a href={`${BASE}tree-of-life/`}>Tree of Life</a> itself, the Chains view lights any letter's chain on the diagram.</p>
+    <p>These chains, and the readings of them, are the author's own initiation — his synthesis, worked out over Shabbat, 12 December 2026 — not the text of Sefer Yetzirah. The correspondences they rest on — planets, days, gates and foundations of the doubles; signs, months, organs and faculties of the simples — are Sefer Yetzirah's on Sefaria: doubles standard (Warsaw), chapter 4; simples Gra, chapter 5. On the <a href={`${BASE}tree-of-life/`}>Tree of Life</a> itself, the Chains view lights any letter's chain on the diagram.</p>
 
     </aside>
     </div>
@@ -145,7 +145,7 @@ function motherHtml(name) {
     <div class="section-head" id="simples"><div class="section-rule"><span class="section-label">Nisan first</span><h2>The twelve simples — month order</h2></div></div>
 
     <div class="grid12"><div class="prose-col">
-    <p>The twelve simples in month order, Nisan first: sign, Hebrew month with its English dates, organ, sense, element and ruler from the text; the mother where one is defined in the author's mothers system; and the chain each one bounces through.</p>
+    <p>The twelve simples in month order, Nisan first: sign, Hebrew month with its English dates, organ, faculty, element and ruler from the text; the mother where one is defined in the author's mothers system; and the chain each one bounces through.</p>
 
     </div></div>
 
@@ -157,7 +157,7 @@ function motherHtml(name) {
             <th scope="col">Sign</th>
             <th scope="col">Month</th>
             <th scope="col">Organ</th>
-            <th scope="col">Sense</th>
+            <th scope="col">Faculty</th>
             <th scope="col">Element</th>
             <th scope="col">Ruler</th>
             <th scope="col">Mother</th>
@@ -171,7 +171,7 @@ function motherHtml(name) {
               <td data-label="Sign">{l.sign}</td>
               <td data-label="Month">{MONTHS[l.sign]} — {englishDates(l.sign)}</td>
               <td data-label="Organ">{l.organ}</td>
-              <td data-label="Sense">{l.sense}</td>
+              <td data-label="Faculty">{l.faculty}</td>
               <td data-label="Element">{l.element}</td>
               <td data-label="Ruler">{l.planet}</td>
               <td data-label="Mother" set:html={motherHtml(l.name)} />
@@ -187,7 +187,7 @@ function motherHtml(name) {
 
     </div></div>
 
-    <p class="note chains-sources"><strong>Sources.</strong> Sefer Yetzirah via <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a>. The chains and readings are the author's own initiation.</p>
+    <p class="note chains-sources"><strong>Sources.</strong> Sefer Yetzirah via <a href="https://www.sefaria.org/Sefer_Yetzirah">Sefaria</a> — doubles standard (Warsaw), simples Gra. The chains and readings are the author's own initiation.</p>
   </div>
 </BaseLayout>
 

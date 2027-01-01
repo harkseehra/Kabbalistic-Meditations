@@ -26,7 +26,7 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
         computed live for today.
       </p>
       <p class="small">
-        Letter, sign, and organ correspondences follow Sefer Yetzirah, chapter 5. The sun's
+        Faculty and organ correspondences of the twelve simples follow the Gra version of Sefer Yetzirah, chapter 5; the doubles follow the standard (Warsaw) text, chapter 4. The sun's
         letter comes from the calendar date; the moon's letter is computed live in your browser
         from the moon's actual position. Sign boundaries are the standard tropical dates,
         approximate by a day.
@@ -175,7 +175,7 @@ import { SUN_ICON, MOON_ICON } from '../lib/icons-day.js';
         motherEl.innerHTML = motherNames(letter.name).replace(', ',' · ').replace(' second','');
         motherEl.hidden = !motherEl.innerHTML;
         document.getElementById(`${prefix}-note`).textContent =
-          `${letter.sense.charAt(0).toUpperCase()+letter.sense.slice(1)}. ${letter.note}`;
+          `${letter.faculty.charAt(0).toUpperCase()+letter.faculty.slice(1)}. ${letter.note}`;
         const organEl=document.getElementById(`${prefix}-organ`); if(organEl) organEl.textContent=letter.organ;
       };
 
